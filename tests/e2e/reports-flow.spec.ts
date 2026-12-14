@@ -20,7 +20,9 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill(task);
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await page.getByRole("checkbox", { name: `סימון "${task}" כהושלמה` }).click();
-  await expect(page.getByRole("checkbox", { name: `ביטול ההשלמה של "${task}"` })).toBeVisible();
+  // The checkbox flips optimistically; the history line means the server saved it.
+  const history = page.getByRole("listitem");
+  await expect(history.getByText(`השלמת משימה: "${task}"`)).toBeVisible();
   await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
   await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
   await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
@@ -67,7 +69,7 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
   // undo the completion: gone from the report
   await page.goto(itemUrl);
   await page.getByRole("checkbox", { name: `ביטול ההשלמה של "${task}"` }).click();
-  await expect(page.getByRole("checkbox", { name: `סימון "${task}" כהושלמה` })).toBeVisible();
+  await expect(history.getByText(`ביטול השלמה: "${task}"`)).toBeVisible();
   await page.goto(reportUrl);
   await expect(page.getByText("לא הושלמו משימות בתקופה הזו")).toBeVisible();
 
