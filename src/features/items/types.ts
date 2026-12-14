@@ -1,3 +1,4 @@
+import type { GoalStatus } from "./goals";
 import type {
   ItemEventRow,
   ItemRow,
@@ -19,6 +20,7 @@ export type ItemListEntry = {
   isStuck: boolean;
   /** The user's "stuck" threshold in days. */
   stuckDays: number;
+  goal: GoalStatus | null;
 };
 
 export type ItemFilters = {

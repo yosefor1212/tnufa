@@ -49,6 +49,7 @@ describe("report counts", () => {
     itemId,
     completedAt: "2026-12-14T10:00:00Z",
     completedBy: by,
+    late: false,
   });
   const tasks = [t("1", "a", "u1"), t("2", "b", "u2"), t("3", "b", "u1"), t("4", "b", null)];
 

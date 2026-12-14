@@ -40,6 +40,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   quick-add/        כפתור "הוספה מהירה" (צף בנייד, בתפריט במחשב): רעיון או משימה
   export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
   pwa/              רישום service worker וכרטיס "התקנה במסך הבית". הקבצים עצמם: public/sw.js, public/offline.html
+  items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -85,7 +86,11 @@ npm run test:db      # בדיקות RLS. מרים Postgres מקומי לבד (sc
 E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e   # גם זרימה מלאה מול Supabase אמיתי (חשבון בדיקה מאושר)
 E2E_EMAIL2=... E2E_PASSWORD2=...                  # חשבון שני, לבדיקת עבודה משותפת
 npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + אייפון)
+bash scripts/local-stack/e2e.sh     # כל ה־e2e מול סביבה מקומית מלאה (Postgres+PostgREST+Auth) עם כל ה־migrations
+SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחדש, בדיקה אחת
 ```
+
+כשיש migration שעוד לא הורץ ב־Supabase, בודקים מול הסביבה המקומית ולא דוחפים ל־main (ראה docs/decisions.md).
 
 בדיקות `test:db` משתמשות ב־`tests/db/supabase-stub.sql` (תחליף מינימלי ל־auth של Supabase) ויוצרות
 בסיס נתונים חדש בכל הרצה.

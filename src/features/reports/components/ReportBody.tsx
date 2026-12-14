@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDateTime } from "@/lib/dates";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Card, EmptyState } from "@/components/ui";
 import { actorName, describeEvent, type HistoryContext } from "@/features/items";
@@ -58,10 +58,31 @@ export function ReportBody({ data }: { data: ReportData }) {
     </Section>
   );
 
+  const overdue = data.overdue.length ? (
+    <Section title={r.overdueSection(data.overdue.length)} hint={r.overdueHint}>
+      <ul aria-label={r.overdueListLabel} className="divide-line divide-y">
+        {data.overdue.map((t) => (
+          <li key={t.id} className="py-2">
+            <p className="break-words">{t.title}</p>
+            <p className="text-muted flex flex-wrap gap-x-3 text-sm">
+              <span className="font-medium text-red-700">
+                {he.tasks.overdue(formatDate(t.dueOn))}
+              </span>
+              <Link href={`/items/${t.itemId}`} className="hover:text-brand-700 hover:underline">
+                {itemName.get(t.itemId)}
+              </Link>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ) : null;
+
   if (!tasks.length) {
     return (
       <div className="space-y-5">
         <EmptyState title={r.emptyTitle} body={r.emptyBody} />
+        {overdue}
         {events.length ? changes : null}
       </div>
     );
@@ -119,12 +140,14 @@ export function ReportBody({ data }: { data: ReportData }) {
                 <span>
                   {r.colWho}: {actorName(t.completedBy, ctx)}
                 </span>
+                {t.late ? <span className="text-amber-800">{r.completedLate}</span> : null}
               </p>
             </li>
           ))}
         </ul>
       </Section>
 
+      {overdue}
       {changes}
     </div>
   );

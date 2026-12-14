@@ -6,7 +6,9 @@ import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import type { ItemRow } from "@/types/database";
+import { isLocalDate } from "@/lib/dates";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
+import { parseGoalNumber } from "./goals";
 import type { ActionResult } from "./types";
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -87,4 +89,51 @@ export async function deleteItem(itemId: string): Promise<ActionResult> {
   if (error || !data?.length) return { error: he.items.errors.noPermission };
   refresh();
   redirect("/items");
+}
+
+/** Sets the item's goal (text required; target, unit, current and due date optional). */
+export async function updateGoal(
+  itemId: string,
+  _prev: ActionResult,
+  fd: FormData,
+): Promise<ActionResult> {
+  const g = he.goals.errors;
+  const goalText = text(fd, "goal_text").slice(0, 300);
+  if (!goalText) return { error: g.textRequired };
+  const target = parseGoalNumber(text(fd, "goal_target"));
+  const current = parseGoalNumber(text(fd, "goal_current"));
+  if (Number.isNaN(target) || (target !== null && target <= 0)) return { error: g.number };
+  if (Number.isNaN(current) || (current !== null && current < 0)) return { error: g.number };
+  const due = text(fd, "goal_due_on");
+  if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
+  return updateItem(itemId, {
+    goal_text: goalText,
+    goal_target: target,
+    goal_unit: optional(text(fd, "goal_unit").slice(0, 30)),
+    goal_current: target === null ? null : (current ?? 0),
+    goal_due_on: due || null,
+  });
+}
+
+/** Quick progress update ("where are we now"). */
+export async function updateGoalProgress(
+  itemId: string,
+  _prev: ActionResult,
+  fd: FormData,
+): Promise<ActionResult> {
+  const current = parseGoalNumber(text(fd, "goal_current"));
+  if (current === null || Number.isNaN(current) || current < 0) {
+    return { error: he.goals.errors.number };
+  }
+  return updateItem(itemId, { goal_current: current });
+}
+
+export async function clearGoal(itemId: string): Promise<ActionResult> {
+  return updateItem(itemId, {
+    goal_text: null,
+    goal_target: null,
+    goal_current: null,
+    goal_unit: null,
+    goal_due_on: null,
+  });
 }

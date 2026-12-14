@@ -8,6 +8,7 @@ import { MembersSection } from "@/features/members";
 import { TaskSection } from "@/features/tasks";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
+import { GoalSection } from "./GoalSection";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
 import { ItemOwnerActions } from "./ItemOwnerActions";
@@ -74,6 +75,15 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
             {item.is_paused ? he.items.paused : he.items.stages[item.stage]}
           </p>
         )}
+      </Section>
+
+      <Section title={he.goals.section}>
+        <GoalSection
+          key={item.updated_at}
+          item={item}
+          canEdit={canEdit}
+          timeZone={detail.profile.timezone}
+        />
       </Section>
 
       <Section title={he.items.detailsSection}>

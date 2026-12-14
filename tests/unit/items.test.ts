@@ -15,6 +15,11 @@ const baseItem: ItemRow = {
   description: null,
   notes: null,
   next_task_id: null,
+  goal_text: null,
+  goal_target: null,
+  goal_current: null,
+  goal_unit: null,
+  goal_due_on: null,
   archived_at: null,
   stage_changed_at: "",
   created_at: "",
@@ -29,6 +34,7 @@ const entry = (patch: Partial<ItemRow>, isShared = false): ItemListEntry => ({
   nextTaskTitle: null,
   isStuck: false,
   stuckDays: 14,
+  goal: null,
 });
 
 describe("item filters", () => {

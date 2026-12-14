@@ -11,3 +11,4 @@ export { AppError } from "./AppError";
 export { CheckButton } from "./CheckButton";
 export { Dialog } from "./Dialog";
 export { LogoMark } from "./Logo";
+export { ProgressBar } from "./ProgressBar";

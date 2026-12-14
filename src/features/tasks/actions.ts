@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { todayIn } from "@/lib/dates";
+import { isLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
@@ -34,14 +34,32 @@ export async function addTask(
     .trim()
     .slice(0, MAX_TITLE);
   if (!title) return { error: he.tasks.errors.titleRequired };
+  const due = String(fd.get("due_on") ?? "").trim();
+  if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
-    .insert({ item_id: itemId, title })
+    .insert({ item_id: itemId, title, due_on: due || null })
     .select("id");
   const failed = outcome(error, data);
   if (failed) return failed;
   refresh(itemId);
+  return { success: he.common.saved };
+}
+
+/** Sets or clears (null) a task's due date. */
+export async function setTaskDue(taskId: string, dueOn: string | null): Promise<TaskActionResult> {
+  if (dueOn !== null && !isLocalDate(dueOn)) return { error: he.tasks.errors.invalidDate };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ due_on: dueOn })
+    .eq("id", taskId)
+    .select("item_id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(data?.[0]?.item_id);
+  revalidatePath("/reports");
   return { success: he.common.saved };
 }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/features/auth";
+import { goalStatus } from "./goals";
 import { isStuck, lastCompletionByItem } from "./stuck";
 import type { ItemDetail, ItemListEntry, MemberInfo } from "./types";
 
@@ -69,6 +70,7 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
       profile.timezone,
     ),
     stuckDays: profile.stuck_days,
+    goal: goalStatus(item, today),
   }));
 }
 

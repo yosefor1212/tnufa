@@ -1,8 +1,11 @@
+import { formatDate, isLocalDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import type { ItemEventRow, ItemStage, ItemType, MemberRole } from "@/types/database";
 
 const stageLabel = (v: string | null) => he.items.stages[(v ?? "idea") as ItemStage] ?? v ?? "";
 const roleLabel = (v: string | null) => he.members.roles[(v ?? "viewer") as MemberRole] ?? v ?? "";
+const dateLabel = (v: string | null) => (v && isLocalDate(v) ? formatDate(v) : null);
+const numberLabel = (v: string | null) => (v === null ? "0" : Number(v).toLocaleString("he-IL"));
 const typeLabel = (v: string | null) => he.items.types[(v ?? "idea") as ItemType] ?? v ?? "";
 
 export type HistoryContext = {
@@ -68,6 +71,14 @@ export function describeEvent(e: ItemEventRow, ctx: HistoryContext): string {
         roleLabel(e.from_value),
         roleLabel(e.to_value),
       );
+    case "goal":
+      return h.goal(e.to_value);
+    case "goal_progress":
+      return h.goal_progress(numberLabel(e.from_value), numberLabel(e.to_value));
+    case "task_due": {
+      const title = (e.task_id && ctx.taskTitles[e.task_id]) || h.unknownTask;
+      return h.task_due(title, dateLabel(e.to_value));
+    }
     case "task_assign": {
       const title = (e.task_id && ctx.taskTitles[e.task_id]) || h.unknownTask;
       return e.to_value ? h.task_assign(title, actorName(e.to_value, ctx)) : h.task_unassign(title);

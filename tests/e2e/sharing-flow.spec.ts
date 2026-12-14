@@ -21,9 +21,13 @@ function supabaseEnv() {
       .filter((l) => l.includes("="))
       .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]),
   );
+  // The process env wins (local stack: scripts/local-stack), then .env.local.
   return {
-    url: env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    key: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+    key:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+      "",
   };
 }
 

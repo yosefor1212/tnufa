@@ -4,7 +4,7 @@ import { canDo } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import { isInTheWorks, isStuck, lastCompletionByItem } from "@/features/items";
-import { buildPickerTasks, buildTodayList, type ItemLite } from "./logic";
+import { buildOverdueTasks, buildPickerTasks, buildTodayList, type ItemLite } from "./logic";
 import type { MemberRole } from "@/types/database";
 import { ALERT_SNOOZE_DAYS, FOCUS_ALERT, stuckAlertKind, type TodayData } from "./types";
 
@@ -94,6 +94,7 @@ export async function getTodayData(): Promise<TodayData> {
     timeZone: profile.timezone,
     ...list,
     picker,
+    overdue: buildOverdueTasks(picker, profile.id, today),
     currentUserId: profile.id,
     alerts: {
       focusCount: inTheWorks > profile.focus_limit && !hidden.has(FOCUS_ALERT) ? inTheWorks : null,

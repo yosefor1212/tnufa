@@ -33,7 +33,10 @@ export type ItemEventKind =
   | "member_join"
   | "member_leave"
   | "member_remove"
-  | "member_role";
+  | "member_role"
+  | "goal"
+  | "goal_progress"
+  | "task_due";
 
 type Table<
   Row,
@@ -68,6 +71,12 @@ export type ItemRow = {
   description: string | null;
   notes: string | null;
   next_task_id: string | null;
+  goal_text: string | null;
+  goal_target: number | null;
+  goal_current: number | null;
+  goal_unit: string | null;
+  /** YYYY-MM-DD */
+  goal_due_on: string | null;
   archived_at: Timestamp | null;
   stage_changed_at: Timestamp;
   created_at: Timestamp;
@@ -102,6 +111,8 @@ export type TaskRow = {
   completed_at: Timestamp | null;
   completed_by: string | null;
   created_by: string | null;
+  /** YYYY-MM-DD, optional due date */
+  due_on: string | null;
   created_at: Timestamp;
 };
 

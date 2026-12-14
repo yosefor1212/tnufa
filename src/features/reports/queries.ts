@@ -1,5 +1,5 @@
 import "server-only";
-import { periodInstants, periodRange, todayIn } from "@/lib/dates";
+import { periodInstants, periodRange, toLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
@@ -8,7 +8,16 @@ import { parseReportParams } from "./params";
 import type { CompletedTask, ReportData, ReportItem } from "./types";
 
 /** Changes that reports list (besides completed tasks). */
-const REPORTED_EVENTS = ["stage", "type", "pause", "resume", "archive", "restore"] as const;
+const REPORTED_EVENTS = [
+  "stage",
+  "type",
+  "pause",
+  "resume",
+  "archive",
+  "restore",
+  "goal",
+  "goal_progress",
+] as const;
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -56,13 +65,14 @@ export async function getReport(search: Search): Promise<ReportData> {
       byMember: null,
       events: [],
       names: {},
+      overdue: [],
     };
   }
 
   const { from, to } = periodInstants(params.period, params.date, weekStart, profile.timezone);
   let tasksQuery = supabase
     .from("tasks")
-    .select("id, title, item_id, completed_at, completed_by")
+    .select("id, title, item_id, completed_at, completed_by, due_on")
     .eq("status", "done")
     .gte("completed_at", from)
     .lt("completed_at", to)
@@ -85,14 +95,35 @@ export async function getReport(search: Search): Promise<ReportData> {
     eventsQuery = eventsQuery.eq("item_id", itemId);
   }
 
-  const [{ data: taskRows, error: tasksError }, { data: events, error: eventsError }, members] =
-    await Promise.all([
-      tasksQuery,
-      eventsQuery,
-      params.mode === "item" && itemId
-        ? supabase.from("item_members").select("user_id").eq("item_id", itemId)
-        : Promise.resolve({ data: null }),
-    ]);
+  // Open tasks past their due date: mine (or unassigned) in "mine", the item's in "item" mode.
+  let overdueQuery = supabase
+    .from("tasks")
+    .select("id, title, item_id, due_on, assignee_id")
+    .eq("status", "open")
+    .lt("due_on", today)
+    .in(
+      "item_id",
+      items.filter((i) => !i.archived).map((i) => i.id),
+    )
+    .order("due_on")
+    .limit(200);
+  if (params.mode === "mine")
+    overdueQuery = overdueQuery.or(`assignee_id.is.null,assignee_id.eq.${profile.id}`);
+  if (itemId) overdueQuery = overdueQuery.eq("item_id", itemId);
+
+  const [
+    { data: taskRows, error: tasksError },
+    { data: events, error: eventsError },
+    members,
+    { data: overdueRows },
+  ] = await Promise.all([
+    tasksQuery,
+    eventsQuery,
+    params.mode === "item" && itemId
+      ? supabase.from("item_members").select("user_id").eq("item_id", itemId)
+      : Promise.resolve({ data: null }),
+    overdueQuery,
+  ]);
   if (tasksError) throw tasksError;
   if (eventsError) throw eventsError;
 
@@ -102,6 +133,9 @@ export async function getReport(search: Search): Promise<ReportData> {
     itemId: t.item_id,
     completedAt: t.completed_at ?? "",
     completedBy: t.completed_by,
+    late: Boolean(
+      t.due_on && t.completed_at && toLocalDate(t.completed_at, profile.timezone) > t.due_on,
+    ),
   }));
 
   const userIds = [
@@ -129,5 +163,11 @@ export async function getReport(search: Search): Promise<ReportData> {
       : null,
     events,
     names,
+    overdue: (overdueRows ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      itemId: t.item_id,
+      dueOn: t.due_on ?? "",
+    })),
   };
 }

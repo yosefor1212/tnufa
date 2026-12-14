@@ -35,6 +35,14 @@ export function AddTaskForm({ itemId }: { itemId: string }) {
         />
         <SubmitButton>{he.tasks.add}</SubmitButton>
       </div>
+      <label className="text-muted flex items-center gap-2 text-sm">
+        <span>{he.tasks.dueOptional}</span>
+        <input
+          type="date"
+          name="due_on"
+          className="border-line min-h-10 rounded-lg border bg-white px-2 text-base"
+        />
+      </label>
       <FormMessage message={state?.error} />
     </form>
   );

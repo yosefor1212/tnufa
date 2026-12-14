@@ -1,4 +1,4 @@
-import { toLocalDate } from "@/lib/dates";
+import { isOverdue, toLocalDate } from "@/lib/dates";
 import type { TaskRow } from "@/types/database";
 import type { PickerTask, TodayEntry } from "./types";
 
@@ -75,6 +75,7 @@ export function buildPickerTasks(
           itemId: item.id,
           itemName: item.name,
           assigneeId: t.assignee_id,
+          dueOn: t.due_on,
         },
       ];
     })
@@ -84,4 +85,11 @@ export function buildPickerTasks(
 /** Default picker view: tasks assigned to me or to nobody. */
 export function isMineOrUnassigned(task: PickerTask, userId: string): boolean {
   return task.assigneeId === null || task.assigneeId === userId;
+}
+
+/** Picker tasks whose due date has passed, mine or unassigned, oldest due date first. */
+export function buildOverdueTasks(picker: PickerTask[], userId: string, today: string) {
+  return picker
+    .filter((t) => isOverdue(t.dueOn, today) && isMineOrUnassigned(t, userId))
+    .sort((a, b) => (a.dueOn ?? "").localeCompare(b.dueOn ?? ""));
 }

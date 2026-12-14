@@ -18,7 +18,12 @@ export type CompletedTask = {
   itemId: string;
   completedAt: string;
   completedBy: string | null;
+  /** Completed after its due date. */
+  late: boolean;
 };
+
+/** An open task past its due date (current state, not tied to the period). */
+export type OverdueTask = { id: string; title: string; itemId: string; dueOn: string };
 
 export type ReportItem = { id: string; name: string; archived: boolean };
 
@@ -40,4 +45,5 @@ export type ReportData = {
   byMember: CountLine[] | null;
   events: ItemEventRow[];
   names: Record<string, string>;
+  overdue: OverdueTask[];
 };

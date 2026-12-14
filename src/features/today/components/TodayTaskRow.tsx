@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
-import { formatShortDate } from "@/lib/dates";
+import { formatDate, formatShortDate, isOverdue } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Button, CheckButton, FormMessage, cn } from "@/components/ui";
 import { removeFromToday, setTaskDone } from "@/features/tasks";
@@ -42,6 +42,17 @@ export function TodayTaskRow({ entry, today }: { entry: TodayEntry; today: strin
             {entry.itemName}
           </Link>
           {entry.assigneeName ? <span>{he.today.assignee(entry.assigneeName)}</span> : null}
+          {!done && task.due_on ? (
+            isOverdue(task.due_on, today) ? (
+              <span className="font-medium text-red-700">
+                {he.tasks.overdue(formatDate(task.due_on))}
+              </span>
+            ) : (
+              <span>
+                {task.due_on === today ? he.tasks.dueToday : he.tasks.due(formatDate(task.due_on))}
+              </span>
+            )
+          ) : null}
           {!done && entry.selectedOn < today ? (
             <span className="text-amber-800">
               {he.today.selectedOn(formatShortDate(entry.selectedOn))}

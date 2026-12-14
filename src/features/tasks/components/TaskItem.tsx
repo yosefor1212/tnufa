@@ -1,11 +1,18 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { formatDateTime } from "@/lib/dates";
+import { formatDate, formatDateTime, isOverdue, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Button, CheckButton, FormMessage, cn } from "@/components/ui";
 import type { TaskRow } from "@/types/database";
-import { deleteTask, renameTask, setNextTask, setTaskAssignee, setTaskDone } from "../actions";
+import {
+  deleteTask,
+  renameTask,
+  setNextTask,
+  setTaskAssignee,
+  setTaskDone,
+  setTaskDue,
+} from "../actions";
 import type { TaskActionResult } from "../types";
 
 type Props = {
@@ -36,6 +43,7 @@ export function TaskItem({
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [title, setTitle] = useState(task.title);
+  const [due, setDue] = useState(task.due_on ?? "");
   const [result, setResult] = useState<TaskActionResult>();
 
   const run = (fn: () => Promise<TaskActionResult>, after?: () => void) =>
@@ -69,6 +77,7 @@ export function TaskItem({
               </span>
             ) : null}
           </p>
+          {task.due_on && !done ? <DueLine dueOn={task.due_on} timeZone={timeZone} /> : null}
           {assigneeName && !done ? (
             <p className="text-muted text-sm">{he.members.assigneeShort(assigneeName)}</p>
           ) : null}
@@ -99,7 +108,14 @@ export function TaskItem({
           onSubmit={(e) => {
             e.preventDefault();
             run(
-              () => renameTask(task.id, title),
+              async () => {
+                if (title.trim() !== task.title) {
+                  const r = await renameTask(task.id, title);
+                  if (r?.error) return r;
+                }
+                if (due !== (task.due_on ?? "")) return setTaskDue(task.id, due || null);
+                return undefined;
+              },
               () => setEditing(false),
             );
           }}
@@ -115,6 +131,25 @@ export function TaskItem({
               className="border-line focus:border-brand-600 block min-h-11 w-full rounded-xl border bg-white px-3 text-base focus:outline-none"
             />
           </label>
+          <div className="space-y-1">
+            <label htmlFor={`due-${task.id}`} className="block text-sm font-medium">
+              {he.tasks.dueLabel}
+            </label>
+            <span className="flex gap-2">
+              <input
+                id={`due-${task.id}`}
+                type="date"
+                value={due}
+                onChange={(e) => setDue(e.currentTarget.value)}
+                className="border-line block min-h-11 min-w-0 flex-1 rounded-xl border bg-white px-3 text-base"
+              />
+              {due ? (
+                <Button variant="secondary" onClick={() => setDue("")}>
+                  {he.tasks.dueClear}
+                </Button>
+              ) : null}
+            </span>
+          </div>
           {members ? (
             <label className="block space-y-1">
               <span className="text-sm font-medium">{he.members.assignee}</span>
@@ -146,6 +181,7 @@ export function TaskItem({
                 setEditing(false);
                 setConfirmDelete(false);
                 setTitle(task.title);
+                setDue(task.due_on ?? "");
                 setResult(undefined);
               }}
             >
@@ -191,5 +227,20 @@ export function TaskItem({
       ) : null}
       <FormMessage message={result?.error} />
     </li>
+  );
+}
+
+/** "Due: …" under an open task, red once the date has passed. */
+export function DueLine({ dueOn, timeZone }: { dueOn: string; timeZone: string }) {
+  const today = todayIn(timeZone);
+  if (isOverdue(dueOn, today)) {
+    return (
+      <p className="text-sm font-medium text-red-700">{he.tasks.overdue(formatDate(dueOn))}</p>
+    );
+  }
+  return (
+    <p className="text-muted text-sm">
+      {dueOn === today ? he.tasks.dueToday : he.tasks.due(formatDate(dueOn))}
+    </p>
   );
 }

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildPickerTasks, buildTodayList, isMineOrUnassigned } from "@/features/today/logic";
+import {
+  buildOverdueTasks,
+  buildPickerTasks,
+  buildTodayList,
+  isMineOrUnassigned,
+} from "@/features/today/logic";
 import type { TaskRow } from "@/types/database";
 
 const TZ = "Asia/Jerusalem";
@@ -14,6 +19,7 @@ function task(id: string, over: Partial<TaskRow> = {}): TaskRow {
     completed_at: null,
     completed_by: null,
     created_by: "u1",
+    due_on: null,
     created_at: "2026-12-01T08:00:00Z",
     ...over,
   };
@@ -98,9 +104,27 @@ describe("buildPickerTasks", () => {
   });
 
   it("default filter: mine or unassigned", () => {
-    const base = { id: "x", title: "", itemId: "i1", itemName: "" };
+    const base = { id: "x", title: "", itemId: "i1", itemName: "", dueOn: null };
     expect(isMineOrUnassigned({ ...base, assigneeId: null }, "u1")).toBe(true);
     expect(isMineOrUnassigned({ ...base, assigneeId: "u1" }, "u1")).toBe(true);
     expect(isMineOrUnassigned({ ...base, assigneeId: "u2" }, "u1")).toBe(false);
+  });
+});
+
+describe("buildOverdueTasks", () => {
+  it("lists open tasks past their due date, mine or unassigned, oldest first", () => {
+    const picker = buildPickerTasks(
+      [
+        task("late", { due_on: "2026-12-10" }),
+        task("later", { due_on: "2026-12-12" }),
+        task("today", { due_on: "2026-12-14" }),
+        task("none"),
+        task("other", { due_on: "2026-12-01", assignee_id: "u2" }),
+      ],
+      items,
+      new Set(),
+    );
+    const overdue = buildOverdueTasks(picker, "u1", "2026-12-14");
+    expect(overdue.map((t) => t.id)).toEqual(["late", "later"]);
   });
 });

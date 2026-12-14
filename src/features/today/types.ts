@@ -16,6 +16,8 @@ export type PickerTask = {
   itemId: string;
   itemName: string;
   assigneeId: string | null;
+  /** YYYY-MM-DD */
+  dueOn: string | null;
 };
 
 export type TodayData = {
@@ -24,6 +26,8 @@ export type TodayData = {
   open: TodayEntry[];
   done: TodayEntry[];
   picker: PickerTask[];
+  /** Open tasks past their due date, mine or unassigned, not on my list yet. */
+  overdue: PickerTask[];
   currentUserId: string;
   alerts: {
     /** Number of items "in the works" when above my focus limit (and not dismissed). */

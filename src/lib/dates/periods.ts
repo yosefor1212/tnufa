@@ -134,3 +134,8 @@ export function formatMonthYear(anchor: LocalDate): string {
 export function daysBetween(from: LocalDate, to: LocalDate): number {
   return Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / 86_400_000);
 }
+
+/** A due date (YYYY-MM-DD) is overdue once the local day after it has started. */
+export function isOverdue(dueOn: LocalDate | null | undefined, today: LocalDate): boolean {
+  return Boolean(dueOn) && (dueOn as LocalDate) < today;
+}

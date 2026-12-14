@@ -7,6 +7,7 @@ import type { TodayData } from "../types";
 import { AddToTodayPicker } from "./AddToTodayPicker";
 import { TodayAlerts } from "./TodayAlerts";
 import { PrintExportBar } from "@/features/export";
+import { OverdueTasks } from "./OverdueTasks";
 import { TodayTaskRow } from "./TodayTaskRow";
 
 export function TodayView({ data }: { data: TodayData }) {
@@ -25,6 +26,7 @@ export function TodayView({ data }: { data: TodayData }) {
         actions={nothingSelected ? null : <div className="print:hidden">{addButton}</div>}
       />
       <TodayAlerts alerts={data.alerts} />
+      <OverdueTasks tasks={data.overdue} />
       {nothingSelected ? null : (
         <div className="mb-4">
           <PrintExportBar csvHref="/export/today" printedOn={formatDate(today)} />

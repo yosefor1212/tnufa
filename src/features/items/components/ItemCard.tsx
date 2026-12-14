@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { he } from "@/lib/i18n/he";
+import { ProgressBar } from "@/components/ui";
 import type { ItemListEntry } from "../types";
 import { ItemBadges } from "./ItemBadges";
 
 export function ItemCard({ entry }: { entry: ItemListEntry }) {
-  const { item, isShared, doneCount, totalCount, nextTaskTitle } = entry;
+  const { item, isShared, doneCount, totalCount, nextTaskTitle, goal } = entry;
   return (
     <li>
       <Link
@@ -24,6 +25,24 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
             stuckDays={entry.isStuck ? entry.stuckDays : null}
           />
         </div>
+        {goal ? (
+          <div className="mt-3 space-y-1 text-sm">
+            <p className="break-words">
+              <span className="text-muted">{he.goals.section}: </span>
+              {goal.text}
+              {goal.overdue ? (
+                <span className="ms-2 font-medium text-red-700">{he.items.goalOverdue}</span>
+              ) : null}
+            </p>
+            {goal.percent !== null ? (
+              <ProgressBar
+                value={goal.percent}
+                label={he.goals.progressLabel}
+                tone={goal.overdue ? "danger" : "brand"}
+              />
+            ) : null}
+          </div>
+        ) : null}
         <p className="mt-3 text-sm">
           <span className="text-muted">{he.items.nextStep}: </span>
           {nextTaskTitle ?? <span className="text-muted">{he.items.noNextStep}</span>}
