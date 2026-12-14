@@ -50,7 +50,8 @@ test("broken email link shows a clear message", async ({ page }) => {
   await expect(page.getByText("הקישור לא תקין או שפג תוקפו")).toBeVisible();
 });
 
-test("auth callback never redirects outside the app", async ({ request }) => {
-  const res = await request.get("/auth/callback?next=//evil.example.com", { maxRedirects: 0 });
-  expect(res.headers()["location"]).not.toContain("evil.example.com");
+test("auth callback never redirects outside the app", async ({ page }) => {
+  await page.goto("/auth/callback?next=//evil.example.com");
+  expect(new URL(page.url()).hostname).not.toContain("evil.example.com");
+  await expect(page).toHaveURL(/\/login\?error=link/);
 });
