@@ -36,7 +36,8 @@ export type ItemEventKind =
   | "member_role"
   | "goal"
   | "goal_progress"
-  | "task_due";
+  | "task_due"
+  | "score";
 
 type Table<
   Row,
@@ -77,6 +78,14 @@ export type ItemRow = {
   goal_unit: string | null;
   /** YYYY-MM-DD */
   goal_due_on: string | null;
+  score_need: number | null;
+  score_payer: number | null;
+  score_cost: number | null;
+  score_profit: number | null;
+  score_edge: number | null;
+  score_scale: number | null;
+  score_independence: number | null;
+  scored_at: Timestamp | null;
   archived_at: Timestamp | null;
   stage_changed_at: Timestamp;
   created_at: Timestamp;

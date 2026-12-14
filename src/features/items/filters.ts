@@ -1,4 +1,5 @@
 import type { ItemStage, ItemType } from "@/types/database";
+import { compareByScore } from "./scorecard";
 import type { ItemFilters, ItemListEntry } from "./types";
 
 export const ITEM_TYPES: readonly ItemType[] = ["idea", "business"];
@@ -24,6 +25,7 @@ export function parseItemFilters(params: Params): ItemFilters {
     status: pick(one(params, "status"), ["paused", "active"] as const),
     ownership: pick(one(params, "own"), ["shared", "personal"] as const),
     archive: one(params, "view") === "archive",
+    sort: one(params, "sort") === "score" ? "score" : "recent",
   };
 }
 
@@ -40,7 +42,7 @@ export function normalizeForSearch(text: string): string {
 
 export function applyItemFilters(entries: ItemListEntry[], f: ItemFilters): ItemListEntry[] {
   const q = normalizeForSearch(f.q);
-  return entries.filter(({ item, isShared }) => {
+  const filtered = entries.filter(({ item, isShared }) => {
     if (q && !normalizeForSearch(item.name).includes(q)) return false;
     if (f.type && item.type !== f.type) return false;
     if (f.stage && item.stage !== f.stage) return false;
@@ -50,4 +52,6 @@ export function applyItemFilters(entries: ItemListEntry[], f: ItemFilters): Item
     if (f.ownership === "personal" && isShared) return false;
     return true;
   });
+  // Array.prototype.sort is stable: equal scores keep the "recently updated" order.
+  return f.sort === "score" ? filtered.sort((a, b) => compareByScore(a.item, b.item)) : filtered;
 }

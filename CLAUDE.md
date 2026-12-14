@@ -41,6 +41,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
   pwa/              רישום service worker וכרטיס "התקנה במסך הבית". הקבצים עצמם: public/sw.js, public/offline.html
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates
+  items/scorecard.ts  כרטיס ציון: 7 שאלות, ציון כולל, חוזקות/חולשות, מיון. מסך /ranking (RankingView)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell

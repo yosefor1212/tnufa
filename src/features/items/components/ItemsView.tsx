@@ -17,12 +17,19 @@ export function ItemsView({
   const visible = applyItemFilters(entries, filters);
   const filtered = hasActiveFilters(filters);
   const archiveToggle = (
-    <Link
-      href={filters.archive ? "/items" : "/items?view=archive"}
-      className={buttonClasses("secondary")}
-    >
-      {filters.archive ? he.items.showMain : he.items.showArchive}
-    </Link>
+    <div className="flex flex-wrap gap-2">
+      {filters.archive ? null : (
+        <Link href="/ranking" className={buttonClasses("secondary")}>
+          {he.ranking.link}
+        </Link>
+      )}
+      <Link
+        href={filters.archive ? "/items" : "/items?view=archive"}
+        className={buttonClasses("secondary")}
+      >
+        {filters.archive ? he.items.showMain : he.items.showArchive}
+      </Link>
+    </div>
   );
 
   return (

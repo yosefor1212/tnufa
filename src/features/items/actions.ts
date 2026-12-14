@@ -9,6 +9,7 @@ import type { ItemRow } from "@/types/database";
 import { isLocalDate } from "@/lib/dates";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
 import { parseGoalNumber } from "./goals";
+import { SCORE_KEYS, parseScore, scoreColumn } from "./scorecard";
 import type { ActionResult } from "./types";
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -136,4 +137,19 @@ export async function clearGoal(itemId: string): Promise<ActionResult> {
     goal_unit: null,
     goal_due_on: null,
   });
+}
+
+/** Saves the 7 scorecard answers (each 1–5, or empty = not answered). */
+export async function saveScorecard(
+  itemId: string,
+  _prev: ActionResult,
+  fd: FormData,
+): Promise<ActionResult> {
+  const patch: Partial<ItemRow> = {};
+  for (const key of SCORE_KEYS) {
+    const value = parseScore(text(fd, key));
+    if (value === undefined) return { error: he.common.genericError };
+    patch[scoreColumn(key)] = value;
+  }
+  return updateItem(itemId, patch);
 }

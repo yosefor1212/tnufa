@@ -7,7 +7,7 @@ import { he } from "@/lib/i18n/he";
 import { cn } from "@/components/ui/cn";
 import { LogoMark } from "@/components/ui";
 import { SettingsIcon } from "@/components/ui/icons";
-import { NAV_ITEMS, isActive } from "./nav-items";
+import { NAV_ITEMS, SIDE_EXTRA_ITEMS, isActive } from "./nav-items";
 
 type Props = { userName: ReactNode; footer?: ReactNode; action?: ReactNode };
 
@@ -40,7 +40,7 @@ export function SideNavView({
       </Link>
       {action ? <div className="mb-4">{action}</div> : null}
       <nav aria-label={he.nav.mainLabel} className="flex flex-col gap-1">
-        {NAV_ITEMS.map(({ href, label, Icon }) => (
+        {[...NAV_ITEMS, ...SIDE_EXTRA_ITEMS].map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}

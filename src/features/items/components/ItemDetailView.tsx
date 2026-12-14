@@ -13,6 +13,7 @@ import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
 import { ItemOwnerActions } from "./ItemOwnerActions";
 import { ItemStatusControls } from "./ItemStatusControls";
+import { ScorecardSection } from "./ScorecardSection";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -84,6 +85,10 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
           canEdit={canEdit}
           timeZone={detail.profile.timezone}
         />
+      </Section>
+
+      <Section title={he.scorecard.section}>
+        <ScorecardSection key={`${item.scored_at}`} item={item} canEdit={canEdit} />
       </Section>
 
       <Section title={he.items.detailsSection}>

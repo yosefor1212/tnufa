@@ -41,7 +41,7 @@ export function ItemsToolbar({
           className={`${control} w-full pr-10`}
         />
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <select
           name="type"
           defaultValue={filters.type ?? ""}
@@ -99,6 +99,16 @@ export function ItemsToolbar({
           </option>
           <option value="personal">{f.personalOnly}</option>
           <option value="shared">{f.sharedOnly}</option>
+        </select>
+        <select
+          name="sort"
+          defaultValue={filters.sort === "score" ? "score" : ""}
+          onChange={submit}
+          aria-label={f.sort}
+          className={control}
+        >
+          <option value="">{f.sortRecent}</option>
+          <option value="score">{f.sortScore}</option>
         </select>
       </div>
       {hasFilters ? (

@@ -30,6 +30,7 @@ export type ItemFilters = {
   status: "paused" | "active" | null;
   ownership: "shared" | "personal" | null;
   archive: boolean;
+  sort: "recent" | "score";
 };
 
 export type MemberInfo = { userId: string; role: MemberRole; displayName: string; email: string };

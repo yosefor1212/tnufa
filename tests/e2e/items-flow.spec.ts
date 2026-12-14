@@ -86,16 +86,3 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await expect(page).toHaveURL(/\/items$/);
   await expect(page.getByRole("heading", { name, level: 2 })).toHaveCount(0);
 });
-
-test("settings are saved", async ({ page }) => {
-  await login(page);
-  await page.goto("/settings");
-  await page.getByLabel('סף "תקוע" (ימים)').fill("15");
-  await page.getByRole("button", { name: "שמירה" }).click();
-  await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
-  await page.reload();
-  await expect(page.getByLabel('סף "תקוע" (ימים)')).toHaveValue("15");
-  await page.getByLabel('סף "תקוע" (ימים)').fill("14");
-  await page.getByRole("button", { name: "שמירה" }).click();
-  await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
-});

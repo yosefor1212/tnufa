@@ -71,6 +71,8 @@ export function describeEvent(e: ItemEventRow, ctx: HistoryContext): string {
         roleLabel(e.from_value),
         roleLabel(e.to_value),
       );
+    case "score":
+      return h.score(e.to_value);
     case "goal":
       return h.goal(e.to_value);
     case "goal_progress":

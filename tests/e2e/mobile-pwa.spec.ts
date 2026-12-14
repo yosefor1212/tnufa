@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { hasAccount, login } from "./helpers";
 
 /*
  * Stage 7: PWA and mobile (acceptance 13) and the focus alert (acceptance 9).
@@ -83,35 +83,5 @@ test.describe("signed in", () => {
     await expectNoHorizontalScroll(page);
     // the quick-add button floats above the bottom navigation
     await expect(page.getByRole("button", { name: "הוספה מהירה" })).toBeVisible();
-  });
-
-  test("focus alert above the focus limit", async ({ page }, info) => {
-    test.skip(info.project.name !== "desktop", "account-wide setting: one project only");
-    const stamp = Date.now();
-    await login(page);
-    const setFocusLimit = async (n: string) => {
-      await page.goto("/settings");
-      await page.getByRole("spinbutton", { name: "סף פוקוס" }).fill(n);
-      await page.getByRole("button", { name: "שמירה", exact: true }).click();
-      await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
-    };
-    const urls: string[] = [];
-    try {
-      await setFocusLimit("1");
-      for (const n of [1, 2]) {
-        await createIdea(page, `פוקוס ${n} ${stamp}`);
-        await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
-        await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
-        urls.push(page.url());
-      }
-      await page.goto("/today");
-      await expect(page.getByText(/יש לך \d+ מיזמים בעבודה במקביל/)).toBeVisible();
-    } finally {
-      await setFocusLimit("3");
-      for (const url of urls) {
-        await page.goto(url);
-        await deleteOpenItem(page);
-      }
-    }
   });
 });

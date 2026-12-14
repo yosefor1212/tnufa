@@ -2,10 +2,12 @@ import Link from "next/link";
 import { he } from "@/lib/i18n/he";
 import { ProgressBar } from "@/components/ui";
 import type { ItemListEntry } from "../types";
+import { scorecard } from "../scorecard";
 import { ItemBadges } from "./ItemBadges";
 
 export function ItemCard({ entry }: { entry: ItemListEntry }) {
   const { item, isShared, doneCount, totalCount, nextTaskTitle, goal } = entry;
+  const total = scorecard(item).total;
   return (
     <li>
       <Link
@@ -14,8 +16,11 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="min-w-0 text-lg font-semibold break-words">{item.name}</h2>
-          <span className="text-muted shrink-0 text-sm tabular-nums">
-            {he.items.tasksProgress(doneCount, totalCount)}
+          <span className="text-muted flex shrink-0 flex-col items-end text-sm tabular-nums">
+            <span>{he.items.tasksProgress(doneCount, totalCount)}</span>
+            {total !== null ? (
+              <span className="text-brand-800 font-medium">{he.scorecard.chip(total)}</span>
+            ) : null}
           </span>
         </div>
         <div className="mt-2">
