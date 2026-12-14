@@ -86,6 +86,7 @@ describe("history sentences", () => {
     to_value: null,
     task_id: null,
     user_id: "u2",
+    target_name: null,
     created_at: "",
     ...patch,
   });
@@ -113,6 +114,24 @@ describe("history sentences", () => {
     expect(
       describeEvent(ev({ kind: "task_assign", task_id: "t1", to_value: null }), ctx),
     ).toContain("הסרת אחראי");
+  });
+
+  it("describes sharing events", () => {
+    expect(
+      describeEvent(ev({ kind: "invite", from_value: "editor", to_value: "a@b.co" }), ctx),
+    ).toBe("הזמנה של a@b.co (עורך/ת)");
+    expect(
+      describeEvent(ev({ kind: "member_join", to_value: "viewer", target_name: "דנה" }), ctx),
+    ).toBe("דנה הצטרף/ה לפריט (צופה)");
+    expect(
+      describeEvent(
+        ev({ kind: "member_role", from_value: "viewer", to_value: "editor", target_name: "דנה" }),
+        ctx,
+      ),
+    ).toBe('שינוי הרשאה של דנה: מ"צופה" ל"עורך/ת"');
+    expect(describeEvent(ev({ kind: "member_remove", target_name: "דנה" }), ctx)).toBe(
+      "הסרת דנה מהפריט",
+    );
   });
 
   it("names the actor", () => {

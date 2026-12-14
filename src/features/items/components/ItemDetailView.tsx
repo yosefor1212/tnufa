@@ -3,6 +3,8 @@ import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
 import { Card } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
+import { LiveRefresh } from "@/components/layout/LiveRefresh";
+import { MembersSection } from "@/features/members";
 import { TaskSection } from "@/features/tasks";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
@@ -27,6 +29,16 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
 
   return (
     <article className="space-y-5">
+      {members.length > 1 ? (
+        <LiveRefresh
+          channel={`item-${item.id}`}
+          watch={[
+            { table: "tasks", filter: `item_id=eq.${item.id}` },
+            { table: "items", filter: `id=eq.${item.id}` },
+            { table: "item_members", filter: `item_id=eq.${item.id}` },
+          ]}
+        />
+      ) : null}
       <Link href="/items" className="text-brand-700 inline-flex min-h-11 items-center gap-1">
         <ChevronIcon width={20} height={20} className="rotate-180" />
         {he.items.backToList}
@@ -75,7 +87,24 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
             currentUserId: detail.currentUserId,
             timeZone: detail.profile.timezone,
             canEdit,
+            members: members.map((m) => ({
+              userId: m.userId,
+              name:
+                m.userId === detail.currentUserId
+                  ? `${m.displayName} ${he.members.you}`
+                  : m.displayName,
+            })),
           }}
+        />
+      </Section>
+
+      <Section title={he.members.section}>
+        <MembersSection
+          itemId={item.id}
+          members={members}
+          myRole={role}
+          currentUserId={detail.currentUserId}
+          timeZone={detail.profile.timezone}
         />
       </Section>
 

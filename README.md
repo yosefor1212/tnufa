@@ -54,13 +54,20 @@ npm run dev
 ### 3. Vercel
 
 1. נרשמים ב־https://vercel.com עם חשבון GitHub, ובוחרים Add New → Project → את ה־repository של תנופה.
-2. ב־Environment Variables מוסיפים את `NEXT_PUBLIC_SUPABASE_URL` ו־`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+2. ב־Environment Variables מוסיפים את `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   ו־`NEXT_PUBLIC_SITE_URL` (הכתובת הקבועה של האתר, לקישורים במיילים).
 3. Deploy. כל push ל־`main` מעלה גרסה חדשה לאוויר.
 
 ### 4. מיילים
 
-בתוכנית החינמית Supabase שולח מיילי כניסה במכסה קטנה (כמה בשעה). לפני פתיחה לציבור כדאי לחבר
-שירות מייל (SMTP, למשל Resend) ב־Authentication → Emails → SMTP Settings, ולתרגם לעברית את תבניות המייל.
+בלי הגדרה, Supabase שולח מיילי הרשמה רק במכסה קטנה (כמה בשעה), ורק לכתובות של חברי הצוות בפרויקט.
+לפני פתיחה לציבור צריך לחבר שירות מייל (SMTP). אותו חשבון SMTP משמש לשני דברים:
+
+1. **מיילי הרשמה ואיפוס סיסמה:** ב־Supabase → Authentication → Emails → SMTP Settings. שם כדאי גם לתרגם
+   לעברית את תבניות המייל.
+2. **מיילי הזמנה לפריט:** ב־Vercel → Settings → Environment Variables מוסיפים `SMTP_HOST`, `SMTP_PORT`,
+   `SMTP_USER`, `SMTP_PASS` ו־`EMAIL_FROM` (ראו `.env.example`). בלי המשתנים האלה ההזמנה עדיין עובדת:
+   הבעלים מקבל קישור להעתקה ושולח אותו בעצמו.
 
 ## בדיקות
 

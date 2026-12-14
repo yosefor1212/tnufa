@@ -74,6 +74,24 @@ export async function setTaskDone(taskId: string, done: boolean): Promise<TaskAc
   return undefined;
 }
 
+/** null = no assignee. The DB checks the assignee is a participant of the item. */
+export async function setTaskAssignee(
+  taskId: string,
+  userId: string | null,
+): Promise<TaskActionResult> {
+  if (userId !== null && !UUID.test(userId)) return { error: he.common.genericError };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ assignee_id: userId })
+    .eq("id", taskId)
+    .select("item_id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(data?.[0]?.item_id);
+  return undefined;
+}
+
 export async function deleteTask(taskId: string): Promise<TaskActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("tasks").delete().eq("id", taskId).select("item_id");

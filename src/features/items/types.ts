@@ -27,7 +27,7 @@ export type ItemFilters = {
   archive: boolean;
 };
 
-export type MemberInfo = { userId: string; role: MemberRole; displayName: string };
+export type MemberInfo = { userId: string; role: MemberRole; displayName: string; email: string };
 
 export type ItemDetail = {
   item: ItemRow;

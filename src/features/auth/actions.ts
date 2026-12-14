@@ -102,8 +102,10 @@ export async function updatePassword(
   redirect("/today");
 }
 
-export async function signOut(): Promise<void> {
+export async function signOut(formData?: FormData): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  // Optional: come back to a page after signing in again (e.g. an invitation).
+  const next = formData ? field(formData, "next") : "";
+  redirect(next ? `/login?next=${encodeURIComponent(safeNextPath(next))}` : "/login");
 }

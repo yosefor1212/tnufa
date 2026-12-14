@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatLongDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { EmptyState, PageHeader, buttonClasses } from "@/components/ui";
+import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import type { TodayData } from "../types";
 import { AddToTodayPicker } from "./AddToTodayPicker";
 import { TodayTaskRow } from "./TodayTaskRow";
@@ -15,6 +16,7 @@ export function TodayView({ data }: { data: TodayData }) {
 
   return (
     <>
+      <LiveRefresh channel="today" watch={[{ table: "tasks" }]} />
       <PageHeader
         title={he.today.title}
         subtitle={formatLongDate(today)}

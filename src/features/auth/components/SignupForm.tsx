@@ -6,7 +6,7 @@ import { he } from "@/lib/i18n/he";
 import { FormMessage, SubmitButton, TextField } from "@/components/ui";
 import { signUp } from "../actions";
 
-export function SignupForm({ next }: { next?: string }) {
+export function SignupForm({ next, email }: { next?: string; email?: string }) {
   const [state, action] = useActionState(signUp, undefined);
   if (state?.success) return <FormMessage tone="success" message={state.success} />;
   return (
@@ -26,6 +26,7 @@ export function SignupForm({ next }: { next?: string }) {
         autoComplete="email"
         inputMode="email"
         dir="ltr"
+        defaultValue={email}
         required
       />
       <TextField

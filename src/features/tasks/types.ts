@@ -14,4 +14,6 @@ export type ItemTasks = {
   currentUserId: string;
   timeZone: string;
   canEdit: boolean;
+  /** Participants who can be assigned. Assignees are shown only when there is more than one. */
+  members: { userId: string; name: string }[];
 };

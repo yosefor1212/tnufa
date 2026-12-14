@@ -13,8 +13,12 @@ export function TaskSection({ data }: { data: ItemTasks }) {
     .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
   const next = tasks.find((t) => t.id === data.nextTaskId) ?? null;
   const today = new Set(data.todayTaskIds);
-  const whoDid = (userId: string | null) =>
-    !userId ? undefined : userId === currentUserId ? he.items.you : names[userId];
+  const shared = data.members.length > 1;
+  const assigneeName = (userId: string | null) =>
+    !shared || !userId ? undefined : (whoDid(userId) ?? he.items.formerMember);
+  function whoDid(userId: string | null) {
+    return !userId ? undefined : userId === currentUserId ? he.items.you : names[userId];
+  }
 
   return (
     <div className="space-y-4">
@@ -39,11 +43,13 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         <ul aria-label={he.tasks.section}>
           {open.map((t) => (
             <TaskItem
-              key={`${t.id}-${t.status}-${t.title}`}
+              key={`${t.id}-${t.status}-${t.title}-${t.assignee_id}`}
               task={t}
               isNext={t.id === data.nextTaskId}
               canEdit={canEdit}
               timeZone={timeZone}
+              assigneeName={assigneeName(t.assignee_id)}
+              members={shared ? data.members : null}
             />
           ))}
         </ul>
@@ -55,12 +61,14 @@ export function TaskSection({ data }: { data: ItemTasks }) {
           <ul aria-label={he.tasks.done}>
             {done.map((t) => (
               <TaskItem
-                key={`${t.id}-${t.status}-${t.title}`}
+                key={`${t.id}-${t.status}-${t.title}-${t.assignee_id}`}
                 task={t}
                 isNext={false}
                 canEdit={canEdit}
                 doneBy={whoDid(t.completed_by)}
                 timeZone={timeZone}
+                assigneeName={assigneeName(t.assignee_id)}
+                members={shared ? data.members : null}
               />
             ))}
           </ul>

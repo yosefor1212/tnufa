@@ -5,7 +5,7 @@ import { formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Button, CheckButton, FormMessage, cn } from "@/components/ui";
 import type { TaskRow } from "@/types/database";
-import { deleteTask, renameTask, setNextTask, setTaskDone } from "../actions";
+import { deleteTask, renameTask, setNextTask, setTaskAssignee, setTaskDone } from "../actions";
 import type { TaskActionResult } from "../types";
 
 type Props = {
@@ -15,10 +15,22 @@ type Props = {
   /** "Completed by …" line, already formatted. */
   doneBy?: string;
   timeZone: string;
+  /** Shown only in shared items. */
+  assigneeName?: string;
+  /** Assignable participants (shared items only). */
+  members: { userId: string; name: string }[] | null;
 };
 
 /** One task row on the item page: complete toggle, title, and an inline edit panel. */
-export function TaskItem({ task, isNext, canEdit, doneBy, timeZone }: Props) {
+export function TaskItem({
+  task,
+  isNext,
+  canEdit,
+  doneBy,
+  timeZone,
+  assigneeName,
+  members,
+}: Props) {
   const [pending, startTransition] = useTransition();
   const [done, setDoneOptimistic] = useOptimistic(task.status === "done");
   const [editing, setEditing] = useState(false);
@@ -57,6 +69,9 @@ export function TaskItem({ task, isNext, canEdit, doneBy, timeZone }: Props) {
               </span>
             ) : null}
           </p>
+          {assigneeName && !done ? (
+            <p className="text-muted text-sm">{he.members.assigneeShort(assigneeName)}</p>
+          ) : null}
           {done && task.completed_at ? (
             <p className="text-muted text-sm">
               {doneBy
@@ -100,6 +115,27 @@ export function TaskItem({ task, isNext, canEdit, doneBy, timeZone }: Props) {
               className="border-line focus:border-brand-600 block min-h-11 w-full rounded-xl border bg-white px-3 text-base focus:outline-none"
             />
           </label>
+          {members ? (
+            <label className="block space-y-1">
+              <span className="text-sm font-medium">{he.members.assignee}</span>
+              <select
+                defaultValue={task.assignee_id ?? ""}
+                disabled={pending}
+                onChange={(e) => {
+                  const value = e.currentTarget.value || null;
+                  run(() => setTaskAssignee(task.id, value));
+                }}
+                className="border-line block min-h-11 w-full rounded-xl border bg-white px-3 text-base"
+              >
+                <option value="">{he.members.noAssignee}</option>
+                {members.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>
               {he.common.save}

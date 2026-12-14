@@ -28,7 +28,12 @@ export type ItemEventKind =
   | "task_reopen"
   | "task_rename"
   | "task_assign"
-  | "task_delete";
+  | "task_delete"
+  | "invite"
+  | "member_join"
+  | "member_leave"
+  | "member_remove"
+  | "member_role";
 
 type Table<
   Row,
@@ -118,6 +123,8 @@ export type ItemEventRow = {
   /** The task the event is about (kept after the task is deleted). */
   task_id: string | null;
   user_id: string | null;
+  /** Name of the person a member event is about (kept after they leave). */
+  target_name: string | null;
   created_at: Timestamp;
 };
 
@@ -143,6 +150,17 @@ export type Database = {
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
       item_role: { Args: { p_item_id: string }; Returns: MemberRole | null };
+      invitation_preview: {
+        Args: { p_token: string };
+        Returns: {
+          item_name: string | null;
+          inviter_name: string | null;
+          role: MemberRole | null;
+          email: string | null;
+          status: "valid" | "expired" | "accepted" | "not_found";
+        }[];
+      };
+      accept_invitation: { Args: { p_token: string }; Returns: string };
     };
     Enums: {
       item_type: ItemType;

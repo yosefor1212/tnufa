@@ -1,7 +1,8 @@
 import { he } from "@/lib/i18n/he";
-import type { ItemEventRow, ItemStage, ItemType } from "@/types/database";
+import type { ItemEventRow, ItemStage, ItemType, MemberRole } from "@/types/database";
 
 const stageLabel = (v: string | null) => he.items.stages[(v ?? "idea") as ItemStage] ?? v ?? "";
+const roleLabel = (v: string | null) => he.members.roles[(v ?? "viewer") as MemberRole] ?? v ?? "";
 const typeLabel = (v: string | null) => he.items.types[(v ?? "idea") as ItemType] ?? v ?? "";
 
 export type HistoryContext = {
@@ -53,6 +54,20 @@ export function describeEvent(e: ItemEventRow, ctx: HistoryContext): string {
       return h.task_rename(e.from_value ?? "", e.to_value ?? "");
     case "task_delete":
       return h.task_delete(task);
+    case "invite":
+      return h.invite(e.to_value ?? "", roleLabel(e.from_value));
+    case "member_join":
+      return h.member_join(e.target_name ?? actorName(e.user_id, ctx), roleLabel(e.to_value));
+    case "member_leave":
+      return h.member_leave(e.target_name ?? actorName(e.user_id, ctx));
+    case "member_remove":
+      return h.member_remove(e.target_name ?? he.items.formerMember);
+    case "member_role":
+      return h.member_role(
+        e.target_name ?? he.items.formerMember,
+        roleLabel(e.from_value),
+        roleLabel(e.to_value),
+      );
     case "task_assign": {
       const title = (e.task_id && ctx.taskTitles[e.task_id]) || h.unknownTask;
       return e.to_value ? h.task_assign(title, actorName(e.to_value, ctx)) : h.task_unassign(title);

@@ -36,12 +36,14 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   tasks/            משימות בדף פריט + פעולות "היום" (addToToday, removeFromToday). בלי queries:
                     הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
+  members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
+src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
 src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
 supabase/migrations/  כל שינוי בבסיס הנתונים, כקובץ ממוספר חדש
@@ -76,6 +78,7 @@ npm run check        # typecheck + lint + prettier + בדיקות יחידה
 npm test             # בדיקות יחידה
 npm run test:db      # בדיקות RLS. מרים Postgres מקומי לבד (scripts/ensure-test-db.sh)
 E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e   # גם זרימה מלאה מול Supabase אמיתי (חשבון בדיקה מאושר)
+E2E_EMAIL2=... E2E_PASSWORD2=...                  # חשבון שני, לבדיקת עבודה משותפת
 npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + אייפון)
 ```
 
@@ -88,6 +91,6 @@ npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + איי
 - [x] שלב 2: רעיונות ועסקים (רשימה, חיפוש וסינון, ארכיון, דף פריט, סוג, שלב, השהיה, היסטוריה מלאה "מי עשה מה")
 - [x] שלב 3: משימות (הוספה, עריכה, השלמה, מחיקה, צעד הבא) ומסך "היום" (בחירה, השלמה, ביטול, הוצאה, מעבר ליום הבא)
 - [x] שלב 4: דוחות (הדוח שלי / דוח פריט, יום-שבוע-חודש-שנה, אזור זמן, פירוט לפי פריט ומשתתף, שינויים)
-- [ ] שלב 5: עבודה משותפת
+- [x] שלב 5: עבודה משותפת (הזמנות בקישור/מייל, הרשאות, הסרה ועזיבה, אחראי למשימה, עדכון חי)
 - [ ] שלב 6: פוקוס ותקוע, הוספה מהירה, ייצוא והדפסה
 - [ ] שלב 7: PWA, ליטוש לנייד, בדיקות מלאות

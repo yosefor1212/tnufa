@@ -88,11 +88,13 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     ? await supabase.from("profiles").select("id, display_name, email").in("id", userIds)
     : { data: [] };
   const nameOf = new Map((profiles ?? []).map((p) => [p.id, p.display_name || p.email]));
+  const emailOf = new Map((profiles ?? []).map((p) => [p.id, p.email]));
 
   const members: MemberInfo[] = (memberRows ?? []).map((m) => ({
     userId: m.user_id,
     role: m.role,
     displayName: nameOf.get(m.user_id) ?? "",
+    email: emailOf.get(m.user_id) ?? "",
   }));
   const role = members.find((m) => m.userId === profile.id)?.role ?? "viewer";
   const taskTitles = Object.fromEntries((tasks ?? []).map((t) => [t.id, t.title]));
