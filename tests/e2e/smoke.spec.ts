@@ -55,3 +55,27 @@ test("auth callback never redirects outside the app", async ({ page }) => {
   expect(new URL(page.url()).hostname).not.toContain("evil.example.com");
   await expect(page).toHaveURL(/\/login\?error=link/);
 });
+
+test("expired email link (error in the hash) explains and offers a new confirmation email", async ({
+  page,
+}) => {
+  // This is how Supabase sends back a used/expired link: no code, error in the hash.
+  await page.goto("/auth/callback?next=%2Ftoday#error=access_denied&error_code=otp_expired");
+  await expect(page).toHaveURL(/\/login\?error=link/);
+  await expect(page.getByText("הקישור כבר נוצל או שפג תוקפו")).toBeVisible();
+  await expect(page.getByRole("button", { name: "שליחה חוזרת של מייל אישור" })).toBeVisible();
+});
+
+test("expired link reported in the query, and the 'email confirmed' notice", async ({ page }) => {
+  await page.goto("/auth/callback?error=access_denied&error_code=otp_expired");
+  await expect(page).toHaveURL(/\/login\?error=expired/);
+  await expect(page.getByText("הקישור כבר נוצל או שפג תוקפו")).toBeVisible();
+  await page.goto("/login?notice=confirmed");
+  await expect(page.getByText("האימייל אושר!")).toBeVisible();
+});
+
+test("broken password-reset link leads back to requesting a new one", async ({ page }) => {
+  await page.goto("/auth/callback?next=%2Freset-password");
+  await expect(page).toHaveURL(/\/forgot-password\?error=link/);
+  await expect(page.getByText("קישור האיפוס לא תקין")).toBeVisible();
+});

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getSiteUrl } from "@/lib/env";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
-import { authErrorMessage, safeNextPath } from "./errors";
+import { authErrorMessage, isEmailNotConfirmed, safeNextPath } from "./errors";
 import type { AuthFormState } from "./types";
 
 const MIN_PASSWORD = 8;
@@ -24,8 +24,27 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     email: field(formData, "email"),
     password: String(formData.get("password") ?? ""),
   });
-  if (error) return { error: authErrorMessage(error) };
+  if (error)
+    return { error: authErrorMessage(error), needsConfirmation: isEmailNotConfirmed(error) };
   redirect(safeNextPath(field(formData, "next")));
+}
+
+/** Sends a new confirmation email. Same answer whether or not the account exists. */
+export async function resendConfirmation(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = field(formData, "email");
+  if (!email) return { error: he.auth.resendNeedsEmail };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: callbackUrl(safeNextPath(field(formData, "next"))) },
+  });
+  if (error && (error.code?.startsWith("over_") || error.code === "email_address_invalid"))
+    return { error: authErrorMessage(error) };
+  return { success: he.auth.resendSent };
 }
 
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

@@ -5,10 +5,17 @@ import { AuthCard, GoogleButton, LoginForm, OrDivider } from "@/features/auth";
 export const metadata = { title: he.auth.loginTitle };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, error } = await searchParams;
+  const { next, error, notice } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
   const initialError =
-    error === "link" ? he.auth.errors.linkInvalid : error ? he.auth.errors.generic : undefined;
+    error === "expired"
+      ? he.auth.errors.linkExpired
+      : error === "link"
+        ? he.auth.errors.linkInvalid
+        : error
+          ? he.auth.errors.generic
+          : undefined;
+  const initialNotice = notice === "confirmed" ? he.auth.emailConfirmed : undefined;
   return (
     <AuthCard
       title={he.auth.loginTitle}
@@ -26,7 +33,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     >
       <GoogleButton next={nextPath} />
       <OrDivider />
-      <LoginForm next={nextPath} initialError={initialError} />
+      <LoginForm
+        next={nextPath}
+        initialError={initialError}
+        initialNotice={initialNotice}
+        offerResend={error === "expired" || error === "link"}
+      />
     </AuthCard>
   );
 }

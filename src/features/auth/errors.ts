@@ -28,8 +28,8 @@ export function authErrorMessage(
     msg.includes("rate limit")
   )
     return t.rateLimited;
-  if (code === "otp_expired" || code === "flow_state_expired" || code === "bad_code_verifier")
-    return t.linkInvalid;
+  if (code === "otp_expired" || code === "access_denied") return t.linkExpired;
+  if (code === "flow_state_expired" || code === "bad_code_verifier") return t.linkInvalid;
   return t.generic;
 }
 
@@ -38,4 +38,22 @@ export function safeNextPath(next: string | null | undefined, fallback = "/today
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\"))
     return fallback;
   return next;
+}
+
+/** True for sign-in errors caused by an unconfirmed email. */
+export function isEmailNotConfirmed(error: { code?: string; message?: string } | null): boolean {
+  return (
+    error?.code === "email_not_confirmed" ||
+    (error?.message ?? "").toLowerCase().includes("not confirmed")
+  );
+}
+
+/**
+ * Supabase reports failed email links in the URL hash (#error=...&error_code=otp_expired),
+ * which never reaches the server. Returns a Hebrew message, or null.
+ */
+export function hashErrorMessage(hash: string): string | null {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  if (!params.get("error") && !params.get("error_code")) return null;
+  return authErrorMessage({ code: params.get("error_code") ?? params.get("error") ?? "" });
 }
