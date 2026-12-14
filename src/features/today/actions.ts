@@ -7,7 +7,13 @@ import { requireProfile } from "@/features/auth";
 
 /** Hides an in-app alert for a week ("focus" or "stuck:<itemId>"). */
 export async function dismissAlert(kind: string): Promise<{ error?: string } | undefined> {
-  if (!/^(focus|stuck:[0-9a-f-]{36})$/i.test(kind)) return { error: he.common.genericError };
+  if (
+    !/^(focus|stuck:[0-9a-f-]{36}|tip:(overdue|too-many-active|no-focus|goal-no-task|stuck))$/i.test(
+      kind,
+    )
+  ) {
+    return { error: he.common.genericError };
+  }
   const profile = await requireProfile();
   const supabase = await createClient();
   const { error } = await supabase

@@ -36,7 +36,38 @@ export type TodayData = {
     stuck: { id: string; name: string }[];
     stuckDays: number;
   };
+  tips: TipState;
 };
+
+export type TipKind = "overdue" | "too-many-active" | "no-focus" | "goal-no-task" | "stuck";
+export const TIP_KINDS: readonly TipKind[] = [
+  "overdue",
+  "too-many-active",
+  "no-focus",
+  "goal-no-task",
+  "stuck",
+];
+export const tipAlertKind = (kind: TipKind) => `tip:${kind}`;
+
+/** What the tip card needs to choose one tip (the weekly focus comes from the page). */
+export type TipState = {
+  overdueCount: number;
+  activeCount: number;
+  activeLimit: number;
+  /** I have items to pick a focus from. */
+  hasItems: boolean;
+  goalNoTask: { id: string; name: string } | null;
+  stuck: { id: string; name: string } | null;
+  /** Tip kinds hidden recently. */
+  hidden: TipKind[];
+};
+
+export type Tip =
+  | { kind: "overdue"; count: number }
+  | { kind: "too-many-active"; count: number; limit: number }
+  | { kind: "no-focus" }
+  | { kind: "goal-no-task"; item: { id: string; name: string } }
+  | { kind: "stuck"; item: { id: string; name: string } };
 
 /** A dismissed alert comes back after this many days if the situation hasn't changed. */
 export const ALERT_SNOOZE_DAYS = 7;

@@ -51,6 +51,13 @@ export const ReviewIcon = (p: IconProps) => (
   </Base>
 );
 
+export const HelpIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.1-2.4 3.8M12 17h.01" />
+  </Base>
+);
+
 export const SettingsIcon = (p: IconProps) => (
   <Base {...p}>
     <circle cx="12" cy="8" r="4" />

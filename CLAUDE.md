@@ -44,6 +44,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   items/parking.ts  חניה: מתי אפשר להפעיל פריט חדש (parkingStatus), מה נחשב פעיל (isActiveItem)
   items/scorecard.ts  כרטיס ציון: 7 שאלות, ציון כולל, חוזקות/חולשות, מיון. מסך /ranking (RankingView)
   review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל
+  onboarding/       מסך פתיחה (פופאפ), סיור מודרך (data-tour על התפריטים), דף /help. ?welcome=1 / ?tour=1 פותחים
   cron/             המשימה היומית (/api/cron/daily, vercel.json): מייל שבועי ביום שישי. מוגן ב־CRON_SECRET
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
@@ -78,6 +79,7 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - תאריכים בתוך טקסט עברי (למשל טווח "13.12–19.12.2026") עוטפים ב־`<bdi dir="ltr">`, אחרת הסדר מתהפך.
 - בדיקות e2e רצות במקביל על אותו חשבון בדיקה. לבדוק רק את מה שהבדיקה עצמה יצרה, לא ספירות כלליות.
 - בדיקות e2e: עזרים משותפים ב־`tests/e2e/helpers.ts`. לאתר אלמנטים לפי role ושם נגיש.
+  `login()` מדלג על מסך הפתיחה אם הוא מופיע (חשבון חדש). בכניסה בדרך אחרת קוראים ל־`dismissWelcome()`.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
 ## פקודות

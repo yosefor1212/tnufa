@@ -1,6 +1,6 @@
 import { isOverdue, toLocalDate } from "@/lib/dates";
 import type { TaskRow } from "@/types/database";
-import type { PickerTask, TodayEntry } from "./types";
+import type { PickerTask, Tip, TipState, TodayEntry } from "./types";
 
 export type SelectionLite = { task_id: string; selected_on: string };
 export type ItemLite = {
@@ -92,4 +92,22 @@ export function buildOverdueTasks(picker: PickerTask[], userId: string, today: s
   return picker
     .filter((t) => isOverdue(t.dueOn, today) && isMineOrUnassigned(t, userId))
     .sort((a, b) => (a.dueOn ?? "").localeCompare(b.dueOn ?? ""));
+}
+
+/**
+ * One practical tip for the "today" screen, by priority: overdue tasks, too many active items,
+ * no weekly focus, a goal with no open task, a stuck item. Hidden kinds are skipped.
+ */
+export function pickTip(state: TipState & { hasFocus: boolean }): Tip | null {
+  const hidden = new Set(state.hidden);
+  const candidates: (Tip | null)[] = [
+    state.overdueCount > 0 ? { kind: "overdue", count: state.overdueCount } : null,
+    state.activeCount > state.activeLimit
+      ? { kind: "too-many-active", count: state.activeCount, limit: state.activeLimit }
+      : null,
+    state.hasItems && !state.hasFocus ? { kind: "no-focus" } : null,
+    state.goalNoTask ? { kind: "goal-no-task", item: state.goalNoTask } : null,
+    state.stuck ? { kind: "stuck", item: state.stuck } : null,
+  ];
+  return candidates.find((t): t is Tip => t !== null && !hidden.has(t.kind)) ?? null;
 }

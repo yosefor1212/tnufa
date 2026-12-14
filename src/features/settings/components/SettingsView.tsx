@@ -26,6 +26,35 @@ export function SettingsView({ profile }: { profile: ProfileRow }) {
           <InstallAppCard />
         </Card>
         <Card>
+          <h2 className="mb-2 text-lg font-semibold">{he.settings.helpSection}</h2>
+          <ul className="space-y-1">
+            <li>
+              <Link
+                href="/help"
+                className="text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
+              >
+                {he.settings.helpLink}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/settings?welcome=1"
+                className="text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
+              >
+                {he.help.showWelcome}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/today?tour=1"
+                className="text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
+              >
+                {he.help.startTour}
+              </Link>
+            </li>
+          </ul>
+        </Card>
+        <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.settings.legalSection}</h2>
           <ul className="space-y-1">
             <li>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CurrentUserName } from "@/features/auth";
 import { QuickAdd } from "@/features/quick-add";
+import { Onboarding } from "@/features/onboarding";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -15,6 +16,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       floatingAction={<QuickAdd variant="fab" />}
     >
       {children}
+      <Suspense fallback={null}>
+        <Onboarding />
+      </Suspense>
     </AppShell>
   );
 }

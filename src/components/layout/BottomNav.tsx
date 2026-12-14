@@ -25,6 +25,7 @@ export function BottomNavView({ pathname }: { pathname: string | null }) {
             <li key={href}>
               <Link
                 href={href}
+                data-tour={href.slice(1)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs",

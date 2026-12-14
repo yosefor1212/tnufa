@@ -38,12 +38,17 @@ export function SideNavView({
         <LogoMark height={28} />
         {he.app.name}
       </Link>
-      {action ? <div className="mb-4">{action}</div> : null}
+      {action ? (
+        <div className="mb-4" data-tour="quick-add">
+          {action}
+        </div>
+      ) : null}
       <nav aria-label={he.nav.mainLabel} className="flex flex-col gap-1">
         {[...NAV_ITEMS, ...SIDE_EXTRA_ITEMS].map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
+            data-tour={href.slice(1)}
             className={link(isActive(pathname ?? "", href))}
             aria-current={isActive(pathname ?? "", href) ? "page" : undefined}
           >
@@ -54,7 +59,11 @@ export function SideNavView({
       </nav>
       <div className="mt-auto space-y-2">
         {footer}
-        <Link href="/settings" className={link(isActive(pathname ?? "", "/settings"))}>
+        <Link
+          href="/settings"
+          data-tour="profile"
+          className={link(isActive(pathname ?? "", "/settings"))}
+        >
           <SettingsIcon />
           <span className="truncate">{userName}</span>
         </Link>

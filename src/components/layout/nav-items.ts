@@ -1,5 +1,12 @@
 import { he } from "@/lib/i18n/he";
-import { ItemsIcon, RankingIcon, ReportsIcon, ReviewIcon, TodayIcon } from "@/components/ui/icons";
+import {
+  ItemsIcon,
+  RankingIcon,
+  ReportsIcon,
+  ReviewIcon,
+  TodayIcon,
+  HelpIcon,
+} from "@/components/ui/icons";
 
 export const NAV_ITEMS = [
   { href: "/today", label: he.nav.today, Icon: TodayIcon },
@@ -11,6 +18,7 @@ export const NAV_ITEMS = [
 export const SIDE_EXTRA_ITEMS = [
   { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon },
   { href: "/review", label: he.nav.review, Icon: ReviewIcon },
+  { href: "/help", label: he.nav.help, Icon: HelpIcon },
 ] as const;
 
 export function isActive(pathname: string, href: string): boolean {

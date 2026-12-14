@@ -10,6 +10,8 @@ import { PrintExportBar } from "@/features/export";
 import { OverdueTasks } from "./OverdueTasks";
 import { TodayTaskRow } from "./TodayTaskRow";
 import { WeeklyFocusCard } from "./WeeklyFocusCard";
+import { TipCard } from "./TipCard";
+import { pickTip } from "../logic";
 
 export function TodayView({
   data,
@@ -21,6 +23,7 @@ export function TodayView({
 }) {
   const { open, done, picker, today } = data;
   const nothingSelected = !open.length && !done.length;
+  const tip = pickTip({ ...data.tips, hasFocus: focus.length > 0 });
   const addButton = picker.length ? (
     <AddToTodayPicker tasks={picker} userId={data.currentUserId} />
   ) : null;
@@ -35,6 +38,7 @@ export function TodayView({
       />
       <WeeklyFocusCard focus={focus} />
       <TodayAlerts alerts={data.alerts} />
+      {tip ? <TipCard tip={tip} /> : null}
       <OverdueTasks tasks={data.overdue} />
       {nothingSelected ? null : (
         <div className="mb-4">

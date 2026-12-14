@@ -64,6 +64,8 @@ export type ProfileRow = {
   parking_score_unlock: boolean;
   active_limit: number;
   weekly_email: boolean;
+  /** When the first-run welcome was finished or skipped (null = show it). */
+  onboarded_at: Timestamp | null;
   plan: string;
   created_at: Timestamp;
 };

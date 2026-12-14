@@ -3,10 +3,17 @@ import { daysBetween, toLocalDate, todayIn } from "@/lib/dates";
 import { canDo } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
-import { isInTheWorks, isStuck, lastCompletionByItem } from "@/features/items";
+import { isActiveItem, isInTheWorks, isStuck, lastCompletionByItem } from "@/features/items";
 import { buildOverdueTasks, buildPickerTasks, buildTodayList, type ItemLite } from "./logic";
 import type { MemberRole } from "@/types/database";
-import { ALERT_SNOOZE_DAYS, FOCUS_ALERT, stuckAlertKind, type TodayData } from "./types";
+import {
+  ALERT_SNOOZE_DAYS,
+  FOCUS_ALERT,
+  TIP_KINDS,
+  stuckAlertKind,
+  tipAlertKind,
+  type TodayData,
+} from "./types";
 
 /** My "today" list plus the open tasks I can add to it. */
 export async function getTodayData(): Promise<TodayData> {
@@ -24,7 +31,9 @@ export async function getTodayData(): Promise<TodayData> {
         .is("removed_at", null),
       supabase
         .from("items")
-        .select("id, name, archived_at, stage, is_paused, created_at, stage_changed_at, parked")
+        .select(
+          "id, name, archived_at, stage, is_paused, created_at, stage_changed_at, parked, goal_text, goal_target, goal_current",
+        )
         .is("archived_at", null),
     ]);
   if (selError) throw selError;
@@ -82,24 +91,44 @@ export async function getTodayData(): Promise<TodayData> {
   const mine = items.filter((i) => itemLites.find((l) => l.id === i.id)?.canPick);
   const inTheWorks = mine.filter(isInTheWorks).length;
   const lastDone = lastCompletionByItem(tasks ?? []);
-  const stuck = mine
-    .filter((i) =>
-      isStuck(i, lastDone.get(i.id) ?? null, profile.stuck_days, today, profile.timezone),
-    )
+  const allStuck = mine.filter((i) =>
+    isStuck(i, lastDone.get(i.id) ?? null, profile.stuck_days, today, profile.timezone),
+  );
+  const stuck = allStuck
     .filter((i) => !hidden.has(stuckAlertKind(i.id)))
     .map((i) => ({ id: i.id, name: i.name }));
+  const active = mine.filter(isActiveItem);
+  const withOpenTask = new Set(
+    (tasks ?? []).filter((t) => t.status === "open").map((t) => t.item_id),
+  );
+  const goalNoTask = active.find(
+    (i) =>
+      i.goal_text &&
+      !(i.goal_target !== null && (i.goal_current ?? 0) >= i.goal_target) &&
+      !withOpenTask.has(i.id),
+  );
+  const overdue = buildOverdueTasks(picker, profile.id, today);
 
   return {
     today,
     timeZone: profile.timezone,
     ...list,
     picker,
-    overdue: buildOverdueTasks(picker, profile.id, today),
+    overdue,
     currentUserId: profile.id,
     alerts: {
       focusCount: inTheWorks > profile.focus_limit && !hidden.has(FOCUS_ALERT) ? inTheWorks : null,
       stuck,
       stuckDays: profile.stuck_days,
+    },
+    tips: {
+      overdueCount: overdue.length,
+      activeCount: active.length,
+      activeLimit: profile.active_limit,
+      hasItems: mine.length > 0,
+      goalNoTask: goalNoTask ? { id: goalNoTask.id, name: goalNoTask.name } : null,
+      stuck: allStuck[0] ? { id: allStuck[0].id, name: allStuck[0].name } : null,
+      hidden: TIP_KINDS.filter((k) => hidden.has(tipAlertKind(k))),
     },
   };
 }

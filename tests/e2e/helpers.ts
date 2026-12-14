@@ -11,6 +11,17 @@ export async function login(page: Page) {
   await page.getByLabel("סיסמה").fill(password!);
   await page.getByRole("button", { name: "כניסה", exact: true }).click();
   await expect(page).toHaveURL(/\/today$/);
+  await dismissWelcome(page);
+}
+
+/** A new account sees the welcome once (saved in the profile): skip it so tests can go on. */
+export async function dismissWelcome(page: Page) {
+  const marker = page.locator("[data-onboarding]");
+  await marker.waitFor({ state: "attached" });
+  if ((await marker.getAttribute("data-onboarding")) === "welcome") {
+    await page.getByRole("button", { name: "דילוג" }).click();
+    await expect(marker).toHaveAttribute("data-onboarding", "none");
+  }
 }
 
 /** Creates an idea and leaves the page on it. */
