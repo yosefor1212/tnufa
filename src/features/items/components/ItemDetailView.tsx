@@ -3,6 +3,7 @@ import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
 import { Card } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
+import { TaskSection } from "@/features/tasks";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
 import { ItemDetailsSection } from "./ItemDetailsSection";
@@ -58,14 +59,18 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       </Section>
 
       <Section title={he.items.tasksSection}>
-        <p>
-          <span className="text-muted">{he.items.nextStep}: </span>
-          {detail.nextTaskTitle ?? <span className="text-muted">{he.items.noNextStep}</span>}
-        </p>
-        <p className="text-muted mt-1 text-sm">
-          {he.items.tasksProgress(detail.doneCount, detail.totalCount)}
-        </p>
-        <p className="text-muted mt-3">{he.items.tasksComingSoon}</p>
+        <TaskSection
+          data={{
+            itemId: item.id,
+            nextTaskId: item.next_task_id,
+            tasks: detail.tasks,
+            todayTaskIds: detail.todayTaskIds,
+            names,
+            currentUserId: detail.currentUserId,
+            timeZone: detail.profile.timezone,
+            canEdit,
+          }}
+        />
       </Section>
 
       <Section title={he.items.historySection}>

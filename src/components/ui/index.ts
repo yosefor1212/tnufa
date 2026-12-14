@@ -8,3 +8,5 @@ export { PageHeader } from "./PageHeader";
 export { cn } from "./cn";
 export { PageSkeleton } from "./PageSkeleton";
 export { AppError } from "./AppError";
+export { CheckButton } from "./CheckButton";
+export { Dialog } from "./Dialog";

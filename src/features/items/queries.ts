@@ -40,7 +40,9 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
     if (m.user_id === profile.id) myRole.set(m.item_id, m.role);
   }
   const counts = countTasks(tasks ?? []);
-  const titles = new Map((tasks ?? []).map((t) => [t.id, t.title]));
+  const openTitles = new Map(
+    (tasks ?? []).filter((t) => t.status === "open").map((t) => [t.id, t.title]),
+  );
 
   return items.map((item) => ({
     item,
@@ -48,7 +50,7 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
     isShared: (memberCount.get(item.id) ?? 1) > 1,
     doneCount: counts.get(item.id)?.done ?? 0,
     totalCount: counts.get(item.id)?.total ?? 0,
-    nextTaskTitle: item.next_task_id ? (titles.get(item.next_task_id) ?? null) : null,
+    nextTaskTitle: item.next_task_id ? (openTitles.get(item.next_task_id) ?? null) : null,
   }));
 }
 
@@ -69,8 +71,17 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
       .eq("item_id", itemId)
       .order("created_at", { ascending: false })
       .limit(200),
-    supabase.from("tasks").select("id, item_id, title, status").eq("item_id", itemId),
+    supabase.from("tasks").select("*").eq("item_id", itemId).order("created_at"),
   ]);
+  const taskIds = (tasks ?? []).map((t) => t.id);
+  const { data: selections } = taskIds.length
+    ? await supabase
+        .from("today_selections")
+        .select("task_id")
+        .eq("user_id", profile.id)
+        .is("removed_at", null)
+        .in("task_id", taskIds)
+    : { data: [] };
 
   const userIds = (memberRows ?? []).map((m) => m.user_id);
   const { data: profiles } = userIds.length
@@ -94,7 +105,8 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     members,
     events: events ?? [],
     taskTitles,
-    nextTaskTitle: item.next_task_id ? (taskTitles[item.next_task_id] ?? null) : null,
+    tasks: tasks ?? [],
+    todayTaskIds: (selections ?? []).map((s) => s.task_id),
     doneCount: counts?.done ?? 0,
     totalCount: counts?.total ?? 0,
     profile,

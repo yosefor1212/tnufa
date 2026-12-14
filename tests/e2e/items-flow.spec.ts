@@ -1,27 +1,14 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { email, hasAccount, login } from "./helpers";
 
 /*
  * Note: Next.js keeps the previous page mounted but hidden (instant back
  * navigation), so locate by role (visible elements only), not by label/text.
  */
 
-/**
- * Full flow against a real Supabase project. Runs only when a confirmed test
- * account is given: E2E_EMAIL and E2E_PASSWORD (never commit them).
- */
-const email = process.env.E2E_EMAIL;
-const password = process.env.E2E_PASSWORD;
-
-test.skip(!email || !password, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
+/** Full flow against a real Supabase project. Runs only with E2E_EMAIL / E2E_PASSWORD. */
+test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
 test.describe.configure({ mode: "serial" });
-
-async function login(page: Page) {
-  await page.goto("/login");
-  await page.getByLabel("אימייל").fill(email!);
-  await page.getByLabel("סיסמה").fill(password!);
-  await page.getByRole("button", { name: "כניסה", exact: true }).click();
-  await expect(page).toHaveURL(/\/today$/);
-}
 
 test("wrong password shows a Hebrew error", async ({ page }) => {
   await page.goto("/login");

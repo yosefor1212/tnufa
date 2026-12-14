@@ -33,7 +33,10 @@ src/app/            נתיבים בלבד, דקים. עמוד רק מרכיב ר
   auth/callback/    סיום קישורי מייל ו־Google
   legal/            פרטיות ותנאי שימוש
 src/features/<x>/   תחום: components/, actions.ts (server actions), queries.ts, types.ts, index.ts
-src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState...)
+  tasks/            משימות בדף פריט + פעולות "היום" (addToToday, removeFromToday). בלי queries:
+                    הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
+  today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
+src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
@@ -58,6 +61,9 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - שינוי בבסיס הנתונים: רק migration חדש ב־`supabase/migrations/`, ואז לעדכן את `src/types/database.ts`
   ולהוסיף בדיקה ב־`tests/db/`.
 - commit קטן ומוסבר בסוף כל שלב. hook של husky מריץ lint-staged (ESLint + Prettier) לפני כל commit.
+- רכיב לקוח (`"use client"`) לא מייבא index של תחום שיש בו `queries.ts` (`server-only`). לכן ל־`tasks` אין
+  queries, ו־`today` מייבא ממנו פעולות.
+- בדיקות e2e: עזרים משותפים ב־`tests/e2e/helpers.ts`. לאתר אלמנטים לפי role ושם נגיש.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
 ## פקודות
@@ -78,7 +84,7 @@ npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + איי
 
 - [x] שלב 1: הקמה, הרשמה וכניסה, פרופיל והגדרות, מחיקת חשבון, מבנה נתונים מלא ו־RLS
 - [x] שלב 2: רעיונות ועסקים (רשימה, חיפוש וסינון, ארכיון, דף פריט, סוג, שלב, השהיה, היסטוריה מלאה "מי עשה מה")
-- [ ] שלב 3: משימות ומסך "היום"
+- [x] שלב 3: משימות (הוספה, עריכה, השלמה, מחיקה, צעד הבא) ומסך "היום" (בחירה, השלמה, ביטול, הוצאה, מעבר ליום הבא)
 - [ ] שלב 4: דוחות
 - [ ] שלב 5: עבודה משותפת
 - [ ] שלב 6: פוקוס ותקוע, הוספה מהירה, ייצוא והדפסה

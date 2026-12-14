@@ -1,0 +1,151 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { todayIn } from "@/lib/dates";
+import { he } from "@/lib/i18n/he";
+import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/features/auth";
+import type { TaskActionResult } from "./types";
+
+const MAX_TITLE = 200;
+const UUID = /^[0-9a-f-]{36}$/i;
+
+function refresh(itemId?: string | null) {
+  revalidatePath("/today");
+  revalidatePath("/items");
+  if (itemId) revalidatePath(`/items/${itemId}`);
+}
+
+type DbError = { code?: string } | null;
+
+/** RLS denies by returning zero rows (or 42501). Anything else is unexpected. */
+function outcome(error: DbError, rows: unknown[] | null): TaskActionResult | null {
+  if (error && error.code !== "42501") return { error: he.common.genericError };
+  if (error || !rows?.length) return { error: he.tasks.errors.noPermission };
+  return null;
+}
+
+export async function addTask(
+  itemId: string,
+  _prev: TaskActionResult,
+  fd: FormData,
+): Promise<TaskActionResult> {
+  const title = String(fd.get("title") ?? "")
+    .trim()
+    .slice(0, MAX_TITLE);
+  if (!title) return { error: he.tasks.errors.titleRequired };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .insert({ item_id: itemId, title })
+    .select("id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(itemId);
+  return { success: he.common.saved };
+}
+
+export async function renameTask(taskId: string, rawTitle: string): Promise<TaskActionResult> {
+  const title = rawTitle.trim().slice(0, MAX_TITLE);
+  if (!title) return { error: he.tasks.errors.titleRequired };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ title })
+    .eq("id", taskId)
+    .select("item_id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(data?.[0]?.item_id);
+  return { success: he.common.saved };
+}
+
+/** Completion time and "who completed" are set by a database trigger, not here. */
+export async function setTaskDone(taskId: string, done: boolean): Promise<TaskActionResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ status: done ? "done" : "open" })
+    .eq("id", taskId)
+    .select("item_id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(data?.[0]?.item_id);
+  return undefined;
+}
+
+export async function deleteTask(taskId: string): Promise<TaskActionResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tasks").delete().eq("id", taskId).select("item_id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(data?.[0]?.item_id);
+  return undefined;
+}
+
+/** taskId null clears the next step. The DB checks the task belongs to the item. */
+export async function setNextTask(
+  itemId: string,
+  taskId: string | null,
+): Promise<TaskActionResult> {
+  if (taskId !== null && !UUID.test(taskId)) return { error: he.common.genericError };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("items")
+    .update({ next_task_id: taskId })
+    .eq("id", itemId)
+    .select("id");
+  const failed = outcome(error, data);
+  if (failed) return failed;
+  refresh(itemId);
+  return undefined;
+}
+
+/** Adds tasks to my personal "today" list, dated today in my time zone. Already-added ones are skipped. */
+export async function addToToday(taskIds: string[]): Promise<TaskActionResult> {
+  const ids = [...new Set(taskIds)].filter((id) => UUID.test(id)).slice(0, 200);
+  if (!ids.length) return undefined;
+  const profile = await requireProfile();
+  const supabase = await createClient();
+
+  const { data: existing } = await supabase
+    .from("today_selections")
+    .select("task_id")
+    .eq("user_id", profile.id)
+    .is("removed_at", null)
+    .in("task_id", ids);
+  const already = new Set((existing ?? []).map((s) => s.task_id));
+  const selectedOn = todayIn(profile.timezone);
+  const rows = ids
+    .filter((id) => !already.has(id))
+    .map((task_id) => ({ task_id, selected_on: selectedOn }));
+
+  if (rows.length) {
+    const { error } = await supabase.from("today_selections").insert(rows);
+    // 23505: added a moment ago in another tab. That's fine.
+    if (error && error.code !== "23505") {
+      return {
+        error: error.code === "42501" ? he.tasks.errors.noPermission : he.common.genericError,
+      };
+    }
+  }
+  revalidatePath("/today");
+  revalidatePath("/items/[id]", "page");
+  return undefined;
+}
+
+/** Takes a task off my "today" list. The task itself is untouched. */
+export async function removeFromToday(taskId: string): Promise<TaskActionResult> {
+  const profile = await requireProfile();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("today_selections")
+    .update({ removed_at: new Date().toISOString() })
+    .eq("user_id", profile.id)
+    .eq("task_id", taskId)
+    .is("removed_at", null);
+  if (error) return { error: he.common.genericError };
+  revalidatePath("/today");
+  revalidatePath("/items/[id]", "page");
+  return undefined;
+}

@@ -5,6 +5,7 @@ import type {
   ItemType,
   MemberRole,
   ProfileRow,
+  TaskRow,
 } from "@/types/database";
 
 /** One row in the main list. */
@@ -36,7 +37,9 @@ export type ItemDetail = {
   events: ItemEventRow[];
   /** Current titles of the item's tasks, by id (for history lines). */
   taskTitles: Record<string, string>;
-  nextTaskTitle: string | null;
+  tasks: TaskRow[];
+  /** Task ids in the current user's active "today" list. */
+  todayTaskIds: string[];
   doneCount: number;
   totalCount: number;
   profile: ProfileRow;
