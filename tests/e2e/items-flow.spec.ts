@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/*
+ * Note: Next.js keeps the previous page mounted but hidden (instant back
+ * navigation), so locate by role (visible elements only), not by label/text.
+ */
+
 /**
  * Full flow against a real Supabase project. Runs only when a confirmed test
  * account is given: E2E_EMAIL and E2E_PASSWORD (never commit them).
@@ -38,16 +43,17 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
     .getByRole("button", { name: /פריט חדש|הוספת הרעיון הראשון/ })
     .first()
     .click();
-  await page.getByLabel("שם").fill(name);
-  await page.getByLabel("תיאור קצר").fill("תיאור לבדיקה");
+  await page.getByRole("textbox", { name: "שם", exact: true }).fill(name);
+  await page.getByRole("textbox", { name: "תיאור קצר" }).fill("תיאור לבדיקה");
   await page.getByRole("button", { name: "יצירה" }).click();
-  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.waitForURL(/\/items\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
   await expect(page.getByText("שלב: רעיון").first()).toBeVisible();
 
   // stage + type (saved immediately)
-  await page.getByLabel("שלב", { exact: true }).selectOption("validating");
+  await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
   await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
-  await page.getByLabel("סוג", { exact: true }).selectOption("business");
+  await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
   await expect(page.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
 
   // pause and resume back to the same stage
@@ -59,7 +65,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
 
   // notes with a link
   await page.getByRole("button", { name: "עריכה" }).click();
-  await page.getByLabel("הערות").fill("ספק: https://example.com/supplier");
+  await page.getByRole("textbox", { name: "הערות" }).fill("ספק: https://example.com/supplier");
   await page.getByRole("button", { name: "שמירה" }).click();
   await expect(page.getByRole("link", { name: "https://example.com/supplier" })).toBeVisible();
 
@@ -67,9 +73,9 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await page.getByRole("button", { name: "העברה לארכיון" }).click();
   await expect(page.getByText("הפריט בארכיון.")).toBeVisible();
   await page.goto("/items");
-  await expect(page.getByText(name)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name, level: 2 })).toHaveCount(0);
   await page.goto("/items?view=archive");
-  await page.getByText(name).click();
+  await page.getByRole("heading", { name, level: 2 }).click();
   await page.getByRole("button", { name: "שחזור מהארכיון" }).click();
   await expect(page.getByText("שחזור מהארכיון").first()).toBeVisible();
 
@@ -81,17 +87,17 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
     "עדכון תיאור או הערות",
     'השהיה (בשלב "בבדיקה")',
   ]) {
-    await expect(page.getByText(line, { exact: true })).toBeVisible();
+    await expect(page.getByRole("listitem").getByText(line, { exact: true })).toBeVisible();
   }
 
   // search finds it (final-letter insensitive) and the item can be deleted
   await page.goto(`/items?q=${encodeURIComponent("בדיקה")}`);
-  await expect(page.getByText(name)).toBeVisible();
-  await page.getByText(name).click();
+  await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+  await page.getByRole("heading", { name, level: 2 }).click();
   await page.getByRole("button", { name: "מחיקת הפריט" }).click();
   await page.getByRole("button", { name: "כן, למחוק לצמיתות" }).click();
   await expect(page).toHaveURL(/\/items$/);
-  await expect(page.getByText(name)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name, level: 2 })).toHaveCount(0);
 });
 
 test("settings are saved", async ({ page }) => {
