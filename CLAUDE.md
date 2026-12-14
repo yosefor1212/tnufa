@@ -1,0 +1,74 @@
+# תנופה: הנחיות לעבודה על הקוד
+
+@AGENTS.md
+
+## מה זה
+
+תנופה ("הרעיונות והעסקים שלי") היא אפליקציית ווב לניהול רעיונות, מיזמים ועסקים: באיזה שלב כל אחד,
+במה עובדים היום ומה הספקתי. רב־משתמשים מהיום הראשון, כל הממשק בעברית ומימין לשמאל.
+האפיון המלא: `docs/spec.md`. יומן החלטות: `docs/decisions.md`.
+
+## טכנולוגיה
+
+Next.js 16 (App Router, Cache Components פעיל), TypeScript strict, Supabase (Postgres, Auth, RLS),
+Tailwind CSS 4, Vitest, Playwright. אחסון ב־Vercel.
+
+> ב־Next.js 16 הקובץ `middleware.ts` נקרא `src/proxy.ts`. נתונים אישיים (cookies, Supabase) חייבים לשבת
+> בתוך `<Suspense>` או בעמוד שיש לו `loading.tsx`, אחרת ה־build נכשל.
+
+## מבנה תיקיות
+
+```
+src/app/            נתיבים בלבד, דקים. עמוד רק מרכיב רכיבים מתוך features/
+  (auth)/           login, signup, forgot-password, reset-password
+  (app)/            today, items, reports, settings (מאחורי התחברות, עם AppShell)
+  auth/callback/    סיום קישורי מייל ו־Google
+  legal/            פרטיות ותנאי שימוש
+src/features/<x>/   תחום: components/, actions.ts (server actions), queries.ts, types.ts, index.ts
+src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState...)
+src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
+src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין)
+src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
+src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
+src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן
+src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
+supabase/migrations/  כל שינוי בבסיס הנתונים, כקובץ ממוספר חדש
+tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
+```
+
+## כללים
+
+- עמוד לא מכיל לוגיקה. לוגיקה, שאילתות ופעולות בתוך התיקייה של התחום.
+- תחום חושף רק את `index.ts`. אסור לייבא `@/features/x/...` פנימי (ESLint חוסם). בדיקות מותרות.
+- אין כפילויות: תאריכים רק ב־`lib/dates`, הרשאות רק ב־`lib/permissions`, טקסטים רק ב־`lib/i18n/he.ts`.
+- קובץ מעל כ־250 שורות מפצלים.
+- TypeScript strict, בלי `any`. שמות קוד באנגלית, טקסט למשתמש בעברית.
+- **אבטחה בבסיס הנתונים:** RLS על כל טבלה, וטריגרים לכללים שאי אפשר לבטא ב־RLS (רק בעלים מעביר לארכיון,
+  זמן השלמה נקבע בשרת, היסטוריה נכתבת רק ע"י טריגרים). הממשק רק מסתיר, לא מגן.
+- שינוי בבסיס הנתונים: רק migration חדש ב־`supabase/migrations/`, ואז לעדכן את `src/types/database.ts`
+  ולהוסיף בדיקה ב־`tests/db/`.
+- commit קטן ומוסבר בסוף כל שלב. hook של husky מריץ lint-staged (ESLint + Prettier) לפני כל commit.
+- כשהמבנה משתנה, לעדכן את הקובץ הזה.
+
+## פקודות
+
+```bash
+npm run dev          # שרת פיתוח (צריך .env.local, ראה .env.example)
+npm run check        # typecheck + lint + prettier + בדיקות יחידה
+npm test             # בדיקות יחידה
+npm run test:db      # בדיקות RLS. צריך Postgres מקומי ב־TEST_DATABASE_URL
+npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + אייפון)
+```
+
+בדיקות `test:db` משתמשות ב־`tests/db/supabase-stub.sql` (תחליף מינימלי ל־auth של Supabase) ויוצרות
+בסיס נתונים חדש בכל הרצה.
+
+## מצב שלבי הבנייה
+
+- [x] שלב 1: הקמה, הרשמה וכניסה, פרופיל והגדרות, מחיקת חשבון, מבנה נתונים מלא ו־RLS
+- [ ] שלב 2: רעיונות ועסקים
+- [ ] שלב 3: משימות ומסך "היום"
+- [ ] שלב 4: דוחות
+- [ ] שלב 5: עבודה משותפת
+- [ ] שלב 6: פוקוס ותקוע, הוספה מהירה, ייצוא והדפסה
+- [ ] שלב 7: PWA, ליטוש לנייד, בדיקות מלאות

@@ -1,0 +1,139 @@
+/**
+ * Database types. Mirrors supabase/migrations.
+ * After connecting a Supabase project, regenerate with:
+ *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
+ * Keep this file in sync with every new migration.
+ */
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Timestamp = string;
+
+export type ItemType = "idea" | "business";
+export type ItemStage = "idea" | "validating" | "building" | "active";
+export type MemberRole = "owner" | "editor" | "viewer";
+export type TaskStatus = "open" | "done";
+export type ItemEventKind =
+  "create" | "stage" | "type" | "pause" | "resume" | "archive" | "restore";
+
+type Table<
+  Row,
+  Required extends keyof Row,
+  Optional extends keyof Row = Exclude<keyof Row, Required>,
+> = {
+  Row: Row;
+  Insert: Pick<Row, Required> & Partial<Pick<Row, Optional>>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type ProfileRow = {
+  id: string;
+  display_name: string;
+  email: string;
+  timezone: string;
+  week_start: number;
+  focus_limit: number;
+  stuck_days: number;
+  plan: string;
+  created_at: Timestamp;
+};
+
+export type ItemRow = {
+  id: string;
+  owner_id: string;
+  name: string;
+  type: ItemType;
+  stage: ItemStage;
+  is_paused: boolean;
+  description: string | null;
+  notes: string | null;
+  next_task_id: string | null;
+  archived_at: Timestamp | null;
+  stage_changed_at: Timestamp;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+};
+
+export type ItemMemberRow = {
+  item_id: string;
+  user_id: string;
+  role: MemberRole;
+  added_at: Timestamp;
+};
+
+export type InvitationRow = {
+  id: string;
+  item_id: string;
+  email: string;
+  role: MemberRole;
+  token: string;
+  invited_by: string | null;
+  expires_at: Timestamp;
+  accepted_at: Timestamp | null;
+  created_at: Timestamp;
+};
+
+export type TaskRow = {
+  id: string;
+  item_id: string;
+  title: string;
+  assignee_id: string | null;
+  status: TaskStatus;
+  completed_at: Timestamp | null;
+  completed_by: string | null;
+  created_by: string | null;
+  created_at: Timestamp;
+};
+
+export type TodaySelectionRow = {
+  id: string;
+  user_id: string;
+  task_id: string;
+  selected_on: string;
+  removed_at: Timestamp | null;
+  created_at: Timestamp;
+};
+
+export type ItemEventRow = {
+  id: string;
+  item_id: string;
+  kind: ItemEventKind;
+  from_value: string | null;
+  to_value: string | null;
+  user_id: string | null;
+  created_at: Timestamp;
+};
+
+export type DismissedAlertRow = {
+  user_id: string;
+  kind: string;
+  dismissed_at: Timestamp;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: Table<ProfileRow, "id">;
+      items: Table<ItemRow, "owner_id" | "name" | "type">;
+      item_members: Table<ItemMemberRow, "item_id" | "user_id" | "role">;
+      invitations: Table<InvitationRow, "item_id" | "email" | "role">;
+      tasks: Table<TaskRow, "item_id" | "title">;
+      today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;
+      item_events: Table<ItemEventRow, "item_id" | "kind">;
+      dismissed_alerts: Table<DismissedAlertRow, "kind">;
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      item_role: { Args: { p_item_id: string }; Returns: MemberRole | null };
+    };
+    Enums: {
+      item_type: ItemType;
+      item_stage: ItemStage;
+      member_role: MemberRole;
+      task_status: TaskStatus;
+      item_event_kind: ItemEventKind;
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};

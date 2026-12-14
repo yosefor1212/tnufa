@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { he } from "@/lib/i18n/he";
+import { cn } from "@/components/ui/cn";
+import { LogoMark, SettingsIcon } from "@/components/ui/icons";
+import { NAV_ITEMS, isActive } from "./nav-items";
+
+/** Desktop navigation, on the right side (RTL). */
+export function SideNav({ userName, footer }: { userName: ReactNode; footer?: ReactNode }) {
+  const pathname = usePathname();
+  const link = (active: boolean) =>
+    cn(
+      "flex min-h-11 items-center gap-3 rounded-xl px-3 text-base",
+      active ? "bg-brand-50 font-semibold text-brand-800" : "text-ink hover:bg-surface",
+    );
+
+  return (
+    <aside className="border-line sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-l bg-white p-4 md:flex">
+      <Link
+        href="/today"
+        className="text-brand-700 mb-8 flex items-center gap-2 px-3 text-xl font-bold"
+      >
+        <LogoMark />
+        {he.app.name}
+      </Link>
+      <nav aria-label={he.nav.mainLabel} className="flex flex-col gap-1">
+        {NAV_ITEMS.map(({ href, label, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={link(isActive(pathname, href))}
+            aria-current={isActive(pathname, href) ? "page" : undefined}
+          >
+            <Icon />
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-auto space-y-2">
+        {footer}
+        <Link href="/settings" className={link(isActive(pathname, "/settings"))}>
+          <SettingsIcon />
+          <span className="truncate">{userName}</span>
+        </Link>
+      </div>
+    </aside>
+  );
+}

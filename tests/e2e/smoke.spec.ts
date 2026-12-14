@@ -1,0 +1,56 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Smoke tests that need no database: public pages, redirects, layout. */
+
+async function expectNoHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("logged-out visitors are sent to login, keeping where they wanted to go", async ({ page }) => {
+  await page.goto("/reports");
+  await expect(page).toHaveURL(/\/login\?next=%2Freports$/);
+  await expect(page.getByRole("heading", { name: "כניסה" })).toBeVisible();
+});
+
+test("login page is Hebrew, right-to-left and fits the screen", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+  await expect(page.getByRole("button", { name: "המשך עם Google" })).toBeVisible();
+  await expect(page.getByLabel("אימייל")).toBeVisible();
+  await expect(page.getByRole("link", { name: "שכחתי סיסמה" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  const fontSize = await page
+    .getByLabel("אימייל")
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(fontSize).toBeGreaterThanOrEqual(16);
+});
+
+test("signup page links to terms and privacy", async ({ page }) => {
+  await page.goto("/signup");
+  await expect(page.getByLabel("שם תצוגה")).toBeVisible();
+  await page.getByRole("link", { name: "מדיניות הפרטיות" }).click();
+  await expect(page.getByRole("heading", { name: "מדיניות פרטיות" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
+test("forgot-password and terms pages are public", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await expect(page.getByRole("heading", { name: "איפוס סיסמה" })).toBeVisible();
+  await page.goto("/legal/terms");
+  await expect(page.getByRole("heading", { name: "תנאי שימוש" })).toBeVisible();
+});
+
+test("broken email link shows a clear message", async ({ page }) => {
+  await page.goto("/auth/callback?next=/today");
+  await expect(page).toHaveURL(/\/login\?error=link/);
+  await expect(page.getByText("הקישור לא תקין או שפג תוקפו")).toBeVisible();
+});
+
+test("auth callback never redirects outside the app", async ({ request }) => {
+  const res = await request.get("/auth/callback?next=//evil.example.com", { maxRedirects: 0 });
+  expect(res.headers()["location"]).not.toContain("evil.example.com");
+});
