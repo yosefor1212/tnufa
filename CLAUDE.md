@@ -36,6 +36,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   tasks/            משימות בדף פריט + פעולות "היום" (addToToday, removeFromToday). בלי queries:
                     הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
+  reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין)
@@ -63,6 +64,7 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - commit קטן ומוסבר בסוף כל שלב. hook של husky מריץ lint-staged (ESLint + Prettier) לפני כל commit.
 - רכיב לקוח (`"use client"`) לא מייבא index של תחום שיש בו `queries.ts` (`server-only`). לכן ל־`tasks` אין
   queries, ו־`today` מייבא ממנו פעולות.
+- תאריכים בתוך טקסט עברי (למשל טווח "13.12–19.12.2026") עוטפים ב־`<bdi dir="ltr">`, אחרת הסדר מתהפך.
 - בדיקות e2e: עזרים משותפים ב־`tests/e2e/helpers.ts`. לאתר אלמנטים לפי role ושם נגיש.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
@@ -85,7 +87,7 @@ npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + איי
 - [x] שלב 1: הקמה, הרשמה וכניסה, פרופיל והגדרות, מחיקת חשבון, מבנה נתונים מלא ו־RLS
 - [x] שלב 2: רעיונות ועסקים (רשימה, חיפוש וסינון, ארכיון, דף פריט, סוג, שלב, השהיה, היסטוריה מלאה "מי עשה מה")
 - [x] שלב 3: משימות (הוספה, עריכה, השלמה, מחיקה, צעד הבא) ומסך "היום" (בחירה, השלמה, ביטול, הוצאה, מעבר ליום הבא)
-- [ ] שלב 4: דוחות
+- [x] שלב 4: דוחות (הדוח שלי / דוח פריט, יום-שבוע-חודש-שנה, אזור זמן, פירוט לפי פריט ומשתתף, שינויים)
 - [ ] שלב 5: עבודה משותפת
 - [ ] שלב 6: פוקוס ותקוע, הוספה מהירה, ייצוא והדפסה
 - [ ] שלב 7: PWA, ליטוש לנייד, בדיקות מלאות

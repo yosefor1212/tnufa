@@ -1,0 +1,43 @@
+import type { LocalDate, Period } from "@/lib/dates";
+import type { ItemEventRow } from "@/types/database";
+
+export type ReportMode = "mine" | "item";
+
+export type ReportParams = {
+  mode: ReportMode;
+  period: Period;
+  /** Any day inside the period shown. */
+  date: LocalDate;
+  /** Item filter (optional in "mine", required in "item"). */
+  itemId: string | null;
+};
+
+export type CompletedTask = {
+  id: string;
+  title: string;
+  itemId: string;
+  completedAt: string;
+  completedBy: string | null;
+};
+
+export type ReportItem = { id: string; name: string; archived: boolean };
+
+export type CountLine = { id: string; label: string; count: number };
+
+export type ReportData = {
+  params: ReportParams;
+  today: LocalDate;
+  timeZone: string;
+  weekStart: number;
+  currentUserId: string;
+  items: ReportItem[];
+  /** "item" mode without a (valid) item chosen. */
+  needsItem: boolean;
+  isCurrentPeriod: boolean;
+  tasks: CompletedTask[];
+  byItem: CountLine[];
+  /** Only for a shared item in "item" mode. */
+  byMember: CountLine[] | null;
+  events: ItemEventRow[];
+  names: Record<string, string>;
+};

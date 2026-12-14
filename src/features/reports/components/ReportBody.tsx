@@ -1,0 +1,131 @@
+import Link from "next/link";
+import { formatDateTime } from "@/lib/dates";
+import { he } from "@/lib/i18n/he";
+import { Card, EmptyState } from "@/components/ui";
+import { actorName, describeEvent, type HistoryContext } from "@/features/items";
+import type { ReportData } from "../types";
+
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <h3 className="text-lg font-semibold">{title}</h3>
+      {hint ? <p className="text-muted text-sm">{hint}</p> : null}
+      <div className="mt-3">{children}</div>
+    </Card>
+  );
+}
+
+/** Totals, per-item and per-member lines, the completed tasks, and item changes. */
+export function ReportBody({ data }: { data: ReportData }) {
+  const { params, tasks, events, timeZone } = data;
+  const r = he.reports;
+  const when = (data.isCurrentPeriod ? r.inPeriod.current : r.inPeriod.past)[params.period];
+  const itemName = new Map(data.items.map((i) => [i.id, i.name]));
+  const ctx: HistoryContext = {
+    names: data.names,
+    taskTitles: {},
+    currentUserId: data.currentUserId,
+  };
+
+  const changes = (
+    <Section
+      title={r.changes}
+      hint={params.mode === "mine" ? r.changesMineHint : r.changesItemHint}
+    >
+      {events.length ? (
+        <ul className="space-y-3" aria-label={r.changes}>
+          {events.map((e) => (
+            <li key={e.id} className="border-line border-s-2 ps-3">
+              <p>{describeEvent(e, ctx)}</p>
+              <p className="text-muted text-sm">
+                {params.itemId ? null : <>{itemName.get(e.item_id)} · </>}
+                {actorName(e.user_id, ctx)} · {formatDateTime(e.created_at, timeZone)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-muted">{r.noChanges}</p>
+      )}
+    </Section>
+  );
+
+  if (!tasks.length) {
+    return (
+      <div className="space-y-5">
+        <EmptyState title={r.emptyTitle} body={r.emptyBody} />
+        {events.length ? changes : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <Card>
+        <p className="text-muted text-sm">{r.totalLabel}</p>
+        <p className="text-brand-700 text-4xl font-bold" data-testid="report-total">
+          {tasks.length}
+        </p>
+        <p className="mt-1">
+          {r.total(tasks.length)} {when}
+        </p>
+      </Card>
+
+      {params.itemId ? null : (
+        <Section title={r.byItem}>
+          <ul className="space-y-2">
+            {data.byItem.map((line) => (
+              <li key={line.id}>
+                <Link
+                  href={`/items/${line.id}`}
+                  className="hover:text-brand-700 underline-offset-2 hover:underline"
+                >
+                  {r.byItemLine(line.count, when, line.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {data.byMember ? (
+        <Section title={r.byMember}>
+          <ul className="space-y-2">
+            {data.byMember.map((line) => (
+              <li key={line.id || "former"}>{r.byMemberLine(line.label, line.count)}</li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      <Section title={r.completedList}>
+        <ul aria-label={r.completedList} className="divide-line divide-y">
+          {tasks.map((t) => (
+            <li key={t.id} className="py-2">
+              <p className="break-words">{t.title}</p>
+              <p className="text-muted flex flex-wrap gap-x-3 text-sm">
+                <span>{formatDateTime(t.completedAt, timeZone)}</span>
+                <Link href={`/items/${t.itemId}`} className="hover:text-brand-700 hover:underline">
+                  {itemName.get(t.itemId)}
+                </Link>
+                <span>
+                  {r.colWho}: {actorName(t.completedBy, ctx)}
+                </span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {changes}
+    </div>
+  );
+}

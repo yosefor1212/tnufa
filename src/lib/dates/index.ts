@@ -6,7 +6,7 @@ export type LocalDate = string; // YYYY-MM-DD
 
 export const DEFAULT_TIMEZONE = "Asia/Jerusalem";
 
-function partsInZone(instant: Date, timeZone: string) {
+export function partsInZone(instant: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -50,7 +50,7 @@ export function isValidTimeZone(timeZone: string): boolean {
   }
 }
 
-function parseLocal(date: LocalDate): { y: number; m: number; d: number } {
+export function parseLocal(date: LocalDate): { y: number; m: number; d: number } {
   const [y, m, d] = date.split("-").map(Number);
   return { y, m, d };
 }
@@ -104,3 +104,5 @@ export const COMMON_TIMEZONES = [
   "Australia/Sydney",
   "UTC",
 ] as const;
+
+export * from "./periods";

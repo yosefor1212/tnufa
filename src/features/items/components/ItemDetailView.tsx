@@ -34,6 +34,12 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       <header className="space-y-2">
         <h1 className="text-2xl font-bold break-words">{item.name}</h1>
         <ItemBadges item={item} isShared={members.length > 1} />
+        <Link
+          href={`/reports?mode=item&item=${item.id}`}
+          className="text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
+        >
+          {he.reports.itemReportLink}
+        </Link>
       </header>
 
       {item.archived_at ? (
