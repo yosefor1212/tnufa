@@ -6,7 +6,7 @@
 
 תנופה ("הרעיונות והעסקים שלי") היא אפליקציית ווב לניהול רעיונות, מיזמים ועסקים: באיזה שלב כל אחד,
 במה עובדים היום ומה הספקתי. רב־משתמשים מהיום הראשון, כל הממשק בעברית ומימין לשמאל.
-האפיון המלא: `docs/spec.md`. יומן החלטות: `docs/decisions.md`.
+האפיון המלא: `docs/spec.md`. יומן החלטות: `docs/decisions.md`. בדיקות קבלה: `docs/acceptance.md`.
 
 ## טכנולוגיה
 
@@ -39,6 +39,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
   quick-add/        כפתור "הוספה מהירה" (צף בנייד, בתפריט במחשב): רעיון או משימה
   export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
+  pwa/              רישום service worker וכרטיס "התקנה במסך הבית". הקבצים עצמם: public/sw.js, public/offline.html
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -97,4 +98,4 @@ npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + איי
 - [x] שלב 4: דוחות (הדוח שלי / דוח פריט, יום-שבוע-חודש-שנה, אזור זמן, פירוט לפי פריט ומשתתף, שינויים)
 - [x] שלב 5: עבודה משותפת (הזמנות בקישור/מייל, הרשאות, הסרה ועזיבה, אחראי למשימה, עדכון חי)
 - [x] שלב 6: פוקוס ותקוע (סימון והתראות), הוספה מהירה, ייצוא CSV/JSON והדפסה
-- [ ] שלב 7: PWA, ליטוש לנייד, בדיקות מלאות
+- [x] שלב 7: PWA (manifest, התקנה במסך הבית, דף אופליין), ליטוש לנייד, בדיקות קבלה (`docs/acceptance.md`)

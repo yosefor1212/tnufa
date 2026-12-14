@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, email, hasAccount, login, password } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, password } from "./helpers";
 
 /*
  * Acceptance 7: the owner invites a second user as editor; the editor sees the

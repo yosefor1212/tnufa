@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Static offline page served by public/sw.js. Its Hebrew text lives here (not in lib/i18n) because it must work with no server. -->
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>אין חיבור · תנופה</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f7f7f7;
+        color: #1f2937;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      main {
+        max-width: 360px;
+        text-align: center;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 20px 0 8px;
+      }
+      p {
+        color: #6b7280;
+        line-height: 1.6;
+        margin: 0 0 24px;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: #16a34a;
+        color: #fff;
+        font: inherit;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 110 80" height="56" aria-hidden="true">
+        <rect x="6" y="14" width="28" height="28" rx="8" fill="#16A34A" />
+        <path
+          d="M13 28 L18 33 L27 23"
+          fill="none"
+          stroke="#fff"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <rect x="41" y="14" width="28" height="28" rx="8" fill="#16A34A" />
+        <path
+          d="M48 28 L53 33 L62 23"
+          fill="none"
+          stroke="#fff"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <rect
+          x="78"
+          y="16"
+          width="24"
+          height="24"
+          rx="7"
+          fill="none"
+          stroke="#0F3D2E"
+          stroke-width="4"
+        />
+        <rect x="6" y="56" width="96" height="8" rx="4" fill="#DCEFE2" />
+        <rect x="6" y="56" width="63" height="8" rx="4" fill="#0F3D2E" />
+      </svg>
+      <h1>אין חיבור לאינטרנט</h1>
+      <p>תנופה צריכה חיבור כדי להציג ולשמור את הנתונים שלך. כשהחיבור יחזור, אפשר לנסות שוב.</p>
+      <button type="button" onclick="location.reload()">לנסות שוב</button>
+    </main>
+  </body>
+</html>

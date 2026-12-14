@@ -62,6 +62,13 @@ test("quick add and CSV export", async ({ page }, info) => {
   expect(csv).toContain(task);
   expect(csv).toContain(idea);
 
+  // the report CSV (my report, this week) is valid UTF-8 with BOM too
+  const report = await page.request.get("/export/report?period=week");
+  expect(report.headers()["content-type"]).toContain("text/csv");
+  const reportBytes = Buffer.from(await report.body());
+  expect([...reportBytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+  expect(reportBytes.toString("utf8")).toContain("משימה,הושלמה");
+
   await page.goto(itemUrl);
   await deleteOpenItem(page);
 });
