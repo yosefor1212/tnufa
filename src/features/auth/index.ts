@@ -9,5 +9,5 @@ export { SignOutButton } from "./components/SignOutButton";
 export { authErrorMessage, safeNextPath } from "./errors";
 export type { AuthFormState } from "./types";
 export { requireProfile } from "./queries";
-export { handleAuthCallback } from "./callback";
+export { handleAuthCallback, handleSignOut } from "./callback";
 export { CurrentUserName } from "./components/CurrentUserName";

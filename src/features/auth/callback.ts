@@ -16,3 +16,10 @@ export async function handleAuthCallback(request: NextRequest): Promise<NextResp
   }
   return NextResponse.redirect(`${origin}/login?error=link`);
 }
+
+/** Signs the user out (POST only) and sends them to /login. */
+export async function handleSignOut(request: NextRequest): Promise<NextResponse> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  return NextResponse.redirect(`${request.nextUrl.origin}/login`, { status: 303 });
+}

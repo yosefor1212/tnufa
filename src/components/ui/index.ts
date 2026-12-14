@@ -7,3 +7,4 @@ export { EmptyState } from "./EmptyState";
 export { PageHeader } from "./PageHeader";
 export { cn } from "./cn";
 export { PageSkeleton } from "./PageSkeleton";
+export { AppError } from "./AppError";

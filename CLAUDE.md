@@ -53,6 +53,8 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - TypeScript strict, בלי `any`. שמות קוד באנגלית, טקסט למשתמש בעברית.
 - **אבטחה בבסיס הנתונים:** RLS על כל טבלה, וטריגרים לכללים שאי אפשר לבטא ב־RLS (רק בעלים מעביר לארכיון,
   זמן השלמה נקבע בשרת, היסטוריה נכתבת רק ע"י טריגרים). הממשק רק מסתיר, לא מגן.
+- **הרשאות טבלה מפורשות:** בפרויקטי Supabase חדשים אין הרשאות אוטומטיות ל־`authenticated`. כל טבלה
+  חדשה צריכה `grant` מפורש ב־migration (ראה `0005_table_grants`), בנוסף ל־RLS. ה־stub בבדיקות מתנהג אותו דבר.
 - שינוי בבסיס הנתונים: רק migration חדש ב־`supabase/migrations/`, ואז לעדכן את `src/types/database.ts`
   ולהוסיף בדיקה ב־`tests/db/`.
 - commit קטן ומוסבר בסוף כל שלב. hook של husky מריץ lint-staged (ESLint + Prettier) לפני כל commit.
@@ -64,7 +66,8 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 npm run dev          # שרת פיתוח (צריך .env.local, ראה .env.example)
 npm run check        # typecheck + lint + prettier + בדיקות יחידה
 npm test             # בדיקות יחידה
-npm run test:db      # בדיקות RLS. צריך Postgres מקומי ב־TEST_DATABASE_URL
+npm run test:db      # בדיקות RLS. מרים Postgres מקומי לבד (scripts/ensure-test-db.sh)
+E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e   # גם זרימה מלאה מול Supabase אמיתי (חשבון בדיקה מאושר)
 npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + אייפון)
 ```
 

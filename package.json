@@ -11,7 +11,7 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run tests/unit",
-    "test:db": "vitest run tests/db",
+    "test:db": "bash scripts/ensure-test-db.sh && vitest run tests/db",
     "test:e2e": "playwright test --trace off",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "prepare": "husky"
