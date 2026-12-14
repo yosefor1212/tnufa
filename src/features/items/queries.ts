@@ -3,8 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/features/auth";
 import { goalStatus } from "./goals";
+import { parkingStatus } from "./parking";
 import { isStuck, lastCompletionByItem } from "./stuck";
-import type { ItemDetail, ItemListEntry, MemberInfo } from "./types";
+import type { ItemDetail, ItemListEntry, MemberInfo, ParkingInfo } from "./types";
 
 type TaskLite = {
   id: string;
@@ -23,6 +24,49 @@ function countTasks(tasks: TaskLite[]) {
     byItem.set(t.item_id, c);
   }
   return byItem;
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Active items (not parked, paused or archived) that the user owns or edits. */
+export async function countActiveItems(supabase: Supabase, userId: string): Promise<number> {
+  const { data: mine } = await supabase
+    .from("item_members")
+    .select("item_id")
+    .eq("user_id", userId)
+    .in("role", ["owner", "editor"]);
+  const ids = (mine ?? []).map((m) => m.item_id);
+  if (!ids.length) return 0;
+  const { count } = await supabase
+    .from("items")
+    .select("id", { count: "exact", head: true })
+    .in("id", ids)
+    .eq("parked", false)
+    .eq("is_paused", false)
+    .is("archived_at", null);
+  return count ?? 0;
+}
+
+/** Parking details for a parked item. The waiting rules are the owner's settings. */
+async function parkingInfo(
+  supabase: Supabase,
+  item: ItemDetail["item"],
+  profile: ItemDetail["profile"],
+): Promise<ParkingInfo | null> {
+  if (!item.parked || item.archived_at) return null;
+  const { data: owner } =
+    item.owner_id === profile.id
+      ? { data: profile }
+      : await supabase
+          .from("profiles")
+          .select("parking_days, parking_score_unlock")
+          .eq("id", item.owner_id)
+          .maybeSingle();
+  return {
+    status: parkingStatus(item, owner ?? profile),
+    activeCount: await countActiveItems(supabase, profile.id),
+    activeLimit: profile.active_limit,
+  };
 }
 
 /** Items the user is a member of (RLS filters the rest). Archived ones only when asked. */
@@ -139,5 +183,6 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
       profile.timezone,
     ),
     profile,
+    parking: await parkingInfo(supabase, item, profile),
   };
 }

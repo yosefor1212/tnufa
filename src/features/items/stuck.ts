@@ -8,11 +8,11 @@ const FOCUS_STAGES: ItemRow["stage"][] = ["validating", "building"];
 
 type StuckInput = Pick<
   ItemRow,
-  "stage" | "is_paused" | "archived_at" | "created_at" | "stage_changed_at"
+  "stage" | "is_paused" | "archived_at" | "created_at" | "stage_changed_at" | "parked"
 >;
 
 /**
- * "Stuck" (spec §7): not paused, not archived, in validating/building/active,
+ * "Stuck" (spec §7): not parked, not paused, not archived, in validating/building/active,
  * and no task completed for `stuckDays` days. With no completion yet, counting
  * starts at creation or the last stage change (the later of the two).
  */
@@ -23,16 +23,19 @@ export function isStuck(
   today: LocalDate,
   timeZone: string,
 ): boolean {
-  if (item.is_paused || item.archived_at || !WORKING_STAGES.includes(item.stage)) return false;
+  if (item.parked || item.is_paused || item.archived_at || !WORKING_STAGES.includes(item.stage))
+    return false;
   const since =
     lastCompletedAt ??
     (item.stage_changed_at > item.created_at ? item.stage_changed_at : item.created_at);
   return daysBetween(toLocalDate(since, timeZone), today) >= stuckDays;
 }
 
-/** Counts toward the focus alert: validating or building, not paused, not archived. */
-export function isInTheWorks(item: Pick<ItemRow, "stage" | "is_paused" | "archived_at">): boolean {
-  return !item.is_paused && !item.archived_at && FOCUS_STAGES.includes(item.stage);
+/** Counts toward the focus alert: validating or building, not parked, not paused, not archived. */
+export function isInTheWorks(
+  item: Pick<ItemRow, "stage" | "is_paused" | "archived_at" | "parked">,
+): boolean {
+  return !item.parked && !item.is_paused && !item.archived_at && FOCUS_STAGES.includes(item.stage);
 }
 
 /** Latest completion time per item. */

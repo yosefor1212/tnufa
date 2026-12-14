@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, FormMessage, SelectField } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
-import { setItemPaused, setItemStage, setItemType } from "../actions";
+import { parkItem, setItemPaused, setItemStage, setItemType } from "../actions";
 import { ITEM_STAGES, ITEM_TYPES } from "../filters";
 import type { ActionResult } from "../types";
 
@@ -66,6 +66,16 @@ export function ItemStatusControls({ item }: { item: ItemRow }) {
       >
         {item.is_paused ? he.items.resume : he.items.pause}
       </Button>
+      {!item.parked && !item.archived_at ? (
+        <Button
+          variant="ghost"
+          className="ms-2"
+          disabled={pending}
+          onClick={() => run(() => parkItem(item.id))}
+        >
+          {he.parking.park}
+        </Button>
+      ) : null}
       <FormMessage message={result?.error} />
     </div>
   );

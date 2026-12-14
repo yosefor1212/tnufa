@@ -13,6 +13,7 @@ import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
 import { ItemOwnerActions } from "./ItemOwnerActions";
 import { ItemStatusControls } from "./ItemStatusControls";
+import { ParkingNotice } from "./ParkingNotice";
 import { ScorecardSection } from "./ScorecardSection";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -63,13 +64,24 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       {item.archived_at ? (
         <p className="rounded-xl bg-slate-100 px-3 py-2">{he.items.archivedNotice}</p>
       ) : null}
+      {detail.parking ? (
+        <ParkingNotice
+          itemId={item.id}
+          info={detail.parking}
+          canEdit={canEdit}
+          timeZone={detail.profile.timezone}
+        />
+      ) : null}
       {!canEdit ? (
         <p className="rounded-xl bg-sky-50 px-3 py-2 text-sky-900">{he.items.readOnly}</p>
       ) : null}
 
       <Section title={he.items.statusSection}>
         {canEdit ? (
-          <ItemStatusControls key={`${item.type}-${item.stage}-${item.is_paused}`} item={item} />
+          <ItemStatusControls
+            key={`${item.type}-${item.stage}-${item.is_paused}-${item.parked}`}
+            item={item}
+          />
         ) : (
           <p>
             {he.items.types[item.type]} ·{" "}

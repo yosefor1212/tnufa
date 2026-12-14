@@ -41,6 +41,10 @@ export function describeEvent(e: ItemEventRow, ctx: HistoryContext): string {
       return h.archive;
     case "restore":
       return h.restore;
+    case "park":
+      return h.park;
+    case "unpark":
+      return h.unpark;
     case "rename":
       return h.rename(e.from_value ?? "", e.to_value ?? "");
     case "details":

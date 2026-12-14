@@ -10,6 +10,7 @@ const baseItem: ItemRow = {
   owner_id: "u1",
   name: "בול בקטע",
   type: "idea",
+  parked: false,
   stage: "idea",
   is_paused: false,
   description: null,

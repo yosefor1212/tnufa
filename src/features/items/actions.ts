@@ -84,6 +84,26 @@ export async function setItemArchived(itemId: string, archived: boolean): Promis
   return updateItem(itemId, { archived_at: archived ? new Date().toISOString() : null });
 }
 
+/** Activates a parked item. The database refuses while the waiting period is not over. */
+export async function activateItem(itemId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("items")
+    .update({ parked: false })
+    .eq("id", itemId)
+    .select("id");
+  if (error?.message.includes("parking_locked")) return { error: he.parking.locked };
+  if (error && error.code !== "42501") return { error: he.common.genericError };
+  if (error || !data?.length) return { error: he.items.errors.noPermission };
+  refresh(itemId);
+  revalidatePath("/today");
+  return { success: he.common.saved };
+}
+
+export async function parkItem(itemId: string): Promise<ActionResult> {
+  return updateItem(itemId, { parked: true });
+}
+
 export async function deleteItem(itemId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("items").delete().eq("id", itemId).select("id");

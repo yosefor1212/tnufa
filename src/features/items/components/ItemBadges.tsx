@@ -36,6 +36,9 @@ export function ItemBadges({
           {he.items.stagePrefix} {he.items.stages[item.stage]}
         </span>
       )}
+      {item.parked && !item.archived_at ? (
+        <span className={cn(pill, "bg-indigo-50 text-indigo-800")}>{he.parking.badge}</span>
+      ) : null}
       {stuckDays ? (
         <span
           className={cn(pill, "bg-red-50 font-medium text-red-800")}

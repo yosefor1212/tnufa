@@ -1,4 +1,5 @@
 import type { GoalStatus } from "./goals";
+import type { ParkingStatus } from "./parking";
 import type {
   ItemEventRow,
   ItemRow,
@@ -50,6 +51,15 @@ export type ItemDetail = {
   totalCount: number;
   isStuck: boolean;
   profile: ProfileRow;
+  /** Set while the item is parked: when it can be activated, and the active-items limit. */
+  parking: ParkingInfo | null;
+};
+
+export type ParkingInfo = {
+  status: ParkingStatus;
+  /** Active items I work on (owner/editor), for the gentle limit warning. */
+  activeCount: number;
+  activeLimit: number;
 };
 
 export type ActionResult = { error?: string; success?: string } | undefined;

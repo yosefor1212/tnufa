@@ -6,4 +6,5 @@ export { parseItemFilters } from "./filters";
 export type { ItemListEntry, ItemDetail, ItemFilters } from "./types";
 export { actorName, describeEvent, type HistoryContext } from "./history";
 export { isInTheWorks, isStuck, lastCompletionByItem } from "./stuck";
+export { isActiveItem } from "./parking";
 export { RankingView } from "./components/RankingView";

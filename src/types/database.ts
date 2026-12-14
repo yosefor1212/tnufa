@@ -37,7 +37,9 @@ export type ItemEventKind =
   | "goal"
   | "goal_progress"
   | "task_due"
-  | "score";
+  | "score"
+  | "park"
+  | "unpark";
 
 type Table<
   Row,
@@ -58,6 +60,9 @@ export type ProfileRow = {
   week_start: number;
   focus_limit: number;
   stuck_days: number;
+  parking_days: number;
+  parking_score_unlock: boolean;
+  active_limit: number;
   plan: string;
   created_at: Timestamp;
 };
@@ -69,6 +74,8 @@ export type ItemRow = {
   type: ItemType;
   stage: ItemStage;
   is_paused: boolean;
+  /** New items start parked (stage 8c) and are activated later. */
+  parked: boolean;
   description: string | null;
   notes: string | null;
   next_task_id: string | null;

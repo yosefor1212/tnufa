@@ -5,6 +5,7 @@ const TZ = "Asia/Jerusalem";
 const base = {
   stage: "building" as const,
   is_paused: false,
+  parked: false,
   archived_at: null,
   created_at: "2026-11-01T10:00:00Z",
   stage_changed_at: "2026-11-01T10:00:00Z",
@@ -28,6 +29,7 @@ describe("stuck items (spec §7, acceptance 9)", () => {
       isStuck({ ...base, archived_at: "2026-12-01T00:00:00Z" }, null, 14, "2026-12-14", TZ),
     ).toBe(false);
     expect(isStuck({ ...base, stage: "idea" }, null, 14, "2026-12-14", TZ)).toBe(false);
+    expect(isStuck({ ...base, parked: true }, null, 14, "2026-12-14", TZ)).toBe(false);
     expect(isStuck({ ...base, stage: "active" }, null, 14, "2026-12-14", TZ)).toBe(true);
   });
 

@@ -24,7 +24,7 @@ export async function getTodayData(): Promise<TodayData> {
         .is("removed_at", null),
       supabase
         .from("items")
-        .select("id, name, archived_at, stage, is_paused, created_at, stage_changed_at")
+        .select("id, name, archived_at, stage, is_paused, created_at, stage_changed_at, parked")
         .is("archived_at", null),
     ]);
   if (selError) throw selError;

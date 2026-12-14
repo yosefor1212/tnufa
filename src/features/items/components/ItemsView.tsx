@@ -2,6 +2,7 @@ import Link from "next/link";
 import { he } from "@/lib/i18n/he";
 import { buttonClasses, EmptyState, PageHeader } from "@/components/ui";
 import { applyItemFilters, hasActiveFilters } from "../filters";
+import { isActiveItem } from "../parking";
 import type { ItemFilters, ItemListEntry } from "../types";
 import { ItemCard } from "./ItemCard";
 import { ItemsToolbar } from "./ItemsToolbar";
@@ -10,11 +11,20 @@ import { NewItemForm } from "./NewItemForm";
 export function ItemsView({
   entries,
   filters,
+  activeLimit,
 }: {
   entries: ItemListEntry[];
   filters: ItemFilters;
+  /** The user's active-items limit (settings). */
+  activeLimit: number;
 }) {
-  const visible = applyItemFilters(entries, filters);
+  const matching = applyItemFilters(entries, filters);
+  // The archive shows everything; the main list keeps parked items in their own section.
+  const visible = filters.archive ? matching : matching.filter((e) => !e.item.parked);
+  const parked = filters.archive ? [] : matching.filter((e) => e.item.parked);
+  const activeCount = entries.filter(
+    (e) => (e.role === "owner" || e.role === "editor") && isActiveItem(e.item),
+  ).length;
   const filtered = hasActiveFilters(filters);
   const archiveToggle = (
     <div className="flex flex-wrap gap-2">
@@ -44,13 +54,35 @@ export function ItemsView({
         </div>
       ) : null}
       {entries.length > 0 ? <ItemsToolbar filters={filters} hasFilters={filtered} /> : null}
+      {!filters.archive && activeCount > activeLimit ? (
+        <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
+          {he.parking.overLimit(activeCount, activeLimit)}
+        </p>
+      ) : null}
 
-      {visible.length > 0 ? (
-        <ul className="space-y-3">
-          {visible.map((entry) => (
-            <ItemCard key={entry.item.id} entry={entry} />
-          ))}
-        </ul>
+      {visible.length > 0 || parked.length > 0 ? (
+        <>
+          {visible.length > 0 ? (
+            <ul className="space-y-3">
+              {visible.map((entry) => (
+                <ItemCard key={entry.item.id} entry={entry} />
+              ))}
+            </ul>
+          ) : null}
+          {parked.length > 0 ? (
+            <section aria-labelledby="parking-title" className="mt-8">
+              <h2 id="parking-title" className="text-lg font-semibold">
+                {he.parking.title} ({parked.length})
+              </h2>
+              <p className="text-muted mb-3 text-sm">{he.parking.intro}</p>
+              <ul className="space-y-3" aria-label={he.parking.title}>
+                {parked.map((entry) => (
+                  <ItemCard key={entry.item.id} entry={entry} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
       ) : filtered ? (
         <EmptyState title={he.items.noResultsTitle} body={he.items.noResultsBody} />
       ) : filters.archive ? (
