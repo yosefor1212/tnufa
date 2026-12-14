@@ -1,11 +1,60 @@
+import Link from "next/link";
 import { he } from "@/lib/i18n/he";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { buttonClasses, EmptyState, PageHeader } from "@/components/ui";
+import { applyItemFilters, hasActiveFilters } from "../filters";
+import type { ItemFilters, ItemListEntry } from "../types";
+import { ItemCard } from "./ItemCard";
+import { ItemsToolbar } from "./ItemsToolbar";
+import { NewItemForm } from "./NewItemForm";
 
-export function ItemsView() {
+export function ItemsView({
+  entries,
+  filters,
+}: {
+  entries: ItemListEntry[];
+  filters: ItemFilters;
+}) {
+  const visible = applyItemFilters(entries, filters);
+  const filtered = hasActiveFilters(filters);
+  const archiveToggle = (
+    <Link
+      href={filters.archive ? "/items" : "/items?view=archive"}
+      className={buttonClasses("secondary")}
+    >
+      {filters.archive ? he.items.showMain : he.items.showArchive}
+    </Link>
+  );
+
   return (
     <>
-      <PageHeader title={he.items.title} />
-      <EmptyState title={he.items.emptyTitle} body={he.items.emptyBody} />
+      <PageHeader
+        title={filters.archive ? `${he.items.title} · ${he.items.archiveTitle}` : he.items.title}
+        actions={archiveToggle}
+      />
+      {!filters.archive && entries.length > 0 ? (
+        <div className="mb-5">
+          <NewItemForm />
+        </div>
+      ) : null}
+      {entries.length > 0 ? <ItemsToolbar filters={filters} hasFilters={filtered} /> : null}
+
+      {visible.length > 0 ? (
+        <ul className="space-y-3">
+          {visible.map((entry) => (
+            <ItemCard key={entry.item.id} entry={entry} />
+          ))}
+        </ul>
+      ) : filtered ? (
+        <EmptyState title={he.items.noResultsTitle} body={he.items.noResultsBody} />
+      ) : filters.archive ? (
+        <EmptyState title={he.items.archiveEmptyTitle} body={he.items.archiveEmptyBody} />
+      ) : (
+        <EmptyState
+          title={he.items.emptyTitle}
+          body={he.items.emptyBody}
+          action={<NewItemForm />}
+        />
+      )}
     </>
   );
 }

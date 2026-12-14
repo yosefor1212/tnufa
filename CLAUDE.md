@@ -14,14 +14,22 @@ Next.js 16 (App Router, Cache Components פעיל), TypeScript strict, Supabase 
 Tailwind CSS 4, Vitest, Playwright. אחסון ב־Vercel.
 
 > ב־Next.js 16 הקובץ `middleware.ts` נקרא `src/proxy.ts`. נתונים אישיים (cookies, Supabase) חייבים לשבת
-> בתוך `<Suspense>` או בעמוד שיש לו `loading.tsx`, אחרת ה־build נכשל.
+> בתוך `<Suspense>` או בעמוד שיש לו `loading.tsx`, אחרת ה־build נכשל. גם `usePathname` בתפריטים יושב
+> בתוך Suspense (ראה `AppShell`: `SideNav` / `SideNavView`).
+
+## היסטוריה ("מי עשה מה")
+
+כל פעולה על פריט נרשמת ב־`item_events` ע"י טריגרים בבסיס הנתונים: יצירה, שלב, סוג, השהיה/החזרה,
+ארכיון/שחזור, שינוי שם, עדכון פרטים, בחירת צעד הבא, ופעולות משימות (הוספה, השלמה, ביטול השלמה,
+שינוי שם, אחראי, מחיקה). הטקסט בעברית נבנה ב־`features/items/history.ts`. סוג פעולה חדש = ערך חדש
+ב־enum `item_event_kind` ב־migration, ב־`ItemEventKind`, ובמשפט ב־`he.history`.
 
 ## מבנה תיקיות
 
 ```
 src/app/            נתיבים בלבד, דקים. עמוד רק מרכיב רכיבים מתוך features/
   (auth)/           login, signup, forgot-password, reset-password
-  (app)/            today, items, reports, settings (מאחורי התחברות, עם AppShell)
+  (app)/            today, items, items/[id], reports, settings (מאחורי התחברות, עם AppShell)
   auth/callback/    סיום קישורי מייל ו־Google
   legal/            פרטיות ותנאי שימוש
 src/features/<x>/   תחום: components/, actions.ts (server actions), queries.ts, types.ts, index.ts
@@ -66,7 +74,7 @@ npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + איי
 ## מצב שלבי הבנייה
 
 - [x] שלב 1: הקמה, הרשמה וכניסה, פרופיל והגדרות, מחיקת חשבון, מבנה נתונים מלא ו־RLS
-- [ ] שלב 2: רעיונות ועסקים
+- [x] שלב 2: רעיונות ועסקים (רשימה, חיפוש וסינון, ארכיון, דף פריט, סוג, שלב, השהיה, היסטוריה מלאה "מי עשה מה")
 - [ ] שלב 3: משימות ומסך "היום"
 - [ ] שלב 4: דוחות
 - [ ] שלב 5: עבודה משותפת

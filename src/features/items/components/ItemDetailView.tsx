@@ -1,0 +1,86 @@
+import Link from "next/link";
+import { he } from "@/lib/i18n/he";
+import { canDo } from "@/lib/permissions";
+import { Card } from "@/components/ui";
+import { ChevronIcon } from "@/components/ui/icons";
+import type { ItemDetail } from "../types";
+import { ItemBadges } from "./ItemBadges";
+import { ItemDetailsSection } from "./ItemDetailsSection";
+import { ItemHistory } from "./ItemHistory";
+import { ItemOwnerActions } from "./ItemOwnerActions";
+import { ItemStatusControls } from "./ItemStatusControls";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Card>
+      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      {children}
+    </Card>
+  );
+}
+
+export function ItemDetailView({ detail }: { detail: ItemDetail }) {
+  const { item, role, members } = detail;
+  const canEdit = canDo(role, "editContent");
+  const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName]));
+
+  return (
+    <article className="space-y-5">
+      <Link href="/items" className="text-brand-700 inline-flex min-h-11 items-center gap-1">
+        <ChevronIcon width={20} height={20} className="rotate-180" />
+        {he.items.backToList}
+      </Link>
+      <header className="space-y-2">
+        <h1 className="text-2xl font-bold break-words">{item.name}</h1>
+        <ItemBadges item={item} isShared={members.length > 1} />
+      </header>
+
+      {item.archived_at ? (
+        <p className="rounded-xl bg-slate-100 px-3 py-2">{he.items.archivedNotice}</p>
+      ) : null}
+      {!canEdit ? (
+        <p className="rounded-xl bg-sky-50 px-3 py-2 text-sky-900">{he.items.readOnly}</p>
+      ) : null}
+
+      <Section title={he.items.statusSection}>
+        {canEdit ? (
+          <ItemStatusControls key={`${item.type}-${item.stage}-${item.is_paused}`} item={item} />
+        ) : (
+          <p>
+            {he.items.types[item.type]} ·{" "}
+            {item.is_paused ? he.items.paused : he.items.stages[item.stage]}
+          </p>
+        )}
+      </Section>
+
+      <Section title={he.items.detailsSection}>
+        <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
+      </Section>
+
+      <Section title={he.items.tasksSection}>
+        <p>
+          <span className="text-muted">{he.items.nextStep}: </span>
+          {detail.nextTaskTitle ?? <span className="text-muted">{he.items.noNextStep}</span>}
+        </p>
+        <p className="text-muted mt-1 text-sm">
+          {he.items.tasksProgress(detail.doneCount, detail.totalCount)}
+        </p>
+        <p className="text-muted mt-3">{he.items.tasksComingSoon}</p>
+      </Section>
+
+      <Section title={he.items.historySection}>
+        <ItemHistory
+          events={detail.events}
+          timeZone={detail.profile.timezone}
+          ctx={{ names, taskTitles: detail.taskTitles, currentUserId: detail.currentUserId }}
+        />
+      </Section>
+
+      {canDo(role, "archive") ? (
+        <Section title={he.items.ownerSection}>
+          <ItemOwnerActions item={item} />
+        </Section>
+      ) : null}
+    </article>
+  );
+}

@@ -13,7 +13,22 @@ export type ItemStage = "idea" | "validating" | "building" | "active";
 export type MemberRole = "owner" | "editor" | "viewer";
 export type TaskStatus = "open" | "done";
 export type ItemEventKind =
-  "create" | "stage" | "type" | "pause" | "resume" | "archive" | "restore";
+  | "create"
+  | "stage"
+  | "type"
+  | "pause"
+  | "resume"
+  | "archive"
+  | "restore"
+  | "rename"
+  | "details"
+  | "next_task"
+  | "task_create"
+  | "task_complete"
+  | "task_reopen"
+  | "task_rename"
+  | "task_assign"
+  | "task_delete";
 
 type Table<
   Row,
@@ -100,6 +115,8 @@ export type ItemEventRow = {
   kind: ItemEventKind;
   from_value: string | null;
   to_value: string | null;
+  /** The task the event is about (kept after the task is deleted). */
+  task_id: string | null;
   user_id: string | null;
   created_at: Timestamp;
 };

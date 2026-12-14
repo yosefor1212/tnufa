@@ -8,7 +8,11 @@ import { NAV_ITEMS, isActive } from "./nav-items";
 
 /** Mobile navigation pinned to the bottom, respecting the iPhone safe area. */
 export function BottomNav() {
-  const pathname = usePathname();
+  return <BottomNavView pathname={usePathname()} />;
+}
+
+/** `pathname` null = nothing highlighted (prerender fallback). */
+export function BottomNavView({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label={he.nav.mainLabel}
@@ -16,7 +20,7 @@ export function BottomNav() {
     >
       <ul className="grid grid-cols-3">
         {NAV_ITEMS.map(({ href, label, Icon }) => {
-          const active = isActive(pathname, href);
+          const active = isActive(pathname ?? "", href);
           return (
             <li key={href}>
               <Link

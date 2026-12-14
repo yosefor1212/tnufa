@@ -8,9 +8,15 @@ import { cn } from "@/components/ui/cn";
 import { LogoMark, SettingsIcon } from "@/components/ui/icons";
 import { NAV_ITEMS, isActive } from "./nav-items";
 
+type Props = { userName: ReactNode; footer?: ReactNode };
+
 /** Desktop navigation, on the right side (RTL). */
-export function SideNav({ userName, footer }: { userName: ReactNode; footer?: ReactNode }) {
-  const pathname = usePathname();
+export function SideNav(props: Props) {
+  return <SideNavView {...props} pathname={usePathname()} />;
+}
+
+/** The menu itself; `pathname` null = nothing highlighted (prerender fallback). */
+export function SideNavView({ userName, footer, pathname }: Props & { pathname: string | null }) {
   const link = (active: boolean) =>
     cn(
       "flex min-h-11 items-center gap-3 rounded-xl px-3 text-base",
@@ -31,8 +37,8 @@ export function SideNav({ userName, footer }: { userName: ReactNode; footer?: Re
           <Link
             key={href}
             href={href}
-            className={link(isActive(pathname, href))}
-            aria-current={isActive(pathname, href) ? "page" : undefined}
+            className={link(isActive(pathname ?? "", href))}
+            aria-current={isActive(pathname ?? "", href) ? "page" : undefined}
           >
             <Icon />
             {label}
@@ -41,7 +47,7 @@ export function SideNav({ userName, footer }: { userName: ReactNode; footer?: Re
       </nav>
       <div className="mt-auto space-y-2">
         {footer}
-        <Link href="/settings" className={link(isActive(pathname, "/settings"))}>
+        <Link href="/settings" className={link(isActive(pathname ?? "", "/settings"))}>
           <SettingsIcon />
           <span className="truncate">{userName}</span>
         </Link>

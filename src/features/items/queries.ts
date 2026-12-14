@@ -1,0 +1,102 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/features/auth";
+import type { ItemDetail, ItemListEntry, MemberInfo } from "./types";
+
+type TaskLite = { id: string; item_id: string; title: string; status: "open" | "done" };
+
+function countTasks(tasks: TaskLite[]) {
+  const byItem = new Map<string, { done: number; total: number }>();
+  for (const t of tasks) {
+    const c = byItem.get(t.item_id) ?? { done: 0, total: 0 };
+    c.total += 1;
+    if (t.status === "done") c.done += 1;
+    byItem.set(t.item_id, c);
+  }
+  return byItem;
+}
+
+/** Items the user is a member of (RLS filters the rest). Archived ones only when asked. */
+export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
+  const profile = await requireProfile();
+  const supabase = await createClient();
+
+  let query = supabase.from("items").select("*").order("updated_at", { ascending: false });
+  query = archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+  const { data: items, error } = await query;
+  if (error) throw error;
+  if (!items.length) return [];
+
+  const ids = items.map((i) => i.id);
+  const [{ data: members }, { data: tasks }] = await Promise.all([
+    supabase.from("item_members").select("item_id, user_id, role").in("item_id", ids),
+    supabase.from("tasks").select("id, item_id, title, status").in("item_id", ids),
+  ]);
+
+  const memberCount = new Map<string, number>();
+  const myRole = new Map<string, ItemListEntry["role"]>();
+  for (const m of members ?? []) {
+    memberCount.set(m.item_id, (memberCount.get(m.item_id) ?? 0) + 1);
+    if (m.user_id === profile.id) myRole.set(m.item_id, m.role);
+  }
+  const counts = countTasks(tasks ?? []);
+  const titles = new Map((tasks ?? []).map((t) => [t.id, t.title]));
+
+  return items.map((item) => ({
+    item,
+    role: myRole.get(item.id) ?? "viewer",
+    isShared: (memberCount.get(item.id) ?? 1) > 1,
+    doneCount: counts.get(item.id)?.done ?? 0,
+    totalCount: counts.get(item.id)?.total ?? 0,
+    nextTaskTitle: item.next_task_id ? (titles.get(item.next_task_id) ?? null) : null,
+  }));
+}
+
+/** Everything the item page needs, or null when it doesn't exist / no access. */
+export async function getItemDetail(itemId: string): Promise<ItemDetail | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(itemId)) return null;
+  const profile = await requireProfile();
+  const supabase = await createClient();
+
+  const { data: item } = await supabase.from("items").select("*").eq("id", itemId).maybeSingle();
+  if (!item) return null;
+
+  const [{ data: memberRows }, { data: events }, { data: tasks }] = await Promise.all([
+    supabase.from("item_members").select("user_id, role").eq("item_id", itemId),
+    supabase
+      .from("item_events")
+      .select("*")
+      .eq("item_id", itemId)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    supabase.from("tasks").select("id, item_id, title, status").eq("item_id", itemId),
+  ]);
+
+  const userIds = (memberRows ?? []).map((m) => m.user_id);
+  const { data: profiles } = userIds.length
+    ? await supabase.from("profiles").select("id, display_name, email").in("id", userIds)
+    : { data: [] };
+  const nameOf = new Map((profiles ?? []).map((p) => [p.id, p.display_name || p.email]));
+
+  const members: MemberInfo[] = (memberRows ?? []).map((m) => ({
+    userId: m.user_id,
+    role: m.role,
+    displayName: nameOf.get(m.user_id) ?? "",
+  }));
+  const role = members.find((m) => m.userId === profile.id)?.role ?? "viewer";
+  const taskTitles = Object.fromEntries((tasks ?? []).map((t) => [t.id, t.title]));
+  const counts = countTasks(tasks ?? []).get(itemId);
+
+  return {
+    item,
+    role,
+    currentUserId: profile.id,
+    members,
+    events: events ?? [],
+    taskTitles,
+    nextTaskTitle: item.next_task_id ? (taskTitles[item.next_task_id] ?? null) : null,
+    doneCount: counts?.done ?? 0,
+    totalCount: counts?.total ?? 0,
+    profile,
+  };
+}
