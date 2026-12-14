@@ -1,9 +1,11 @@
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isCronAuthorized, sendWeeklyEmails } from "@/features/cron";
+import { sendDailyPushes } from "@/features/push";
 
 /**
- * Daily scheduled job (vercel.json → crons). Fridays: the weekly summary email.
+ * Daily scheduled job (vercel.json → crons): morning phone notifications every day,
+ * and on Fridays the weekly summary email.
  * Protected by CRON_SECRET; reads across users with SUPABASE_SECRET_KEY.
  * `?force=weekly` sends the weekly email on any day (still needs the secret), for testing.
  */
@@ -18,5 +20,6 @@ export async function GET(request: Request) {
   const now = new Date();
   const force = new URL(request.url).searchParams.get("force");
   const weekly = await sendWeeklyEmails(admin, now, force === "weekly");
-  return Response.json({ ok: true, weekly });
+  const push = await sendDailyPushes(admin, now);
+  return Response.json({ ok: true, weekly, push });
 }

@@ -46,6 +46,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל
   onboarding/       מסך פתיחה (פופאפ), סיור מודרך (data-tour על התפריטים), דף /help. ?welcome=1 / ?tour=1 פותחים
   cron/             המשימה היומית (/api/cron/daily, vercel.json): מייל שבועי ביום שישי. מוגן ב־CRON_SECRET
+  push/             התראות Web Push: הפעלה בהגדרות (PushSettings), הודעות בוקר ואיחור (messages.ts, daily.ts)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -53,6 +54,7 @@ src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפנ
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
+src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
 src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration

@@ -66,6 +66,8 @@ export type ProfileRow = {
   weekly_email: boolean;
   /** When the first-run welcome was finished or skipped (null = show it). */
   onboarded_at: Timestamp | null;
+  push_morning: boolean;
+  push_overdue: boolean;
   plan: string;
   created_at: Timestamp;
 };
@@ -173,6 +175,16 @@ export type WeeklyFocusRow = {
   created_at: Timestamp;
 };
 
+export type PushSubscriptionRow = {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent: string | null;
+  created_at: Timestamp;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -185,6 +197,7 @@ export type Database = {
       item_events: Table<ItemEventRow, "item_id" | "kind">;
       dismissed_alerts: Table<DismissedAlertRow, "kind">;
       weekly_focus: Table<WeeklyFocusRow, "week_of" | "item_id" | "position">;
+      push_subscriptions: Table<PushSubscriptionRow, "endpoint" | "p256dh" | "auth">;
     };
     Views: { [_ in never]: never };
     Functions: {

@@ -4,6 +4,7 @@ import { Card, PageHeader } from "@/components/ui";
 import { SignOutButton } from "@/features/auth";
 import { DataExportSection } from "@/features/export";
 import { InstallAppCard } from "@/features/pwa";
+import { PushSettings } from "@/features/push";
 import type { ProfileRow } from "@/types/database";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ProfileForm } from "./ProfileForm";
@@ -24,6 +25,10 @@ export function SettingsView({ profile }: { profile: ProfileRow }) {
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.pwa.section}</h2>
           <InstallAppCard />
+        </Card>
+        <Card>
+          <h2 className="mb-2 text-lg font-semibold">{he.push.section}</h2>
+          <PushSettings morning={profile.push_morning} overdue={profile.push_overdue} />
         </Card>
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.settings.helpSection}</h2>

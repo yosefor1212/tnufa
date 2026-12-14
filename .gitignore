@@ -50,3 +50,6 @@ next-env.d.ts
 supabase/.temp
 supabase/.branches
 /.local-stack/
+
+# Secrets for Vercel (copy into Vercel → Settings → Environment Variables, then delete). Never commit.
+/secrets/
