@@ -9,6 +9,7 @@ export type ProfileInput = {
   parking_days: number;
   parking_score_unlock: boolean;
   active_limit: number;
+  weekly_email: boolean;
 };
 
 function intInRange(raw: FormDataEntryValue | null, min: number, max: number): number | null {
@@ -48,5 +49,6 @@ export function parseProfileForm(formData: FormData): ProfileInput | null {
     parking_days,
     parking_score_unlock,
     active_limit,
+    weekly_email: formData.get("weekly_email") === "on",
   };
 }

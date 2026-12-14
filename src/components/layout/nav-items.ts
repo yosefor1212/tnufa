@@ -1,5 +1,5 @@
 import { he } from "@/lib/i18n/he";
-import { ItemsIcon, RankingIcon, ReportsIcon, TodayIcon } from "@/components/ui/icons";
+import { ItemsIcon, RankingIcon, ReportsIcon, ReviewIcon, TodayIcon } from "@/components/ui/icons";
 
 export const NAV_ITEMS = [
   { href: "/today", label: he.nav.today, Icon: TodayIcon },
@@ -10,6 +10,7 @@ export const NAV_ITEMS = [
 /** Extra screens in the desktop side menu (on mobile they're reached from the screens above). */
 export const SIDE_EXTRA_ITEMS = [
   { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon },
+  { href: "/review", label: he.nav.review, Icon: ReviewIcon },
 ] as const;
 
 export function isActive(pathname: string, href: string): boolean {

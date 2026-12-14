@@ -9,8 +9,16 @@ import { TodayAlerts } from "./TodayAlerts";
 import { PrintExportBar } from "@/features/export";
 import { OverdueTasks } from "./OverdueTasks";
 import { TodayTaskRow } from "./TodayTaskRow";
+import { WeeklyFocusCard } from "./WeeklyFocusCard";
 
-export function TodayView({ data }: { data: TodayData }) {
+export function TodayView({
+  data,
+  focus = [],
+}: {
+  data: TodayData;
+  /** This week's focus items (chosen in the weekly review). */
+  focus?: { id: string; name: string }[];
+}) {
   const { open, done, picker, today } = data;
   const nothingSelected = !open.length && !done.length;
   const addButton = picker.length ? (
@@ -25,6 +33,7 @@ export function TodayView({ data }: { data: TodayData }) {
         subtitle={formatLongDate(today)}
         actions={nothingSelected ? null : <div className="print:hidden">{addButton}</div>}
       />
+      <WeeklyFocusCard focus={focus} />
       <TodayAlerts alerts={data.alerts} />
       <OverdueTasks tasks={data.overdue} />
       {nothingSelected ? null : (

@@ -44,6 +44,13 @@ export const RankingIcon = (p: IconProps) => (
   </Base>
 );
 
+export const ReviewIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="5" y="4" width="14" height="17" rx="2" />
+    <path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3" />
+  </Base>
+);
+
 export const SettingsIcon = (p: IconProps) => (
   <Base {...p}>
     <circle cx="12" cy="8" r="4" />

@@ -63,6 +63,7 @@ export type ProfileRow = {
   parking_days: number;
   parking_score_unlock: boolean;
   active_limit: number;
+  weekly_email: boolean;
   plan: string;
   created_at: Timestamp;
 };
@@ -161,6 +162,15 @@ export type DismissedAlertRow = {
   dismissed_at: Timestamp;
 };
 
+export type WeeklyFocusRow = {
+  user_id: string;
+  /** First day of the week the focus is for. */
+  week_of: string;
+  item_id: string;
+  position: number;
+  created_at: Timestamp;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -172,6 +182,7 @@ export type Database = {
       today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;
       item_events: Table<ItemEventRow, "item_id" | "kind">;
       dismissed_alerts: Table<DismissedAlertRow, "kind">;
+      weekly_focus: Table<WeeklyFocusRow, "week_of" | "item_id" | "position">;
     };
     Views: { [_ in never]: never };
     Functions: {

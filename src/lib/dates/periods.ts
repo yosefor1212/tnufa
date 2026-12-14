@@ -139,3 +139,11 @@ export function daysBetween(from: LocalDate, to: LocalDate): number {
 export function isOverdue(dueOn: LocalDate | null | undefined, today: LocalDate): boolean {
   return Boolean(dueOn) && (dueOn as LocalDate) < today;
 }
+
+/**
+ * The week a weekly review plans for: on the first day of a week, that week;
+ * on any other day, the week that starts next.
+ */
+export function planningWeekStart(today: LocalDate, weekStart: number): LocalDate {
+  return addDays(today, (weekStart - weekdayOf(today) + 7) % 7);
+}

@@ -43,10 +43,12 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates
   items/parking.ts  חניה: מתי אפשר להפעיל פריט חדש (parkingStatus), מה נחשב פעיל (isActiveItem)
   items/scorecard.ts  כרטיס ציון: 7 שאלות, ציון כולל, חוזקות/חולשות, מיון. מסך /ranking (RankingView)
+  review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל
+  cron/             המשימה היומית (/api/cron/daily, vercel.json): מייל שבועי ביום שישי. מוגן ב־CRON_SECRET
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
-src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין)
+src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין), admin.ts (מפתח סודי, רק ל־cron)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)

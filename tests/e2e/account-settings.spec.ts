@@ -76,3 +76,42 @@ test("focus alert above the focus limit", async ({ page }) => {
     }
   }
 });
+
+test("weekly review: sections, focus for next week, weekly email", async ({ page }) => {
+  const name = `פוקוס שבועי ${Date.now()}`;
+  await login(page);
+  await createIdea(page, name);
+  const itemUrl = page.url();
+  try {
+    await page.goto("/review");
+    await expect(page.getByRole("heading", { name: "סיכום שבועי", level: 1 })).toBeVisible();
+    for (const title of ["מה התקדם", "מה תקוע", "מה הוזנח", "מטרות בסיכון", "פוקוס לשבוע הבא"]) {
+      await expect(page.getByRole("heading", { name: title, level: 2 })).toBeVisible();
+    }
+    const focus = page.getByRole("region", { name: "פוקוס לשבוע הבא" });
+    // clear earlier picks, then choose the new item
+    for (const box of await focus.getByRole("checkbox", { checked: true }).all()) {
+      await box.uncheck();
+    }
+    await focus.getByRole("checkbox", { name: new RegExp(name) }).check();
+    await expect(focus.getByText("נבחרו 1 מתוך 3")).toBeVisible();
+    await focus.getByRole("button", { name: "שמירת הפוקוס" }).click();
+    await expect(focus.getByText("הפוקוס נשמר")).toBeVisible();
+    await page.reload();
+    await expect(focus.getByRole("checkbox", { name: new RegExp(name) })).toBeChecked();
+
+    const email = page.getByRole("region", { name: "מייל סיכום שבועי" });
+    await email.getByRole("button", { name: "הפעלת המייל השבועי" }).click();
+    await expect(email.getByText("המייל השבועי הופעל")).toBeVisible();
+    await page.goto("/settings");
+    await expect(
+      page.getByRole("checkbox", { name: "מייל סיכום שבועי בכל יום שישי בבוקר" }),
+    ).toBeChecked();
+    await page.goto("/review");
+    await email.getByRole("button", { name: "הפסקת המייל השבועי" }).click();
+    await expect(email.getByText("המייל השבועי הופסק")).toBeVisible();
+  } finally {
+    await page.goto(itemUrl);
+    await deleteOpenItem(page);
+  }
+});

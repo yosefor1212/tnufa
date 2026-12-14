@@ -108,6 +108,15 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
           required
         />
       </fieldset>
+      <label className="flex min-h-11 items-center gap-3">
+        <input
+          type="checkbox"
+          name="weekly_email"
+          defaultChecked={profile.weekly_email}
+          className="accent-brand-600 size-5"
+        />
+        {he.settings.weeklyEmail}
+      </label>
       <FormMessage message={state?.error} />
       <FormMessage tone="success" message={state?.success} />
       <SubmitButton>{he.common.save}</SubmitButton>

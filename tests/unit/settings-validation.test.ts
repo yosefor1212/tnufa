@@ -29,6 +29,7 @@ describe("settings form", () => {
       parking_days: 7,
       parking_score_unlock: true,
       active_limit: 3,
+      weekly_email: false,
     });
   });
 
