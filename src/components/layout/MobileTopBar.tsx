@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { he } from "@/lib/i18n/he";
-import { LogoMark, SettingsIcon } from "@/components/ui/icons";
+import { LogoMark } from "@/components/ui";
+import { SettingsIcon } from "@/components/ui/icons";
 
 export function MobileTopBar() {
   return (
@@ -9,7 +10,7 @@ export function MobileTopBar() {
         href="/today"
         className="text-brand-700 flex min-h-12 items-center gap-2 text-lg font-bold"
       >
-        <LogoMark width={20} height={20} />
+        <LogoMark height={24} />
         {he.app.name}
       </Link>
       <Link

@@ -45,13 +45,6 @@ export const SettingsIcon = (p: IconProps) => (
   </Base>
 );
 
-export const LogoMark = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M3 17l6-6 4 4 8-8" />
-    <path d="M15 7h6v6" />
-  </Base>
-);
-
 export const UsersIcon = (p: IconProps) => (
   <Base {...p}>
     <circle cx="9" cy="8" r="3.5" />

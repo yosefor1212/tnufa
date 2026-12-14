@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { he } from "@/lib/i18n/he";
-import { LogoMark } from "@/components/ui/icons";
+import { LogoMark } from "@/components/ui";
 
 export function AuthCard({
   title,
@@ -15,7 +15,7 @@ export function AuthCard({
     <div className="mx-auto w-full max-w-sm">
       <div className="mb-8 text-center">
         <div className="text-brand-700 inline-flex items-center gap-2 text-3xl font-bold">
-          <LogoMark width={30} height={30} />
+          <LogoMark height={40} />
           {he.app.name}
         </div>
         <p className="text-muted mt-1">{he.app.tagline}</p>

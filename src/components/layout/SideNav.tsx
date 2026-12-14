@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { he } from "@/lib/i18n/he";
 import { cn } from "@/components/ui/cn";
-import { LogoMark, SettingsIcon } from "@/components/ui/icons";
+import { LogoMark } from "@/components/ui";
+import { SettingsIcon } from "@/components/ui/icons";
 import { NAV_ITEMS, isActive } from "./nav-items";
 
 type Props = { userName: ReactNode; footer?: ReactNode };
@@ -29,7 +30,7 @@ export function SideNavView({ userName, footer, pathname }: Props & { pathname: 
         href="/today"
         className="text-brand-700 mb-8 flex items-center gap-2 px-3 text-xl font-bold"
       >
-        <LogoMark />
+        <LogoMark height={28} />
         {he.app.name}
       </Link>
       <nav aria-label={he.nav.mainLabel} className="flex flex-col gap-1">
