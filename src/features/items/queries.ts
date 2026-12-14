@@ -1,9 +1,17 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/features/auth";
+import { isStuck, lastCompletionByItem } from "./stuck";
 import type { ItemDetail, ItemListEntry, MemberInfo } from "./types";
 
-type TaskLite = { id: string; item_id: string; title: string; status: "open" | "done" };
+type TaskLite = {
+  id: string;
+  item_id: string;
+  title: string;
+  status: "open" | "done";
+  completed_at: string | null;
+};
 
 function countTasks(tasks: TaskLite[]) {
   const byItem = new Map<string, { done: number; total: number }>();
@@ -30,7 +38,7 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
   const ids = items.map((i) => i.id);
   const [{ data: members }, { data: tasks }] = await Promise.all([
     supabase.from("item_members").select("item_id, user_id, role").in("item_id", ids),
-    supabase.from("tasks").select("id, item_id, title, status").in("item_id", ids),
+    supabase.from("tasks").select("id, item_id, title, status, completed_at").in("item_id", ids),
   ]);
 
   const memberCount = new Map<string, number>();
@@ -40,6 +48,8 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
     if (m.user_id === profile.id) myRole.set(m.item_id, m.role);
   }
   const counts = countTasks(tasks ?? []);
+  const lastDone = lastCompletionByItem(tasks ?? []);
+  const today = todayIn(profile.timezone);
   const openTitles = new Map(
     (tasks ?? []).filter((t) => t.status === "open").map((t) => [t.id, t.title]),
   );
@@ -51,6 +61,14 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
     doneCount: counts.get(item.id)?.done ?? 0,
     totalCount: counts.get(item.id)?.total ?? 0,
     nextTaskTitle: item.next_task_id ? (openTitles.get(item.next_task_id) ?? null) : null,
+    isStuck: isStuck(
+      item,
+      lastDone.get(item.id) ?? null,
+      profile.stuck_days,
+      today,
+      profile.timezone,
+    ),
+    stuckDays: profile.stuck_days,
   }));
 }
 
@@ -111,6 +129,13 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     todayTaskIds: (selections ?? []).map((s) => s.task_id),
     doneCount: counts?.done ?? 0,
     totalCount: counts?.total ?? 0,
+    isStuck: isStuck(
+      item,
+      lastCompletionByItem(tasks ?? []).get(item.id) ?? null,
+      profile.stuck_days,
+      todayIn(profile.timezone),
+      profile.timezone,
+    ),
     profile,
   };
 }

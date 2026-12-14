@@ -27,6 +27,8 @@ const entry = (patch: Partial<ItemRow>, isShared = false): ItemListEntry => ({
   doneCount: 0,
   totalCount: 0,
   nextTaskTitle: null,
+  isStuck: false,
+  stuckDays: 14,
 });
 
 describe("item filters", () => {

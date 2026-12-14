@@ -9,7 +9,7 @@ import { LogoMark } from "@/components/ui";
 import { SettingsIcon } from "@/components/ui/icons";
 import { NAV_ITEMS, isActive } from "./nav-items";
 
-type Props = { userName: ReactNode; footer?: ReactNode };
+type Props = { userName: ReactNode; footer?: ReactNode; action?: ReactNode };
 
 /** Desktop navigation, on the right side (RTL). */
 export function SideNav(props: Props) {
@@ -17,7 +17,12 @@ export function SideNav(props: Props) {
 }
 
 /** The menu itself; `pathname` null = nothing highlighted (prerender fallback). */
-export function SideNavView({ userName, footer, pathname }: Props & { pathname: string | null }) {
+export function SideNavView({
+  userName,
+  footer,
+  action,
+  pathname,
+}: Props & { pathname: string | null }) {
   const link = (active: boolean) =>
     cn(
       "flex min-h-11 items-center gap-3 rounded-xl px-3 text-base",
@@ -25,7 +30,7 @@ export function SideNavView({ userName, footer, pathname }: Props & { pathname: 
     );
 
   return (
-    <aside className="border-line sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-l bg-white p-4 md:flex">
+    <aside className="border-line sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-l bg-white p-4 md:flex print:hidden">
       <Link
         href="/today"
         className="text-brand-700 mb-8 flex items-center gap-2 px-3 text-xl font-bold"
@@ -33,6 +38,7 @@ export function SideNavView({ userName, footer, pathname }: Props & { pathname: 
         <LogoMark height={28} />
         {he.app.name}
       </Link>
+      {action ? <div className="mb-4">{action}</div> : null}
       <nav aria-label={he.nav.mainLabel} className="flex flex-col gap-1">
         {NAV_ITEMS.map(({ href, label, Icon }) => (
           <Link

@@ -16,6 +16,9 @@ export type ItemListEntry = {
   doneCount: number;
   totalCount: number;
   nextTaskTitle: string | null;
+  isStuck: boolean;
+  /** The user's "stuck" threshold in days. */
+  stuckDays: number;
 };
 
 export type ItemFilters = {
@@ -42,6 +45,7 @@ export type ItemDetail = {
   todayTaskIds: string[];
   doneCount: number;
   totalCount: number;
+  isStuck: boolean;
   profile: ProfileRow;
 };
 

@@ -52,7 +52,7 @@ export function TodayTaskRow({ entry, today }: { entry: TodayEntry; today: strin
       </div>
       <Button
         variant="ghost"
-        className="text-muted px-3 text-sm"
+        className="text-muted px-3 text-sm print:hidden"
         aria-label={he.today.removeLabel(task.title)}
         disabled={pending}
         onClick={() => startTransition(async () => setResult(await removeFromToday(task.id)))}

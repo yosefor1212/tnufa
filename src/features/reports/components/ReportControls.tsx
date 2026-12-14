@@ -55,7 +55,7 @@ export function ReportControls({ data }: { data: ReportData }) {
 
   return (
     <div className="mb-6 space-y-4">
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 print:hidden">
         <Tabs
           label={r.modeLabel}
           options={MODES.map((m) => ({
@@ -83,7 +83,7 @@ export function ReportControls({ data }: { data: ReportData }) {
           })}
           replace
           aria-label={r.previous}
-          className={arrow}
+          className={cn(arrow, "print:hidden")}
         >
           <ChevronIcon width={20} height={20} className="rotate-180" />
         </Link>
@@ -96,7 +96,7 @@ export function ReportControls({ data }: { data: ReportData }) {
           ) : null}
         </h2>
         {isCurrentPeriod ? (
-          <span className={cn(arrow, "opacity-30")} aria-hidden="true">
+          <span className={cn(arrow, "opacity-30 print:hidden")} aria-hidden="true">
             <ChevronIcon width={20} height={20} />
           </span>
         ) : (
@@ -106,7 +106,7 @@ export function ReportControls({ data }: { data: ReportData }) {
             })}
             replace
             aria-label={r.next}
-            className={arrow}
+            className={cn(arrow, "print:hidden")}
           >
             <ChevronIcon width={20} height={20} />
           </Link>
@@ -124,7 +124,11 @@ export function ReportControls({ data }: { data: ReportData }) {
         </p>
       ) : null}
 
-      {data.items.length ? <ReportItemSelect params={params} items={data.items} /> : null}
+      {data.items.length ? (
+        <div className="print:hidden">
+          <ReportItemSelect params={params} items={data.items} />
+        </div>
+      ) : null}
     </div>
   );
 }

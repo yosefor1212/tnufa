@@ -1,11 +1,12 @@
 import "server-only";
-import { todayIn } from "@/lib/dates";
+import { daysBetween, toLocalDate, todayIn } from "@/lib/dates";
 import { canDo } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
+import { isInTheWorks, isStuck, lastCompletionByItem } from "@/features/items";
 import { buildPickerTasks, buildTodayList, type ItemLite } from "./logic";
 import type { MemberRole } from "@/types/database";
-import type { TodayData } from "./types";
+import { ALERT_SNOOZE_DAYS, FOCUS_ALERT, stuckAlertKind, type TodayData } from "./types";
 
 /** My "today" list plus the open tasks I can add to it. */
 export async function getTodayData(): Promise<TodayData> {
@@ -21,7 +22,10 @@ export async function getTodayData(): Promise<TodayData> {
         .select("task_id, selected_on")
         .eq("user_id", profile.id)
         .is("removed_at", null),
-      supabase.from("items").select("id, name, archived_at").is("archived_at", null),
+      supabase
+        .from("items")
+        .select("id, name, archived_at, stage, is_paused, created_at, stage_changed_at")
+        .is("archived_at", null),
     ]);
   if (selError) throw selError;
   if (itemsError) throw itemsError;
@@ -42,7 +46,9 @@ export async function getTodayData(): Promise<TodayData> {
     if (m.user_id === profile.id) myRole.set(m.item_id, m.role);
   }
   const itemLites: ItemLite[] = items.map((i) => ({
-    ...i,
+    id: i.id,
+    name: i.name,
+    archived_at: i.archived_at,
     shared: (memberCount.get(i.id) ?? 1) > 1,
     // Picking tasks for "today" needs edit rights (enforced by RLS too).
     canPick: canDo(myRole.get(i.id) ?? "viewer", "editContent"),
@@ -62,5 +68,37 @@ export async function getTodayData(): Promise<TodayData> {
     itemLites,
     new Set(selections.map((s) => s.task_id)),
   );
-  return { today, timeZone: profile.timezone, ...list, picker, currentUserId: profile.id };
+
+  // In-app alerts (spec §7), only for items I work on (owner/editor).
+  const { data: dismissed } = await supabase.from("dismissed_alerts").select("kind, dismissed_at");
+  const hidden = new Set(
+    (dismissed ?? [])
+      .filter(
+        (d) =>
+          daysBetween(toLocalDate(d.dismissed_at, profile.timezone), today) < ALERT_SNOOZE_DAYS,
+      )
+      .map((d) => d.kind),
+  );
+  const mine = items.filter((i) => itemLites.find((l) => l.id === i.id)?.canPick);
+  const inTheWorks = mine.filter(isInTheWorks).length;
+  const lastDone = lastCompletionByItem(tasks ?? []);
+  const stuck = mine
+    .filter((i) =>
+      isStuck(i, lastDone.get(i.id) ?? null, profile.stuck_days, today, profile.timezone),
+    )
+    .filter((i) => !hidden.has(stuckAlertKind(i.id)))
+    .map((i) => ({ id: i.id, name: i.name }));
+
+  return {
+    today,
+    timeZone: profile.timezone,
+    ...list,
+    picker,
+    currentUserId: profile.id,
+    alerts: {
+      focusCount: inTheWorks > profile.focus_limit && !hidden.has(FOCUS_ALERT) ? inTheWorks : null,
+      stuck,
+      stuckDays: profile.stuck_days,
+    },
+  };
 }

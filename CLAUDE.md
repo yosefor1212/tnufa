@@ -37,12 +37,15 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
   members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
+  quick-add/        כפתור "הוספה מהירה" (צף בנייד, בתפריט במחשב): רעיון או משימה
+  export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
+src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
 src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
@@ -67,6 +70,7 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - רכיב לקוח (`"use client"`) לא מייבא index של תחום שיש בו `queries.ts` (`server-only`). לכן ל־`tasks` אין
   queries, ו־`today` מייבא ממנו פעולות.
 - תאריכים בתוך טקסט עברי (למשל טווח "13.12–19.12.2026") עוטפים ב־`<bdi dir="ltr">`, אחרת הסדר מתהפך.
+- בדיקות e2e רצות במקביל על אותו חשבון בדיקה. לבדוק רק את מה שהבדיקה עצמה יצרה, לא ספירות כלליות.
 - בדיקות e2e: עזרים משותפים ב־`tests/e2e/helpers.ts`. לאתר אלמנטים לפי role ושם נגיש.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
@@ -92,5 +96,5 @@ npm run build && npm run test:e2e   # בדיקות Playwright (מחשב + איי
 - [x] שלב 3: משימות (הוספה, עריכה, השלמה, מחיקה, צעד הבא) ומסך "היום" (בחירה, השלמה, ביטול, הוצאה, מעבר ליום הבא)
 - [x] שלב 4: דוחות (הדוח שלי / דוח פריט, יום-שבוע-חודש-שנה, אזור זמן, פירוט לפי פריט ומשתתף, שינויים)
 - [x] שלב 5: עבודה משותפת (הזמנות בקישור/מייל, הרשאות, הסרה ועזיבה, אחראי למשימה, עדכון חי)
-- [ ] שלב 6: פוקוס ותקוע, הוספה מהירה, ייצוא והדפסה
+- [x] שלב 6: פוקוס ותקוע (סימון והתראות), הוספה מהירה, ייצוא CSV/JSON והדפסה
 - [ ] שלב 7: PWA, ליטוש לנייד, בדיקות מלאות

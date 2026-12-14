@@ -12,7 +12,16 @@ const STAGE_COLORS: Record<ItemRow["stage"], string> = {
   active: "bg-brand-50 text-brand-800",
 };
 
-export function ItemBadges({ item, isShared }: { item: ItemRow; isShared: boolean }) {
+export function ItemBadges({
+  item,
+  isShared,
+  stuckDays,
+}: {
+  item: ItemRow;
+  isShared: boolean;
+  /** Set when the item is stuck: the user's threshold, for the tooltip. */
+  stuckDays?: number | null;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className={cn(pill, "border-line text-ink border bg-white")}>
@@ -27,6 +36,14 @@ export function ItemBadges({ item, isShared }: { item: ItemRow; isShared: boolea
           {he.items.stagePrefix} {he.items.stages[item.stage]}
         </span>
       )}
+      {stuckDays ? (
+        <span
+          className={cn(pill, "bg-red-50 font-medium text-red-800")}
+          title={he.items.stuckLabel(stuckDays)}
+        >
+          {he.items.stuck}
+        </span>
+      ) : null}
       {item.archived_at ? (
         <span className={cn(pill, "bg-slate-200 text-slate-700")}>{he.items.archived}</span>
       ) : null}

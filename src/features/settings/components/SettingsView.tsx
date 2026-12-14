@@ -2,6 +2,7 @@ import Link from "next/link";
 import { he } from "@/lib/i18n/he";
 import { Card, PageHeader } from "@/components/ui";
 import { SignOutButton } from "@/features/auth";
+import { DataExportSection } from "@/features/export";
 import type { ProfileRow } from "@/types/database";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ProfileForm } from "./ProfileForm";
@@ -14,6 +15,10 @@ export function SettingsView({ profile }: { profile: ProfileRow }) {
         <Card>
           <h2 className="mb-4 text-lg font-semibold">{he.settings.profileSection}</h2>
           <ProfileForm profile={profile} />
+        </Card>
+        <Card>
+          <h2 className="mb-2 text-lg font-semibold">{he.export.settingsSection}</h2>
+          <DataExportSection />
         </Card>
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.settings.legalSection}</h2>

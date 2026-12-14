@@ -18,7 +18,11 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
           </span>
         </div>
         <div className="mt-2">
-          <ItemBadges item={item} isShared={isShared} />
+          <ItemBadges
+            item={item}
+            isShared={isShared}
+            stuckDays={entry.isStuck ? entry.stuckDays : null}
+          />
         </div>
         <p className="mt-3 text-sm">
           <span className="text-muted">{he.items.nextStep}: </span>

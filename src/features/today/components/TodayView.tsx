@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { formatLongDate } from "@/lib/dates";
+import { formatDate, formatLongDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { EmptyState, PageHeader, buttonClasses } from "@/components/ui";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import type { TodayData } from "../types";
 import { AddToTodayPicker } from "./AddToTodayPicker";
+import { TodayAlerts } from "./TodayAlerts";
+import { PrintExportBar } from "@/features/export";
 import { TodayTaskRow } from "./TodayTaskRow";
 
 export function TodayView({ data }: { data: TodayData }) {
@@ -20,8 +22,14 @@ export function TodayView({ data }: { data: TodayData }) {
       <PageHeader
         title={he.today.title}
         subtitle={formatLongDate(today)}
-        actions={nothingSelected ? null : addButton}
+        actions={nothingSelected ? null : <div className="print:hidden">{addButton}</div>}
       />
+      <TodayAlerts alerts={data.alerts} />
+      {nothingSelected ? null : (
+        <div className="mb-4">
+          <PrintExportBar csvHref="/export/today" printedOn={formatDate(today)} />
+        </div>
+      )}
 
       {nothingSelected ? (
         <EmptyState

@@ -5,3 +5,4 @@ export { listItems, getItemDetail } from "./queries";
 export { parseItemFilters } from "./filters";
 export type { ItemListEntry, ItemDetail, ItemFilters } from "./types";
 export { actorName, describeEvent, type HistoryContext } from "./history";
+export { isInTheWorks, isStuck, lastCompletionByItem } from "./stuck";

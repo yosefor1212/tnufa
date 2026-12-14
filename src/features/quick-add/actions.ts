@@ -1,0 +1,67 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { he } from "@/lib/i18n/he";
+import { canDo } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/features/auth";
+
+type Result = { error?: string; itemId?: string };
+
+function refresh() {
+  revalidatePath("/items");
+  revalidatePath("/today");
+}
+
+/** New idea with defaults (type idea, stage idea). Stays on the current screen. */
+export async function quickAddIdea(rawName: string): Promise<Result> {
+  const name = rawName.trim().slice(0, 120);
+  if (!name) return { error: he.items.errors.nameRequired };
+  const profile = await requireProfile();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("items")
+    .insert({ owner_id: profile.id, name, type: "idea" })
+    .select("id")
+    .single();
+  if (error || !data) return { error: he.common.genericError };
+  refresh();
+  return { itemId: data.id };
+}
+
+export async function quickAddTask(itemId: string, rawTitle: string): Promise<Result> {
+  const title = rawTitle.trim().slice(0, 200);
+  if (!title) return { error: he.tasks.errors.titleRequired };
+  if (!/^[0-9a-f-]{36}$/i.test(itemId)) return { error: he.common.genericError };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .insert({ item_id: itemId, title })
+    .select("id");
+  if (error || !data?.length) {
+    return {
+      error: error?.code === "42501" ? he.tasks.errors.noPermission : he.common.genericError,
+    };
+  }
+  refresh();
+  revalidatePath(`/items/${itemId}`);
+  return { itemId };
+}
+
+/** Items I can add tasks to (owner/editor, not archived), for the task tab. */
+export async function listEditableItems(): Promise<{ id: string; name: string }[]> {
+  const profile = await requireProfile();
+  const supabase = await createClient();
+  const [{ data: items }, { data: roles }] = await Promise.all([
+    supabase
+      .from("items")
+      .select("id, name")
+      .is("archived_at", null)
+      .order("updated_at", { ascending: false }),
+    supabase.from("item_members").select("item_id, role").eq("user_id", profile.id),
+  ]);
+  const editable = new Set(
+    (roles ?? []).filter((r) => canDo(r.role, "editContent")).map((r) => r.item_id),
+  );
+  return (items ?? []).filter((i) => editable.has(i.id));
+}

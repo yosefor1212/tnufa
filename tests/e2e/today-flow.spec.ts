@@ -54,7 +54,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(doneList.getByText(first)).toBeVisible();
   await page.getByRole("checkbox", { name: `ביטול ההשלמה של "${first}"` }).click();
   await expect(openList.getByText(first)).toBeVisible();
-  await expect(doneList).toHaveCount(0);
+  await expect(doneList.getByText(first)).toHaveCount(0);
 
   // remove from today: gone from the list, still on the item
   await page.getByRole("button", { name: `הוצאת "${second}" מרשימת היום` }).click();

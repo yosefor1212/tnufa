@@ -25,4 +25,16 @@ export type TodayData = {
   done: TodayEntry[];
   picker: PickerTask[];
   currentUserId: string;
+  alerts: {
+    /** Number of items "in the works" when above my focus limit (and not dismissed). */
+    focusCount: number | null;
+    /** Stuck items I work on (owner/editor), minus the ones I hid this week. */
+    stuck: { id: string; name: string }[];
+    stuckDays: number;
+  };
 };
+
+/** A dismissed alert comes back after this many days if the situation hasn't changed. */
+export const ALERT_SNOOZE_DAYS = 7;
+export const FOCUS_ALERT = "focus";
+export const stuckAlertKind = (itemId: string) => `stuck:${itemId}`;
