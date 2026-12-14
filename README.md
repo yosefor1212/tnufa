@@ -50,6 +50,12 @@ npm run dev
 2. ב־Authorized redirect URIs מוסיפים את הכתובת ש־Supabase מציג במסך ספק Google
    (בצורה `https://<project-ref>.supabase.co/auth/v1/callback`).
 3. מעתיקים את Client ID ו־Client Secret ל־Supabase → Authentication → Providers → Google ומפעילים.
+4. ב־OAuth consent screen מעבירים את האפליקציה ל־**In production**. במצב Testing רק משתמשי בדיקה
+   שהוגדרו שם יכולים להיכנס.
+5. ב־Supabase → Authentication → URL Configuration: Site URL היא כתובת האתר, וב־Redirect URLs
+   מופיעה `https://<האתר>/auth/callback` (ולפיתוח גם `http://localhost:3000/auth/callback`).
+
+מצב נוכחי: פעיל, בפרויקט Google Cloud `tnufa-517722`, במצב In production.
 
 ### 3. Vercel
 
@@ -63,11 +69,15 @@ npm run dev
 בלי הגדרה, Supabase שולח מיילי הרשמה רק במכסה קטנה (כמה בשעה), ורק לכתובות של חברי הצוות בפרויקט.
 לפני פתיחה לציבור צריך לחבר שירות מייל (SMTP). אותו חשבון SMTP משמש לשני דברים:
 
-1. **מיילי הרשמה ואיפוס סיסמה:** ב־Supabase → Authentication → Emails → SMTP Settings. שם כדאי גם לתרגם
-   לעברית את תבניות המייל.
+1. **מיילי הרשמה ואיפוס סיסמה:** ב־Supabase → Authentication → Emails → SMTP Settings. תבניות מייל בעברית
+   מוכנות להדבקה ב־`docs/email-templates/`.
 2. **מיילי הזמנה לפריט:** ב־Vercel → Settings → Environment Variables מוסיפים `SMTP_HOST`, `SMTP_PORT`,
    `SMTP_USER`, `SMTP_PASS` ו־`EMAIL_FROM` (ראו `.env.example`). בלי המשתנים האלה ההזמנה עדיין עובדת:
    הבעלים מקבל קישור להעתקה ושולח אותו בעצמו.
+
+מצב נוכחי: SMTP דרך **Brevo** (`smtp-relay.brevo.com`, פורט 587, STARTTLS), שם השולח "תנופה".
+כתובת השולח חייבת להיות מאומתת ב־Brevo (Senders). את משתמש ה־SMTP והמפתח לוקחים מ־Brevo →
+SMTP & API, ומדביקים רק ב־Supabase וב־Vercel, אף פעם לא בקוד. `EMAIL_FROM` בצורה `תנופה <address>`.
 
 ## בדיקות
 

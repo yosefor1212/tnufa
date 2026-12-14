@@ -158,3 +158,13 @@
 - **כותרות אבטחה** לכל הדפים: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy`. ל־`sw.js` גם `no-cache` ו־CSP.
 - **בדיקות קבלה:** המיפוי של כל 13 הבדיקות מהאפיון לבדיקות האוטומטיות נמצא ב־`docs/acceptance.md`.
+
+## 2026-12-14: Google ומיילים הופעלו
+
+- **כניסה עם Google** פעילה: פרויקט Google Cloud `tnufa-517722`, במצב In production, כך שכל חשבון Google
+  יכול להיכנס. הפרטים (Client ID ו־Secret) שמורים רק ב־Supabase.
+- **מיילים דרך Brevo** (SMTP, `smtp-relay.brevo.com:587`), בשם "תנופה". אותו חשבון משמש את Supabase
+  (הרשמה, אישור, איפוס סיסמה) ואת מיילי ההזמנה של האפליקציה (משתני `SMTP_*` ב־Vercel). כתובת השולח
+  לא נשמרת בקוד.
+- **תשומת לב:** שולח מכתובת Gmail דרך שירות חיצוני עלול להיחשב כספאם אצל חלק מהנמענים (DMARC של Gmail).
+  לטווח ארוך עדיף דומיין משלכם, מאומת ב־Brevo.
