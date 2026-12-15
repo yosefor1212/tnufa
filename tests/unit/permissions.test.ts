@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canDo, planAllows } from "@/lib/permissions";
+import {
+  FALLBACK_LIMITS,
+  canAddActiveItem,
+  canDo,
+  effectivePlan,
+  normalizePlan,
+  planAllows,
+} from "@/lib/permissions";
 
 describe("permissions", () => {
   it("matches the role table", () => {
@@ -12,7 +19,34 @@ describe("permissions", () => {
     expect(canDo(null, "view")).toBe(false);
   });
 
-  it("free plan has no limits in version 1", () => {
+  it("features stay open on every plan", () => {
     expect(planAllows("free", "createItem")).toBe(true);
+  });
+
+  it("plans (10a): unknown = free; a free month is Pro until it ends, then Free", () => {
+    const now = new Date("2026-12-16T12:00:00Z");
+    expect(normalizePlan("weird")).toBe("free");
+    expect(effectivePlan({ plan: "founder" }, now).plan).toBe("founder");
+    expect(effectivePlan({ plan: "free", trial_ends_at: "2027-01-15T12:00:00Z" }, now)).toEqual({
+      plan: "pro",
+      savedPlan: "free",
+      trialEndsAt: "2027-01-15T12:00:00Z",
+    });
+    expect(effectivePlan({ plan: "free", trial_ends_at: "2026-12-01T00:00:00Z" }, now)).toEqual({
+      plan: "free",
+      savedPlan: "free",
+      trialEndsAt: null,
+    });
+    // a free month never lowers a paid plan
+    expect(effectivePlan({ plan: "family", trial_ends_at: "2027-01-15T12:00:00Z" }, now).plan).toBe(
+      "family",
+    );
+  });
+
+  it("active-items limit only while billing is on", () => {
+    expect(canAddActiveItem(FALLBACK_LIMITS.free, 2, false)).toBe(true);
+    expect(canAddActiveItem(FALLBACK_LIMITS.free, 1, true)).toBe(true);
+    expect(canAddActiveItem(FALLBACK_LIMITS.free, 2, true)).toBe(false);
+    expect(canAddActiveItem(FALLBACK_LIMITS.pro, 99, true)).toBe(true);
   });
 });

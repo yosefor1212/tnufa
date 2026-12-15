@@ -75,8 +75,25 @@ export type ProfileRow = {
   work_end: string;
   /** Accessibility menu settings (stage 9f, migration 0018). */
   a11y_prefs: Json;
+  /** "free" | "pro" | "family" | "founder" (plans table, stage 10). Set only on the server. */
   plan: string;
+  /** End of the free Pro month (10b, migration 0020); missing before it runs. */
+  trial_ends_at?: Timestamp | null;
   created_at: Timestamp;
+};
+
+/** Subscription plans (stage 10a), editable in SQL. Prices in agorot incl. VAT. */
+export type PlanRow = {
+  id: string;
+  name: string;
+  monthly_price_agorot: number | null;
+  yearly_price_agorot: number | null;
+  /** null = unlimited */
+  max_active_items: number | null;
+  max_members: number;
+  sort: number;
+  is_public: boolean;
+  updated_at: Timestamp;
 };
 
 export type ItemRow = {
@@ -218,6 +235,7 @@ export type Database = {
       dismissed_alerts: Table<DismissedAlertRow, "kind">;
       weekly_focus: Table<WeeklyFocusRow, "week_of" | "item_id" | "position">;
       push_subscriptions: Table<PushSubscriptionRow, "endpoint" | "p256dh" | "auth">;
+      plans: Table<PlanRow, "id" | "name">;
     };
     Views: { [_ in never]: never };
     Functions: {

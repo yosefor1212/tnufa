@@ -18,3 +18,8 @@ export async function withColumnFallback<T extends { error: { code?: string } | 
   }
   return result;
 }
+
+/** A table the code knows but the database doesn't have yet (PostgREST PGRST205, Postgres 42P01). */
+export function isMissingTable(error: { code?: string } | null | undefined): boolean {
+  return error?.code === "PGRST205" || error?.code === "42P01";
+}

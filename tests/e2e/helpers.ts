@@ -21,6 +21,13 @@ export async function dismissWelcome(page: Page) {
   if ((await marker.getAttribute("data-onboarding")) === "welcome") {
     await page.getByRole("button", { name: "דילוג" }).click();
     await expect(marker).toHaveAttribute("data-onboarding", "none");
+    // Saving "seen" runs in the background: wait until the server has it, or the next page
+    // (or a test running in parallel on the same new account) shows the welcome again.
+    await expect(async () => {
+      await page.reload();
+      await marker.waitFor({ state: "attached" });
+      expect(await marker.getAttribute("data-onboarding")).toBe("none");
+    }).toPass({ timeout: 10_000 });
   }
 }
 

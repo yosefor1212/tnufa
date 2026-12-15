@@ -1,2 +1,13 @@
 export { canDo, type ItemAction } from "./roles";
-export { normalizePlan, planAllows, type Plan, type PlanFeature } from "./plan";
+export {
+  FALLBACK_LIMITS,
+  PLAN_IDS,
+  canAddActiveItem,
+  effectivePlan,
+  normalizePlan,
+  planAllows,
+  type Entitlement,
+  type Plan,
+  type PlanFeature,
+  type PlanLimits,
+} from "./plan";
