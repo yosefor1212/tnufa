@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, Dialog, cn } from "@/components/ui";
-import { DEFAULT_PREFS, TOGGLES, type A11yPrefs } from "../prefs";
-import { onPrefsChange, readLocal, setPrefs } from "../store";
+import { DEFAULT_PREFS, THEMES, TOGGLES, type A11yPrefs } from "../prefs";
+import { followSystemTheme, onPrefsChange, readLocal, setPrefs } from "../store";
 
 const t = he.a11yMenu;
 
@@ -37,7 +37,12 @@ export function AccessibilityMenu() {
   useEffect(() => {
     const sync = () => setState(readLocal() ?? DEFAULT_PREFS);
     sync();
-    return onPrefsChange(sync);
+    const stopFollowing = followSystemTheme();
+    const stopListening = onPrefsChange(sync);
+    return () => {
+      stopFollowing();
+      stopListening();
+    };
   }, []);
 
   const update = (next: A11yPrefs) => {
@@ -81,6 +86,29 @@ export function AccessibilityMenu() {
                   style={{ fontSize: `${1 + i * 0.15}rem` }}
                 >
                   {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div role="group" aria-label={t.theme}>
+            <p className="mb-2 font-semibold" aria-hidden="true">
+              {t.theme}
+            </p>
+            <div className="flex gap-2">
+              {THEMES.map((theme) => (
+                <button
+                  key={theme}
+                  type="button"
+                  aria-pressed={prefs.theme === theme}
+                  onClick={() => update({ ...prefs, theme })}
+                  className={cn(
+                    pill,
+                    prefs.theme === theme
+                      ? "border-brand-900 bg-brand-900 text-white"
+                      : "border-line text-ink bg-white",
+                  )}
+                >
+                  {t.themes[theme]}
                 </button>
               ))}
             </div>

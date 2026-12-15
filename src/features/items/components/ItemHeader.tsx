@@ -16,7 +16,7 @@ export function ItemHeader({ item, children }: { item: ItemRow; children?: React
   return (
     <header
       className={cn(
-        "rounded-3xl p-5 text-white print:bg-white print:p-0 print:text-black",
+        "tnufa-hero rounded-3xl p-5 text-white print:bg-white print:p-0 print:text-black",
         item.type === "idea" ? "bg-idea-600" : "bg-brand-900",
       )}
     >

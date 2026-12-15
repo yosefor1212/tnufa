@@ -27,7 +27,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
       </div>
       <section
         aria-label={he.today.title}
-        className="bg-brand-900 flex items-center gap-4 rounded-3xl p-5 text-white print:hidden"
+        className="tnufa-hero bg-brand-900 flex items-center gap-4 rounded-3xl p-5 text-white print:hidden"
       >
         <ProgressRing value={total ? done / total : 0}>
           <span className="text-lg font-bold">

@@ -60,6 +60,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   calendar/         קישור יומן אישי (11ג): /api/calendar/<token>.ics (בלי התחברות, הטוקן הוא הסוד, נקרא עם המפתח הסודי).
                     הסינונים בכתובת (filters.ts), RRULE למשימות חוזרות, הגדרות: CalendarFeedSection
   accessibility/    כפתור ותפריט הנגישות (9ו): classes על <html>, EARLY_SCRIPT ב־head, שמירה במכשיר ובפרופיל
+                    מצב כהה (12ד): theme (לפי המכשיר/בהיר/כהה) באותן העדפות, class theme-dark. הצבעים הכהים = דריסת
+                    משתני הצבע ב־globals.css (גם white/red/amber...). כרטיסי "גיבור" ירוקים: class tnufa-hero
   billing/          תוכניות (getMyBilling), הסכמה לדיוור והסרה (/unsubscribe), חודש חינם. מתג BILLING_ENABLED ב־lib/billing
                     נוסח ההסכמה ב־he-billing.ts; שינוי נוסח = CONSENT_VERSION חדש ב־lib/billing/consent.ts
                     /pricing (ציבורי), /subscription, webhook.ts (אירועי סליקה, פג תוקף מנוי)
@@ -102,6 +104,8 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - **נגישות (ת"י 5568 / WCAG 2.1 AA):** כל מסך חדש נכנס לבדיקת axe ב־`tests/e2e/a11y.spec.ts`. כפתור ראשי
   בירוק `brand-700` (לא 600: ניגודיות). תווית לקורא מסך (`aria-label`) מתחילה בטקסט שעל הכפתור ("עריכה: ...").
   אזור מגע לפחות 44px (`min-h-11`/`size-11`). לא להסתמך על צבע בלבד.
+- **מצב כהה (12ד):** צבע חדש מ־Tailwind (למשל `bg-rose-50`) צריך גם ערך כהה ב־`html.theme-dark` ב־globals.css.
+  כל מסך חדש נכנס גם ל־`tests/e2e/dark-mode.spec.ts`.
 - **עיצוב (9ה):** צבעים רק מה־tokens ב־`globals.css` (`brand-*`, `lime`, `idea-*`, `report-*`, `ink`, `muted`, `surface`).
   כרטיסים `rounded-3xl`. אנימציות רק עם `motion-reduce:hidden` / `.tnufa-*` שנכבות ב"הפחתת תנועה".
 - תאריכים בתוך טקסט עברי (למשל טווח "13.12–19.12.2026") עוטפים ב־`<bdi dir="ltr">`, אחרת הסדר מתהפך.

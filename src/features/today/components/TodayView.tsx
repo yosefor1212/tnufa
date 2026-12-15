@@ -120,7 +120,7 @@ export function TodayView({
               </ul>
             ) : (
               <div
-                className="tnufa-pop bg-brand-900 rounded-3xl px-5 py-8 text-center text-white"
+                className="tnufa-pop tnufa-hero bg-brand-900 rounded-3xl px-5 py-8 text-center text-white"
                 role="status"
               >
                 <p aria-hidden="true" className="text-4xl">

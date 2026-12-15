@@ -10,9 +10,17 @@ export type A11yPrefs = {
   readable: boolean;
   noMotion: boolean;
   spacing: boolean;
+  /** 12ד: colors. "auto" follows the system. */
+  theme: Theme;
 };
 
+export type Theme = "auto" | "light" | "dark";
+export const THEMES: readonly Theme[] = ["auto", "light", "dark"];
+export const DARK_CLASS = "theme-dark";
+export const DARK_QUERY = "(prefers-color-scheme: dark)";
+
 export const DEFAULT_PREFS: A11yPrefs = {
+  theme: "auto",
   text: 0,
   contrast: false,
   links: false,
@@ -40,32 +48,46 @@ export function parsePrefs(raw: unknown): A11yPrefs | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   const text = r.text === 1 || r.text === 2 ? r.text : 0;
-  const out: A11yPrefs = { ...DEFAULT_PREFS, text };
+  const theme = THEMES.find((t) => t === r.theme) ?? "auto";
+  const out: A11yPrefs = { ...DEFAULT_PREFS, text, theme };
   for (const key of TOGGLES) out[key] = r[key] === true;
   return out;
 }
 
 export function isDefault(p: A11yPrefs): boolean {
-  return p.text === 0 && TOGGLES.every((k) => !p[k]);
+  return p.text === 0 && p.theme === "auto" && TOGGLES.every((k) => !p[k]);
 }
 
-export function classesFor(p: A11yPrefs): string[] {
-  return [TEXT_CLASS[p.text], ...TOGGLES.filter((k) => p[k]).map((k) => A11Y_CLASS[k])].filter(
-    Boolean,
-  );
+/** Dark colors: chosen, or "auto" on a system set to dark. */
+export function isDark(p: A11yPrefs, systemDark: boolean): boolean {
+  return p.theme === "dark" || (p.theme === "auto" && systemDark);
+}
+
+export function classesFor(p: A11yPrefs, systemDark = false): string[] {
+  return [
+    TEXT_CLASS[p.text],
+    ...TOGGLES.filter((k) => p[k]).map((k) => A11Y_CLASS[k]),
+    isDark(p, systemDark) ? DARK_CLASS : "",
+  ].filter(Boolean);
 }
 
 /** Every class the menu may set (to remove before applying). */
-export const ALL_CLASSES = [...TEXT_CLASS.filter(Boolean), ...Object.values(A11Y_CLASS)];
+export const ALL_CLASSES = [
+  ...TEXT_CLASS.filter(Boolean),
+  ...Object.values(A11Y_CLASS),
+  DARK_CLASS,
+];
 
 /**
  * Runs in <head> before the page paints, so a saved setting never flashes off.
  * Built from the same maps as the menu.
  */
-export const EARLY_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
+export const EARLY_SCRIPT = `try{var c=document.documentElement.classList,p=JSON.parse(localStorage.getItem(${JSON.stringify(
   STORAGE_KEY,
-)})||"null");if(p){var c=document.documentElement.classList,t=${JSON.stringify(
+)})||"null")||{};var t=${JSON.stringify(
   TEXT_CLASS,
 )}[p.text===1||p.text===2?p.text:0];if(t)c.add(t);var m=${JSON.stringify(
   A11Y_CLASS,
-)};for(var k in m)if(p[k]===true)c.add(m[k]);}}catch(e){}`;
+)};for(var k in m)if(p[k]===true)c.add(m[k]);if(p.theme==="dark"||(p.theme!=="light"&&matchMedia(${JSON.stringify(
+  DARK_QUERY,
+)}).matches))c.add(${JSON.stringify(DARK_CLASS)});}catch(e){}`;
