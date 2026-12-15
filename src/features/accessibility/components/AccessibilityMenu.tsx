@@ -1,18 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, Dialog, cn } from "@/components/ui";
-import { DEFAULT_PREFS, THEMES, TOGGLES, type A11yPrefs } from "../prefs";
+import { DEFAULT_PREFS, type A11yPrefs } from "../prefs";
 import { followSystemTheme, onPrefsChange, readLocal, setPrefs } from "../store";
+import { AccessibilityPanel } from "./AccessibilityPanel";
+import { ReadingBar } from "./ReadingBar";
 
 const t = he.a11yMenu;
 
 /** The familiar accessibility symbol: a person in a circle. */
 function AccessibilityIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="10.5" stroke="currentColor" strokeWidth="1.8" />
       <circle cx="12" cy="6.6" r="1.6" fill="currentColor" />
       <path
@@ -27,12 +27,14 @@ function AccessibilityIcon() {
 }
 
 /**
- * The accessibility button (9f) on every page: round, 44px, bottom-left; on mobile it sits
- * above the bottom bar (globals.css: .a11y-fab). Opens a panel of our own settings.
+ * The accessibility button (9f, 17ד) on every page: round, 48px, bottom-left; on mobile above
+ * the bottom bar (globals.css: .a11y-fab). Opens the side panel; Alt+A opens and closes it
+ * from anywhere. Closing returns focus to whatever opened it.
  */
 export function AccessibilityMenu() {
   const [open, setOpen] = useState(false);
   const [prefs, setState] = useState<A11yPrefs>(DEFAULT_PREFS);
+  const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const sync = () => setState(readLocal() ?? DEFAULT_PREFS);
@@ -45,127 +47,49 @@ export function AccessibilityMenu() {
     };
   }, []);
 
+  const show = useCallback(() => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => {
+    setOpen(false);
+    const back = opener.current;
+    opener.current = null;
+    requestAnimationFrame(() => back?.isConnected && back.focus());
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // e.code: the physical key, so it works on a Hebrew layout too
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyA") {
+        e.preventDefault();
+        if (open) hide();
+        else show();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, show, hide]);
+
   const update = (next: A11yPrefs) => {
     setState(next);
     setPrefs(next);
   };
-  const pill =
-    "min-h-11 flex-1 rounded-xl border px-3 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700";
 
   return (
     <>
       <button
         type="button"
         aria-label={t.open}
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="a11y-fab bg-brand-900 hover:bg-brand-800 fixed left-3 z-30 flex size-11 items-center justify-center rounded-full text-white shadow-lg ring-2 ring-white print:hidden"
+        aria-expanded={open}
+        aria-keyshortcuts="Alt+A"
+        onClick={() => (open ? hide() : show())}
+        className="a11y-fab bg-brand-900 hover:bg-brand-800 focus-visible:outline-brand-700 fixed left-3 z-30 flex size-12 items-center justify-center rounded-full text-white shadow-lg ring-2 ring-white focus-visible:outline-3 focus-visible:outline-offset-2 print:hidden"
       >
         <AccessibilityIcon />
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={t.title} closeLabel={t.close}>
-        <div className="space-y-5">
-          <p className="text-muted text-sm">{t.intro}</p>
-          <div role="group" aria-label={t.textSize}>
-            <p className="mb-2 font-semibold" aria-hidden="true">
-              {t.textSize}
-            </p>
-            <div className="flex gap-2">
-              {t.sizes.map((label, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={prefs.text === i}
-                  onClick={() => update({ ...prefs, text: i as A11yPrefs["text"] })}
-                  className={cn(
-                    pill,
-                    prefs.text === i
-                      ? "border-brand-900 bg-brand-900 text-white"
-                      : "border-line text-ink bg-white",
-                  )}
-                  style={{ fontSize: `${1 + i * 0.15}rem` }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div role="group" aria-label={t.theme}>
-            <p className="mb-2 font-semibold" aria-hidden="true">
-              {t.theme}
-            </p>
-            <div className="flex gap-2">
-              {THEMES.map((theme) => (
-                <button
-                  key={theme}
-                  type="button"
-                  aria-pressed={prefs.theme === theme}
-                  onClick={() => update({ ...prefs, theme })}
-                  className={cn(
-                    pill,
-                    prefs.theme === theme
-                      ? "border-brand-900 bg-brand-900 text-white"
-                      : "border-line text-ink bg-white",
-                  )}
-                >
-                  {t.themes[theme]}
-                </button>
-              ))}
-            </div>
-          </div>
-          <ul className="space-y-2">
-            {TOGGLES.map((key) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={prefs[key]}
-                  onClick={() => update({ ...prefs, [key]: !prefs[key] })}
-                  className="border-line hover:bg-surface focus-visible:outline-brand-700 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  <span className="font-medium">{t[key]}</span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "relative h-6 w-11 shrink-0 rounded-full border-2 transition-colors",
-                      prefs[key] ? "border-brand-900 bg-brand-900" : "border-muted bg-white",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "absolute top-0.5 size-4 rounded-full transition-[inset-inline-start]",
-                        prefs[key] ? "bg-lime start-5" : "bg-muted start-0.5",
-                      )}
-                    />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Button variant="secondary" className="w-full" onClick={() => update(DEFAULT_PREFS)}>
-            {t.reset}
-          </Button>
-          <ul className="flex flex-wrap justify-center gap-x-5">
-            <li>
-              <Link
-                href="/legal/accessibility"
-                className="text-brand-800 inline-flex min-h-11 items-center underline"
-                onClick={() => setOpen(false)}
-              >
-                {t.statement}
-              </Link>
-            </li>
-            <li>
-              <a
-                href={`mailto:${he.legal.contactEmail}?subject=${encodeURIComponent(t.contactSubject)}`}
-                className="text-brand-800 inline-flex min-h-11 items-center underline"
-              >
-                {t.contact}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </Dialog>
+      {open ? <AccessibilityPanel prefs={prefs} onChange={update} onClose={hide} /> : null}
+      {prefs.readingBar ? <ReadingBar /> : null}
     </>
   );
 }

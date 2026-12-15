@@ -5,6 +5,7 @@ import { heSchedule } from "./he-schedule";
 import { heBoard } from "./he-board";
 import { heFocus } from "./he-focus";
 import { heHabits } from "./he-habits";
+import { heA11y } from "./he-a11y";
 import { heShare } from "./he-share";
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
@@ -37,25 +38,7 @@ export const he = {
     itemsShort: "רעיונות",
     week: "שבוע",
   },
-  a11yMenu: {
-    open: "תפריט נגישות",
-    title: "נגישות",
-    intro: "ההגדרות נשמרות במכשיר הזה, ואם התחברת גם בחשבון שלך.",
-    textSize: "גודל טקסט",
-    sizes: ["רגיל", "גדול", "גדול מאוד"],
-    theme: "צבעים",
-    themes: { auto: "לפי המכשיר", light: "בהיר", dark: "כהה" },
-    contrast: "ניגודיות גבוהה",
-    links: "הדגשת קישורים",
-    readable: "גופן קריא",
-    noMotion: "עצירת אנימציות",
-    spacing: "ריווח שורות גדול",
-    reset: "איפוס הגדרות",
-    statement: "הצהרת נגישות",
-    contact: "פנייה לרכז הנגישות",
-    contactSubject: "פנייה בנושא נגישות בתנופה",
-    close: "סגירה",
-  },
+  a11yMenu: heA11y,
   common: {
     save: "שמירה",
     saving: "שומר…",

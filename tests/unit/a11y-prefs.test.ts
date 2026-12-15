@@ -26,9 +26,27 @@ describe("accessibility settings (9f)", () => {
     expect(isDefault(DEFAULT_PREFS)).toBe(true);
     expect(classesFor({ ...DEFAULT_PREFS, text: 1, noMotion: true, spacing: true })).toEqual([
       "a11y-text-1",
-      "a11y-no-motion",
       "a11y-spacing",
+      "a11y-no-motion",
     ]);
+  });
+
+  it("17ד: four text sizes, saturation, and the menu's own size changes nothing on the page", () => {
+    expect(parsePrefs({ text: 3, saturation: 2, bigMenu: true, focus: true })).toEqual({
+      ...DEFAULT_PREFS,
+      text: 3,
+      saturation: 2,
+      bigMenu: true,
+      focus: true,
+    });
+    expect(parsePrefs({ saturation: 1.5 })?.saturation).toBe(0);
+    expect(classesFor({ ...DEFAULT_PREFS, text: 3, saturation: 2, align: true })).toEqual([
+      "a11y-text-3",
+      "a11y-sat-gray",
+      "a11y-align",
+    ]);
+    expect(isDefault({ ...DEFAULT_PREFS, bigMenu: true })).toBe(true);
+    expect(isDefault({ ...DEFAULT_PREFS, saturation: 1 })).toBe(false);
   });
 
   it("the early script applies the saved settings, and survives bad data", () => {
@@ -42,6 +60,12 @@ describe("accessibility settings (9f)", () => {
       return [...list];
     };
     expect(run(JSON.stringify({ text: 2, links: true }))).toEqual(["a11y-text-2", "a11y-links"]);
+    expect(run(JSON.stringify({ text: 3, saturation: 1, readingBar: true }))).toEqual([
+      "a11y-text-3",
+      "a11y-sat-low",
+      "a11y-reading-bar",
+    ]);
+    expect(run(JSON.stringify({ text: "1", saturation: 9 }))).toEqual([]);
     expect(run(null)).toEqual([]);
     expect(run("{broken")).toEqual([]);
   });
