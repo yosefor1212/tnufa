@@ -1,22 +1,28 @@
 import Link from "next/link";
 import { he } from "@/lib/i18n/he";
 import { buttonClasses, EmptyState, PageHeader } from "@/components/ui";
-import { applyItemFilters, hasActiveFilters } from "../filters";
+import { applyItemFilters, filtersToQuery, hasActiveFilters } from "../filters";
+import type { SavedFilter } from "../saved-filters";
+import { allTags } from "../tags";
 import { isActiveItem } from "../parking";
 import type { ItemFilters, ItemListEntry } from "../types";
 import { ItemCard } from "./ItemCard";
 import { ItemsToolbar } from "./ItemsToolbar";
 import { NewItemForm } from "./NewItemForm";
+import { SavedFilters } from "./SavedFilters";
 
 export function ItemsView({
   entries,
   filters,
   activeLimit,
+  savedFilters,
 }: {
   entries: ItemListEntry[];
   filters: ItemFilters;
   /** The user's active-items limit (settings). */
   activeLimit: number;
+  /** Null before migration 0027 (no saved filters yet). */
+  savedFilters: SavedFilter[] | null;
 }) {
   const matching = applyItemFilters(entries, filters);
   // The archive shows everything; the main list keeps parked items in their own section.
@@ -54,7 +60,20 @@ export function ItemsView({
           <NewItemForm />
         </div>
       ) : null}
-      {entries.length > 0 ? <ItemsToolbar filters={filters} hasFilters={filtered} /> : null}
+      {entries.length > 0 ? (
+        <ItemsToolbar
+          filters={filters}
+          hasFilters={filtered}
+          tags={allTags(entries.map((e) => e.item.tags))}
+        />
+      ) : null}
+      {savedFilters && entries.length > 0 ? (
+        <SavedFilters
+          saved={savedFilters}
+          query={filtersToQuery(filters)}
+          canSave={filtered || filters.sort === "score"}
+        />
+      ) : null}
       {!filters.archive && activeCount > activeLimit ? (
         <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
           {he.parking.overLimit(activeCount, activeLimit)}

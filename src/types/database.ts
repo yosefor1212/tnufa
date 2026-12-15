@@ -198,8 +198,19 @@ export type ItemRow = {
   scored_at: Timestamp | null;
   archived_at: Timestamp | null;
   stage_changed_at: Timestamp;
+  /** 12ג (migration 0027). Missing before the migration runs. */
+  tags?: string[];
   created_at: Timestamp;
   updated_at: Timestamp;
+};
+
+export type SavedFilterRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  path: "/items";
+  query: string;
+  created_at: Timestamp;
 };
 
 export type ItemMemberRow = {
@@ -323,6 +334,7 @@ export type Database = {
       >;
       calendar_feeds: Table<CalendarFeedRow, "user_id">;
       billing_events: Table<BillingEventRow, "provider" | "event_id" | "kind">;
+      saved_filters: Table<SavedFilterRow, "name" | "query">;
       marketing_consents: Table<
         MarketingConsentRow,
         "user_id" | "action" | "channels" | "wording" | "version" | "source"

@@ -16,9 +16,12 @@ const control =
 export function ItemsToolbar({
   filters,
   hasFilters,
+  tags,
 }: {
   filters: ItemFilters;
   hasFilters: boolean;
+  /** Every tag in the list (12ג); the filter shows only when there are some. */
+  tags: string[];
 }) {
   const submit = (e: ChangeEvent<HTMLSelectElement>) => e.currentTarget.form?.requestSubmit();
   const f = he.items.filters;
@@ -41,7 +44,7 @@ export function ItemsToolbar({
           className={`${control} w-full pr-10`}
         />
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         <select
           name="type"
           defaultValue={filters.type ?? ""}
@@ -110,6 +113,26 @@ export function ItemsToolbar({
           <option value="">{f.sortRecent}</option>
           <option value="score">{f.sortScore}</option>
         </select>
+        {tags.length || filters.tag ? (
+          <select
+            name="tag"
+            defaultValue={filters.tag ?? ""}
+            onChange={submit}
+            aria-label={f.tag}
+            className={control}
+          >
+            <option value="">
+              {f.tag}: {f.all}
+            </option>
+            {(filters.tag && !tags.includes(filters.tag) ? [filters.tag, ...tags] : tags).map(
+              (t) => (
+                <option key={t} value={t}>
+                  #{t}
+                </option>
+              ),
+            )}
+          </select>
+        ) : null}
       </div>
       {hasFilters ? (
         <Link

@@ -9,3 +9,4 @@ export { isInTheWorks, isStuck, lastCompletionByItem } from "./stuck";
 export { RankingView } from "./components/RankingView";
 export { goalStatus, type GoalStatus } from "./goals";
 export { isActiveItem } from "./parking";
+export { getMySavedFilters, type SavedFilter } from "./saved-filters";

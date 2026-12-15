@@ -48,6 +48,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   pwa/              רישום service worker וכרטיס "התקנה במסך הבית". הקבצים עצמם: public/sw.js, public/offline.html
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates
   items/parking.ts  חניה: מתי אפשר להפעיל פריט חדש (parkingStatus), מה נחשב פעיל (isActiveItem)
+  items/tags.ts     תגיות לפריט (12ג, items.tags) וסינון ?tag=. מסננים שמורים: saved_filters (אישי, עד 20),
+                    saved-filters.ts / saved-filter-actions.ts, SavedFilters. filtersToQuery = אותם שמות כמו parseItemFilters
   items/scorecard.ts  כרטיס ציון: 7 שאלות, ציון כולל, חוזקות/חולשות, מיון. מסך /ranking (RankingView)
   review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל
   onboarding/       מסך פתיחה (פופאפ), סיור מודרך (data-tour על התפריטים), דף /help. ?welcome=1 / ?tour=1 פותחים

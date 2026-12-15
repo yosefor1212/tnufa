@@ -167,6 +167,9 @@ test.describe("signed in", () => {
       await quick.getByRole("tab", { name: "משימה לפריט קיים" }).click();
       await quick.getByRole("textbox", { name: "משימה" }).fill("מחר ב-17:00 לשלוח הצעה דחוף");
       await expect(quick.getByText("זיהיתי:")).toBeVisible();
+      // the save button fades in once the items have loaded
+      await expect(quick.getByRole("button", { name: "שמירה" })).toBeEnabled();
+      await page.waitForTimeout(300);
       await expectAccessible(page, "quick add, task with preview");
       await page.keyboard.press("Escape");
     } finally {

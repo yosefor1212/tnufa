@@ -33,6 +33,7 @@ export type ItemFilters = {
   ownership: "shared" | "personal" | null;
   archive: boolean;
   sort: "recent" | "score";
+  tag: string | null;
 };
 
 export type MemberInfo = { userId: string; role: MemberRole; displayName: string; email: string };

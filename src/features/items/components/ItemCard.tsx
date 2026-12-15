@@ -4,6 +4,7 @@ import { ProgressBar } from "@/components/ui";
 import type { ItemListEntry } from "../types";
 import { scorecard } from "../scorecard";
 import { ItemBadges } from "./ItemBadges";
+import { TagList } from "./TagList";
 
 export function ItemCard({ entry }: { entry: ItemListEntry }) {
   const { item, isShared, doneCount, totalCount, nextTaskTitle, goal } = entry;
@@ -30,6 +31,7 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
             stuckDays={entry.isStuck ? entry.stuckDays : null}
           />
         </div>
+        {item.tags?.length ? <TagList tags={item.tags} className="mt-2" /> : null}
         {goal ? (
           <div className="mt-3 space-y-1 text-sm">
             <p className="break-words">

@@ -13,6 +13,7 @@ import {
 import type { ItemRow } from "@/types/database";
 import { updateItemDetails } from "../actions";
 import { LinkifiedText } from "./LinkifiedText";
+import { TagList } from "./TagList";
 
 /** Shows name, description and notes (links clickable); editors can switch to an edit form. */
 export function ItemDetailsSection({ item, canEdit }: { item: ItemRow; canEdit: boolean }) {
@@ -25,6 +26,7 @@ export function ItemDetailsSection({ item, canEdit }: { item: ItemRow; canEdit: 
     return (
       <div className="space-y-4">
         {item.description ? <p className="text-lg">{item.description}</p> : null}
+        {item.tags?.length ? <TagList tags={item.tags} /> : null}
         <div>
           <h3 className="text-muted mb-1 text-sm font-medium">{he.items.notes}</h3>
           {item.notes ? (
@@ -60,6 +62,16 @@ export function ItemDetailsSection({ item, canEdit }: { item: ItemRow; canEdit: 
         defaultValue={item.description ?? ""}
         maxLength={500}
       />
+      {item.tags !== undefined ? (
+        <TextField
+          id="tags"
+          label={he.items.tags.label}
+          hint={he.items.tags.hint}
+          defaultValue={item.tags.join(", ")}
+          maxLength={400}
+          error={state?.fieldErrors?.tags}
+        />
+      ) : null}
       <TextAreaField
         id="notes"
         label={he.items.notes}

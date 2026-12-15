@@ -9,6 +9,7 @@ import { getMyBilling } from "@/features/billing";
 import { becomesActive, canAddActiveItem } from "@/lib/permissions";
 import type { ItemRow } from "@/types/database";
 import { isLocalDate } from "@/lib/dates";
+import { parseTags } from "./tags";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
 import { fieldErrors, parseNumberInput } from "@/lib/forms";
 import { isMissingColumn } from "@/lib/supabase/missing-column";
@@ -91,11 +92,17 @@ export async function updateItemDetails(
 ): Promise<ActionResult> {
   const name = text(fd, "name").slice(0, 120);
   if (!name) return { fieldErrors: { name: he.forms.required(he.items.name) } };
-  return updateItem(itemId, {
+  const details = {
     name,
     description: optional(text(fd, "description").slice(0, 500)),
     notes: optional(String(fd.get("notes") ?? "").slice(0, 20000)),
-  });
+  };
+  if (!fd.has("tags")) return updateItem(itemId, details);
+  const tags = parseTags(text(fd, "tags"));
+  if ("error" in tags) return { fieldErrors: { tags: he.items.tags[tags.error] } };
+  const saved = await updateItem(itemId, { ...details, tags: tags.tags });
+  // Before migration 0027 there is no tags column: save the rest.
+  return saved?.missingColumn ? updateItem(itemId, details) : saved;
 }
 
 export async function setItemStage(itemId: string, stage: string): Promise<ActionResult> {
