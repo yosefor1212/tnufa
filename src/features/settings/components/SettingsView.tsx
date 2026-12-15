@@ -40,6 +40,16 @@ export function SettingsView({ profile, now }: { profile: ProfileRow; now: Date 
           </Card>
         )}
         <Card>
+          <h2 className="mb-2 text-lg font-semibold">{he.billing.subscription.settingsSection}</h2>
+          <p className="text-muted">{he.billing.subscription.settingsIntro}</p>
+          <Link
+            href="/subscription"
+            className="text-brand-700 inline-flex min-h-11 items-center font-medium underline-offset-2 hover:underline"
+          >
+            {he.billing.subscription.settingsLink}
+          </Link>
+        </Card>
+        <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.export.settingsSection}</h2>
           <DataExportSection />
         </Card>

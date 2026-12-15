@@ -95,3 +95,12 @@ export async function getMyBilling(): Promise<MyBilling> {
     billingOn: billingEnabled(),
   };
 }
+
+/** The plan I'm on now, or null when nobody is logged in (the pricing page is public). */
+export async function getCurrentPlanId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return null;
+  const billing = await getMyBilling();
+  return billing.plan;
+}

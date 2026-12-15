@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
   "/legal",
   "/invite",
   "/unsubscribe",
+  "/pricing",
 ];
 
 export function isPublicPath(pathname: string): boolean {

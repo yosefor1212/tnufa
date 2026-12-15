@@ -40,6 +40,7 @@ const PUBLIC = [
   "/legal/privacy",
   "/legal/terms",
   "/legal/accessibility",
+  "/pricing",
   "/unsubscribe?t=00000000-0000-4000-8000-000000000000&c=email",
 ];
 
@@ -125,6 +126,7 @@ test.describe("signed in", () => {
         "/reports",
         "/help",
         "/settings",
+        "/subscription",
       ]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
