@@ -18,7 +18,8 @@ import { deleteTask, setNextTask, setTaskAssignee, setTaskDone, updateTask } fro
 import type { TaskActionResult } from "../types";
 import { DueLine } from "./DueLine";
 import { TaskMeta } from "./TaskMeta";
-import { parseRecurrence } from "@/lib/planning";
+import { parseChecklist, parseRecurrence } from "@/lib/planning";
+import { TaskChecklist } from "./TaskChecklist";
 import { KindField } from "./KindField";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskPlanFields } from "./TaskPlanFields";
@@ -58,6 +59,7 @@ export function TaskItem({
   const [due, setDue] = useState(task.due_on ?? "");
   const [result, setResult] = useState<TaskActionResult>();
   const formRef = useRef<HTMLFormElement>(null);
+  const checklist = parseChecklist(task.checklist);
   // After a validation error, focus the first field to fix (what was typed stays).
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -95,7 +97,7 @@ export function TaskItem({
               </span>
             ) : null}
           </p>
-          {!done ? <TaskMeta task={task} today={today} /> : null}
+          {!done ? <TaskMeta task={task} today={today} showChecklist={false} /> : null}
           {task.due_on && !done ? <DueLine dueOn={task.due_on} timeZone={timeZone} /> : null}
           {assigneeName && !done ? (
             <p className="text-muted text-sm">{he.members.assigneeShort(assigneeName)}</p>
@@ -106,6 +108,16 @@ export function TaskItem({
                 ? he.tasks.completedBy(doneBy, formatDateTime(task.completed_at, timeZone))
                 : he.tasks.completedAt(formatDateTime(task.completed_at, timeZone))}
             </p>
+          ) : null}
+          {checklist && (checklist.length || (editing && canEdit)) ? (
+            <TaskChecklist
+              taskId={task.id}
+              itemId={task.item_id}
+              taskTitle={task.title}
+              entries={checklist}
+              canEdit={canEdit}
+              defaultOpen={editing}
+            />
           ) : null}
         </div>
         {canEdit && !editing ? (

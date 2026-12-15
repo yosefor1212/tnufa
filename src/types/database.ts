@@ -249,6 +249,8 @@ export type TaskRow = {
   series_id?: string | null;
   prev_task_id?: string | null;
   kind?: TaskKind;
+  /** Subtasks (12ב, migration 0026): [{id, title, done}]. Missing before the migration runs. */
+  checklist?: Json;
   created_at: Timestamp;
 };
 
@@ -329,6 +331,16 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      edit_task_checklist: {
+        Args: {
+          p_task: string;
+          p_op: string;
+          p_id?: string;
+          p_title?: string;
+          p_done?: boolean;
+        };
+        Returns: Json | null;
+      };
       my_calendar_connection: {
         Args: Record<string, never>;
         Returns: {

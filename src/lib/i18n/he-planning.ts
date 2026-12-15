@@ -193,4 +193,23 @@ export const hePlanning = {
     /** shown with the word, never alone */
     symbol: { task: "", meeting: "👥", reminder: "🔔" } as Record<string, string>,
   },
+  checklist: {
+    legend: "תת־משימות",
+    /** "2/5" plus the words for screen readers */
+    count: (done: number, total: number) => `${done}/${total}`,
+    countLabel: (done: number, total: number) => `${done} מתוך ${total} תת־משימות הושלמו`,
+    summary: (done: number, total: number) =>
+      total ? `תת־משימות (${done}/${total})` : "תת־משימות",
+    addLabel: (task: string) => `תת־משימה חדשה ב"${task}"`,
+    add: "הוספה",
+    addButtonLabel: (task: string) => `הוספה: תת־משימה ב"${task}"`,
+    placeholder: "תת־משימה חדשה",
+    remove: "הסרה",
+    removeLabel: (title: string) => `הסרה: "${title}"`,
+    full: "אפשר עד 50 תת־משימות במשימה אחת.",
+    notReady: "תת־משימות יהיו זמינות בקרוב.",
+    errors: {
+      title: "כתבו את התת־משימה (עד 200 תווים).",
+    },
+  },
 };

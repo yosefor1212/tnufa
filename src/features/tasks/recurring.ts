@@ -3,7 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { todayIn, type LocalDate } from "@/lib/dates";
 import {
   nextOccurrence,
+  parseChecklist,
   parseRecurrence,
+  resetChecklist,
   parseRecurrenceFields,
   type Occurrence,
   type PlanFields,
@@ -55,6 +57,10 @@ export async function createNextOccurrence(
     recurrence: task.recurrence as Json,
     series_id: task.series_id,
     prev_task_id: task.id,
+    // Only once migration 0026 ran (the column came back with the task): the same list, unticked.
+    ...(task.checklist === undefined
+      ? {}
+      : { checklist: resetChecklist(parseChecklist(task.checklist) ?? []) as Json }),
   });
   if (error && error.code !== "23505" && !isMissingColumn(error)) {
     console.error("next occurrence failed", error.code);
