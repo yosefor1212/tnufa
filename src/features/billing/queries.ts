@@ -62,6 +62,7 @@ export async function getPublicPlans(): Promise<PlanRow[]> {
 }
 
 export type MyBilling = Entitlement & {
+  userId: string;
   limits: PlanLimits;
   planName: string;
   activeCount: number;
@@ -85,6 +86,7 @@ export async function getMyBilling(): Promise<MyBilling> {
   ]);
   return {
     ...ent,
+    userId: profile.id,
     limits: row
       ? { maxActiveItems: row.max_active_items, maxMembers: row.max_members }
       : FALLBACK_LIMITS[ent.plan],

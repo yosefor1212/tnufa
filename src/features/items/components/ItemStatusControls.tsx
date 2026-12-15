@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage, SelectField } from "@/components/ui";
+import { Button, FormMessage, UpgradeLink, SelectField } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { parkItem, setItemPaused, setItemStage, setItemType } from "../actions";
 import { ITEM_STAGES, ITEM_TYPES } from "../filters";
@@ -77,6 +77,7 @@ export function ItemStatusControls({ item }: { item: ItemRow }) {
         </Button>
       ) : null}
       <FormMessage message={result?.error} />
+      <UpgradeLink show={result?.upgrade} />
     </div>
   );
 }

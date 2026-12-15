@@ -5,6 +5,8 @@ export type MembersActionResult =
   | (FormResult & {
       /** Shown when the invitation email could not be sent: the owner copies it instead. */
       inviteLink?: string;
+      /** The plan's people limit stopped this (10c): show a link to the pricing page. */
+      upgrade?: boolean;
     })
   | undefined;
 

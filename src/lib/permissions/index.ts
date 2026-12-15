@@ -2,7 +2,9 @@ export { canDo, type ItemAction } from "./roles";
 export {
   FALLBACK_LIMITS,
   PLAN_IDS,
+  becomesActive,
   canAddActiveItem,
+  canAddMember,
   effectivePlan,
   normalizePlan,
   planAllows,

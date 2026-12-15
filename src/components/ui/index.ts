@@ -25,3 +25,4 @@ export { Dialog } from "./Dialog";
 export { LogoMark } from "./Logo";
 export { ProgressBar } from "./ProgressBar";
 export { ProgressRing } from "./ProgressRing";
+export { UpgradeLink } from "./UpgradeLink";

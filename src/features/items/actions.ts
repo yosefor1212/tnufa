@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
+import { getMyBilling } from "@/features/billing";
+import { becomesActive, canAddActiveItem } from "@/lib/permissions";
 import type { ItemRow } from "@/types/database";
 import { isLocalDate } from "@/lib/dates";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
@@ -33,6 +35,31 @@ async function updateItem(
   if (error || !data?.length) return { error: he.items.errors.noPermission };
   refresh(itemId);
   return { success: he.common.saved };
+}
+
+/**
+ * Plan limit (10c), checked on the server before an item of mine becomes active
+ * (activate, resume, restore). Only while BILLING_ENABLED. Nothing already active is touched.
+ */
+async function activeLimitBlocks(
+  itemId: string,
+  patch: Partial<Pick<ItemRow, "parked" | "is_paused" | "archived_at">>,
+): Promise<ActionResult> {
+  const billing = await getMyBilling();
+  if (!billing.billingOn) return undefined;
+  const supabase = await createClient();
+  const { data: item } = await supabase
+    .from("items")
+    .select("owner_id, parked, is_paused, archived_at")
+    .eq("id", itemId)
+    .maybeSingle();
+  // Someone else's item counts toward its owner's plan, not mine.
+  if (!item || item.owner_id !== billing.userId || !becomesActive(item, patch)) return undefined;
+  if (canAddActiveItem(billing.limits, billing.activeCount, true)) return undefined;
+  return {
+    error: he.billing.limits.activeItems(billing.planName, billing.limits.maxActiveItems ?? 0),
+    upgrade: true,
+  };
 }
 
 export async function createItem(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -82,15 +109,19 @@ export async function setItemType(itemId: string, type: string): Promise<ActionR
 }
 
 export async function setItemPaused(itemId: string, paused: boolean): Promise<ActionResult> {
-  return updateItem(itemId, { is_paused: paused });
+  const patch = { is_paused: paused };
+  return (!paused && (await activeLimitBlocks(itemId, patch))) || updateItem(itemId, patch);
 }
 
 export async function setItemArchived(itemId: string, archived: boolean): Promise<ActionResult> {
-  return updateItem(itemId, { archived_at: archived ? new Date().toISOString() : null });
+  const patch = { archived_at: archived ? new Date().toISOString() : null };
+  return (!archived && (await activeLimitBlocks(itemId, patch))) || updateItem(itemId, patch);
 }
 
 /** Activates a parked item. The database refuses while the waiting period is not over. */
 export async function activateItem(itemId: string): Promise<ActionResult> {
+  const blocked = await activeLimitBlocks(itemId, { parked: false });
+  if (blocked) return blocked;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("items")

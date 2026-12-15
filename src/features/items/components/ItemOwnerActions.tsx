@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage } from "@/components/ui";
+import { Button, FormMessage, UpgradeLink } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { deleteItem, setItemArchived } from "../actions";
 import type { ActionResult } from "../types";
@@ -51,6 +51,7 @@ export function ItemOwnerActions({ item }: { item: ItemRow }) {
         )}
       </div>
       <FormMessage message={result?.error} />
+      <UpgradeLink show={result?.upgrade} />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage } from "@/components/ui";
+import { Button, FormMessage, UpgradeLink } from "@/components/ui";
 import { activateItem } from "../actions";
 import type { ActionResult, ParkingInfo } from "../types";
 
@@ -57,6 +57,7 @@ export function ParkingNotice({
         </>
       ) : null}
       <FormMessage message={result?.error} />
+      <UpgradeLink show={result?.upgrade} />
     </section>
   );
 }

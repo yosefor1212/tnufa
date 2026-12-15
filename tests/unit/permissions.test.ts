@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   FALLBACK_LIMITS,
+  becomesActive,
+  canAddMember,
   canAddActiveItem,
   canDo,
   effectivePlan,
@@ -48,5 +50,31 @@ describe("permissions", () => {
     expect(canAddActiveItem(FALLBACK_LIMITS.free, 1, true)).toBe(true);
     expect(canAddActiveItem(FALLBACK_LIMITS.free, 2, true)).toBe(false);
     expect(canAddActiveItem(FALLBACK_LIMITS.pro, 99, true)).toBe(true);
+  });
+});
+
+describe("plan limits on changes (10c)", () => {
+  const parked = { parked: true, is_paused: false, archived_at: null };
+  it("knows when an item becomes active", () => {
+    expect(becomesActive(parked, { parked: false })).toBe(true);
+    expect(becomesActive({ ...parked, is_paused: true }, { parked: false })).toBe(false);
+    expect(
+      becomesActive({ parked: false, is_paused: true, archived_at: null }, { is_paused: false }),
+    ).toBe(true);
+    expect(
+      becomesActive({ parked: false, is_paused: false, archived_at: "x" }, { archived_at: null }),
+    ).toBe(true);
+    expect(
+      becomesActive({ parked: false, is_paused: false, archived_at: null }, { is_paused: false }),
+    ).toBe(false);
+    expect(
+      becomesActive({ parked: false, is_paused: false, archived_at: null }, { parked: true }),
+    ).toBe(false);
+  });
+  it("counts people against the plan only while billing is on", () => {
+    expect(canAddMember({ maxActiveItems: 2, maxMembers: 1 }, 1, false)).toBe(true);
+    expect(canAddMember({ maxActiveItems: 2, maxMembers: 1 }, 1, true)).toBe(false);
+    expect(canAddMember({ maxActiveItems: null, maxMembers: 5 }, 4, true)).toBe(true);
+    expect(canAddMember({ maxActiveItems: null, maxMembers: 5 }, 5, true)).toBe(false);
   });
 });

@@ -63,4 +63,5 @@ export type ParkingInfo = {
   activeLimit: number;
 };
 
-export type ActionResult = FormResult | undefined;
+/** `upgrade`: the plan limit stopped this (10c): show a link to the pricing page. */
+export type ActionResult = (FormResult & { upgrade?: boolean }) | undefined;

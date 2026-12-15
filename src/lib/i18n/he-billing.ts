@@ -23,6 +23,16 @@ export const heBilling = {
     notReady: "האפשרות הזו תהיה זמינה בקרוב.",
     trialUntil: (date: string) => `חודש פרו חינם פעיל עד ${date}.`,
   },
+  limits: {
+    /** Gentle: nothing is locked, existing items stay as they are. */
+    activeItems: (planName: string, max: number) =>
+      `בתוכנית ${planName} אפשר עד ${max} פריטים פעילים בבת אחת, והפריט הזה נשאר כמו שהוא. כדי להפעיל אותו אפשר להשהות או לחנות פריט אחר, או לשדרג בעמוד "תוכניות ומחירים".`,
+    members: (planName: string, max: number) =>
+      max <= 1
+        ? `שיתוף עם אנשים נוספים זמין בתוכנית המשפחתית. אפשר לראות אותה בעמוד "תוכניות ומחירים".`
+        : `בתוכנית ${planName} אפשר עד ${max} אנשים בפריט (כולל ההזמנות שממתינות). לפרטים: "תוכניות ומחירים".`,
+    upgradeLink: "לתוכניות ומחירים",
+  },
   unsubscribe: {
     title: "הסרה מרשימת התפוצה",
     channelName: { email: "מייל", whatsapp: "וואטסאפ", sms: "SMS" } as Record<string, string>,

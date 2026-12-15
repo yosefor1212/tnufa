@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { he } from "@/lib/i18n/he";
 import {
+  UpgradeLink,
   FormErrors,
   FormMessage,
   SelectField,
@@ -23,6 +24,7 @@ export function InviteForm({ itemId }: { itemId: string }) {
   return (
     <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-3">
       <FormErrors result={state} />
+      <UpgradeLink show={state?.upgrade} />
       <h3 className="font-semibold">{m.inviteTitle}</h3>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
         <TextField

@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
+import { getMyBilling } from "@/features/billing";
+import { canAddMember } from "@/lib/permissions";
 import { sendInviteEmail } from "./email";
 import { inviteLink } from "./links";
 import type { MembersActionResult } from "./types";
@@ -50,6 +52,23 @@ export async function inviteMember(
     : { data: [] };
   if ((memberProfiles ?? []).some((p) => p.email.toLowerCase() === email)) {
     return { fieldErrors: { "invite-email": m.alreadyMember } };
+  }
+
+  // Plan limit (10c, only while BILLING_ENABLED): members + other pending invitations, owner included.
+  const billing = await getMyBilling();
+  if (billing.billingOn) {
+    const { data: pending } = await supabase
+      .from("invitations")
+      .select("email")
+      .eq("item_id", itemId)
+      .is("accepted_at", null);
+    const others = (pending ?? []).filter((i) => i.email.toLowerCase() !== email).length;
+    if (!canAddMember(billing.limits, ids.length + others, true)) {
+      return {
+        error: he.billing.limits.members(billing.planName, billing.limits.maxMembers),
+        upgrade: true,
+      };
+    }
   }
 
   // A new invitation replaces any earlier pending one for the same address.

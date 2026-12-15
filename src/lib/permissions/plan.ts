@@ -61,6 +61,22 @@ export function canAddActiveItem(
   return activeCount < limits.maxActiveItems;
 }
 
+/** Would this change make an item count as active (it wasn't before, and will be after)? */
+export function becomesActive(
+  before: { parked: boolean; is_paused: boolean; archived_at: string | null },
+  patch: { parked?: boolean; is_paused?: boolean; archived_at?: string | null },
+): boolean {
+  const after = { ...before, ...patch };
+  const active = (x: typeof before) => !x.parked && !x.is_paused && !x.archived_at;
+  return !active(before) && active(after);
+}
+
+/** Can one more person join an item (members + pending invites, owner included)? */
+export function canAddMember(limits: PlanLimits, peopleCount: number, billingOn: boolean): boolean {
+  if (!billingOn) return true;
+  return peopleCount < limits.maxMembers;
+}
+
 /** Features beyond the active-items limit: open on every plan for now. */
 export function planAllows(plan: Plan, feature: PlanFeature): boolean {
   void plan;
