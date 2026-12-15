@@ -2,12 +2,13 @@ import {
   addDays,
   isLocalDate,
   isTimeOfDay,
+  localDateTimeInstant,
   planningWeekStart,
   shortTime,
   type LocalDate,
 } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import type { TaskRow, TaskUrgency } from "@/types/database";
+import type { TaskRemind, TaskRow, TaskUrgency } from "@/types/database";
 
 export const URGENCIES: readonly TaskUrgency[] = ["urgent", "medium", "general"];
 /** Offered as quick choices; "more" opens LONG_DURATIONS. */
@@ -76,7 +77,31 @@ export function scheduleLabel(
 export type PlanFields = Pick<
   TaskRow,
   "urgency" | "scheduled_on" | "scheduled_at" | "duration_min"
->;
+> & {
+  /** Only when the form has the reminder field (forms without it leave the reminder alone). */
+  remind?: TaskRemind | null;
+};
+
+/** Offered in the task form. "before10" is used by "plan my day". */
+export const REMINDERS: readonly TaskRemind[] = ["at", "before15", "morning"];
+const ALL_REMINDERS: readonly TaskRemind[] = ["at", "before10", "before15", "morning"];
+/** "In the morning" of the planned day, in the user's time zone. */
+export const MORNING_REMINDER_TIME = "08:00";
+
+/** When a reminder should go out, or null if the plan doesn't allow one. */
+export function reminderFireAt(
+  task: Pick<TaskRow, "remind" | "scheduled_on" | "scheduled_at">,
+  timeZone: string,
+): Date | null {
+  if (!task.remind || !task.scheduled_on) return null;
+  if (task.remind === "morning") {
+    return localDateTimeInstant(task.scheduled_on, MORNING_REMINDER_TIME, timeZone);
+  }
+  if (!task.scheduled_at) return null;
+  const at = localDateTimeInstant(task.scheduled_on, shortTime(task.scheduled_at), timeZone);
+  const before = task.remind === "before10" ? 10 : task.remind === "before15" ? 15 : 0;
+  return new Date(at.getTime() - before * 60_000);
+}
 
 /** Reads the optional planning fields of a task form. Empty = not set. */
 export function parsePlanFields(fd: FormData): { fields: PlanFields } | { error: string } {
@@ -95,14 +120,27 @@ export function parsePlanFields(fd: FormData): { fields: PlanFields } | { error:
   if (minutes !== null && (!Number.isInteger(minutes) || minutes < 5 || minutes > 600)) {
     return { error: e.invalidDuration };
   }
-  return {
-    fields: {
-      urgency: (urgency || null) as TaskUrgency | null,
-      scheduled_on: day || null,
-      scheduled_at: time ? shortTime(time) : null,
-      duration_min: minutes,
-    },
+  const fields: PlanFields = {
+    urgency: (urgency || null) as TaskUrgency | null,
+    scheduled_on: day || null,
+    scheduled_at: time ? shortTime(time) : null,
+    duration_min: minutes,
   };
+  if (fd.has("remind")) {
+    const remind = get("remind");
+    if (remind && !ALL_REMINDERS.includes(remind as TaskRemind)) return { error: e.invalidRemind };
+    if (remind && !day) return { error: e.remindNeedsDay };
+    if (remind && remind !== "morning" && !time) return { error: e.remindNeedsTime };
+    fields.remind = (remind || null) as TaskRemind | null;
+  }
+  return { fields };
+}
+
+/** The same fields without the reminder (for a database that doesn't have it yet). */
+export function withoutRemind(fields: PlanFields): PlanFields {
+  const rest = { ...fields };
+  delete rest.remind;
+  return rest;
 }
 
 /** Whether the form carries planning fields at all (older forms don't). */

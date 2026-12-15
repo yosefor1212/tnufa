@@ -4,10 +4,11 @@ import { useId, useState, type ReactNode } from "react";
 import { shortTime, type LocalDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { cn } from "@/components/ui";
-import type { TaskUrgency } from "@/types/database";
+import type { TaskRemind, TaskUrgency } from "@/types/database";
 import {
   LONG_DURATIONS,
   QUICK_DURATIONS,
+  REMINDERS,
   URGENCIES,
   quickDayDate,
   quickDayOf,
@@ -44,6 +45,13 @@ export function TaskPlanFields({
   const [more, setMore] = useState(
     initialDuration !== null && !(QUICK_DURATIONS as readonly number[]).includes(initialDuration),
   );
+
+  const [remindOn, setRemindOn] = useState(Boolean(initial?.remind));
+  const [remind, setRemind] = useState<TaskRemind>(initial?.remind ?? "before15");
+  // "At" / "before" need an hour; without one the reminder falls back to the morning.
+  const needsTime = remind !== "morning";
+  const effectiveRemind: TaskRemind = needsTime && !time ? "morning" : remind;
+  const remindOptions = REMINDERS.includes(remind) ? REMINDERS : [...REMINDERS, remind];
 
   const chooseDay = (kind: QuickDay | "date" | "") => {
     setDayKind(kind);
@@ -113,6 +121,41 @@ export function TaskPlanFields({
       ) : (
         <input type="hidden" name="scheduled_at" value="" />
       )}
+
+      <div className="space-y-2">
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={remindOn && Boolean(day)}
+            disabled={!day}
+            onChange={(e) => setRemindOn(e.currentTarget.checked)}
+            className="accent-brand-700 size-5"
+          />
+          <span className="font-medium">{p.remind.toggle}</span>
+        </label>
+        {!day ? <p className="text-muted text-sm">{p.remind.needsDay}</p> : null}
+        {remindOn && day ? (
+          <>
+            <ChipGroup legend={p.remind.legend}>
+              {remindOptions.map((r) => (
+                <Chip
+                  key={r}
+                  name={`${id}-remind`}
+                  value={r}
+                  checked={effectiveRemind === r}
+                  disabled={r !== "morning" && !time}
+                  onChange={() => setRemind(r)}
+                >
+                  {p.remind[r]}
+                </Chip>
+              ))}
+            </ChipGroup>
+            {!time ? <p className="text-muted text-sm">{p.remind.needsTime}</p> : null}
+            <p className="text-muted text-sm">{p.remind.hint}</p>
+          </>
+        ) : null}
+        <input type="hidden" name="remind" value={remindOn && day ? effectiveRemind : ""} />
+      </div>
 
       <ChipGroup legend={p.duration.legend}>
         <Chip
@@ -194,6 +237,7 @@ function Chip({
         "text-ink inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full bg-white px-4 text-base ring-1 ring-slate-300 ring-inset",
         "has-[:focus-visible]:outline-brand-700 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2",
         "has-[:checked]:font-semibold has-[:checked]:ring-2",
+        "has-[:disabled]:text-muted has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-slate-50",
         checkedClass,
       )}
     >

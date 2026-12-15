@@ -13,6 +13,7 @@ export type ItemStage = "idea" | "validating" | "building" | "active";
 export type MemberRole = "owner" | "editor" | "viewer";
 export type TaskStatus = "open" | "done";
 export type TaskUrgency = "urgent" | "medium" | "general";
+export type TaskRemind = "at" | "before10" | "before15" | "morning";
 export type ItemEventKind =
   | "create"
   | "stage"
@@ -141,6 +142,11 @@ export type TaskRow = {
   /** HH:MM[:SS] local time on scheduled_on. */
   scheduled_at: string | null;
   duration_min: number | null;
+  /** Phone reminder (stage 9b), sent to remind_user_id. */
+  remind: TaskRemind | null;
+  remind_user_id: string | null;
+  /** Set by the reminders job only. */
+  reminded_at: Timestamp | null;
   created_at: Timestamp;
 };
 

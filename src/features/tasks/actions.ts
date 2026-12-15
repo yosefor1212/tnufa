@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { isLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { isMissingColumn } from "@/lib/supabase/missing-column";
+import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
-import { parsePlanFields } from "@/lib/planning";
+import { parsePlanFields, withoutRemind } from "@/lib/planning";
 import type { TaskActionResult } from "./types";
 
 const MAX_TITLE = 200;
@@ -42,13 +42,20 @@ export async function addTask(
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
   const base = { item_id: itemId, title, due_on: due || null };
-  let { data, error } = await supabase
-    .from("tasks")
-    .insert({ ...base, ...plan.fields })
-    .select("id");
-  // Migration 0013 not run yet: save without the planning fields.
-  if (isMissingColumn(error))
-    ({ data, error } = await supabase.from("tasks").insert(base).select("id"));
+  // Before migrations 0014 / 0013 run: save without the reminder, then without planning.
+  const { data, error } = await withColumnFallback([
+    () =>
+      supabase
+        .from("tasks")
+        .insert({ ...base, ...plan.fields })
+        .select("id"),
+    () =>
+      supabase
+        .from("tasks")
+        .insert({ ...base, ...withoutRemind(plan.fields) })
+        .select("id"),
+    () => supabase.from("tasks").insert(base).select("id"),
+  ]);
   const failed = outcome(error, data);
   if (failed) return failed;
   refresh(itemId);
@@ -67,18 +74,13 @@ export async function updateTask(taskId: string, fd: FormData): Promise<TaskActi
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
   const base = { title, due_on: due || null };
-  let { data, error } = await supabase
-    .from("tasks")
-    .update({ ...base, ...plan.fields })
-    .eq("id", taskId)
-    .select("item_id");
-  if (isMissingColumn(error)) {
-    ({ data, error } = await supabase
-      .from("tasks")
-      .update(base)
-      .eq("id", taskId)
-      .select("item_id"));
-  }
+  const update = (values: object) =>
+    supabase.from("tasks").update(values).eq("id", taskId).select("item_id");
+  const { data, error } = await withColumnFallback([
+    () => update({ ...base, ...plan.fields }),
+    () => update({ ...base, ...withoutRemind(plan.fields) }),
+    () => update(base),
+  ]);
   const failed = outcome(error, data);
   if (failed) return failed;
   refresh(data?.[0]?.item_id);

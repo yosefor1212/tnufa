@@ -47,6 +47,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   onboarding/       מסך פתיחה (פופאפ), סיור מודרך (data-tour על התפריטים), דף /help. ?welcome=1 / ?tour=1 פותחים
   cron/             המשימה היומית (/api/cron/daily, vercel.json): מייל שבועי ביום שישי. מוגן ב־CRON_SECRET
   push/             התראות Web Push: הפעלה בהגדרות (PushSettings), הודעות בוקר ואיחור (messages.ts, daily.ts)
+  reminders/        תזכורות למשימות: /api/cron/reminders כל 5 דקות מ־pg_cron של Supabase (docs/sql/reminders-cron.template.sql)
+  export/ics.ts     "הוספה ליומן": קובץ .ics למשימה עם התראה (/export/task/[id])
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -102,7 +104,9 @@ bash scripts/local-stack/e2e.sh     # כל ה־e2e מול סביבה מקומי�
 SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחדש, בדיקה אחת
 ```
 
-כשיש migration שעוד לא הורץ ב־Supabase, בודקים מול הסביבה המקומית ולא דוחפים ל־main (ראה docs/decisions.md).
+כשיש migration שעוד לא הורץ ב־Supabase: הקוד חייב לעבוד גם בלעדיו (עמודה חסרה → `withColumnFallback` /
+`isMissingColumn` ב־`lib/supabase/missing-column.ts`), ובודקים את זה מקומית עם
+`MIGRATIONS_UNTIL=<מספר ה־migration האחרון שרץ> bash scripts/local-stack/e2e.sh`. אחר כך דוחפים ל־main.
 
 בדיקות `test:db` משתמשות ב־`tests/db/supabase-stub.sql` (תחליף מינימלי ל־auth של Supabase) ויוצרות
 בסיס נתונים חדש בכל הרצה.
@@ -117,4 +121,6 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
 - [x] שלב 6: פוקוס ותקוע (סימון והתראות), הוספה מהירה, ייצוא CSV/JSON והדפסה
 - [x] שלב 7: PWA (manifest, התקנה במסך הבית, דף אופליין), ליטוש לנייד, בדיקות קבלה (`docs/acceptance.md`)
 - [x] שלב 8: מטרות ותאריכי יעד, כרטיס ציון ודירוג, חניה, סיכום שבועי ומייל, הדרכה וטיפים, התראות Push,
-      נגישות ומסמכים משפטיים (ענף `stage-8` עד שה־SQL רץ ב־Supabase)
+      נגישות ומסמכים משפטיים
+- [ ] שלב 9 (משוב ממשתמשת): [x] 9א דחיפות/יום ושעה/משך, [x] 9ב תזכורות ו־.ics, [ ] 9ג סדר לי את היום,
+      [ ] 9ד היסטוריה מקופלת, [ ] 9ה עיצוב מחדש, [ ] 9ו כפתור נגישות

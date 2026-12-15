@@ -3,7 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { formatDate, formatDateTime, isOverdue, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { Button, CheckButton, FormMessage, cn } from "@/components/ui";
+import { Button, CheckButton, FormMessage, buttonClasses, cn } from "@/components/ui";
 import type { TaskRow } from "@/types/database";
 import { deleteTask, setNextTask, setTaskAssignee, setTaskDone, updateTask } from "../actions";
 import type { TaskActionResult } from "../types";
@@ -183,6 +183,16 @@ export function TaskItem({
             >
               {he.common.cancel}
             </Button>
+            {task.scheduled_on || task.due_on ? (
+              <a
+                href={`/export/task/${task.id}`}
+                download
+                aria-label={he.planning.calendar.addLabel(task.title)}
+                className={buttonClasses("secondary")}
+              >
+                {he.planning.calendar.add}
+              </a>
+            ) : null}
             {!done && !isNext ? (
               <Button
                 variant="secondary"

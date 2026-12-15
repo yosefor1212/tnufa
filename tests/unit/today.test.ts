@@ -25,6 +25,9 @@ function task(id: string, over: Partial<TaskRow> = {}): TaskRow {
     scheduled_on: null,
     scheduled_at: null,
     duration_min: null,
+    remind: null,
+    remind_user_id: null,
+    reminded_at: null,
     created_at: "2026-12-01T08:00:00Z",
     ...over,
   };
