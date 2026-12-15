@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { CONSENT_VERSION, normalizePhone } from "@/lib/billing/consent";
 import { getSiteUrl } from "@/lib/env";
 import { fieldErrors } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
@@ -72,19 +73,31 @@ export async function resendConfirmation(
 
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const password = String(formData.get("password") ?? "");
+  const phone = normalizePhone(field(formData, "phone"));
   const invalid = fieldErrors({
     displayName: field(formData, "displayName") ? null : he.forms.required(he.auth.displayName),
     ...credentialErrors(formData, { newPassword: true }),
+    phone: phone === "invalid" ? he.billing.consent.invalidPhone : null,
   });
   if (Object.keys(invalid).length) return { fieldErrors: invalid };
   const next = safeNextPath(field(formData, "next"));
+  // Marketing consent (10b): stored by the handle_new_user trigger with its full wording and version.
+  const optIn = formData.get("marketing") === "on";
+  const consent = optIn
+    ? {
+        marketing_opt_in: "true",
+        consent_wording: he.billing.consent.wording,
+        consent_version: CONSENT_VERSION,
+        phone: phone ?? "",
+      }
+    : {};
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: field(formData, "email"),
     password,
     options: {
-      data: { display_name: field(formData, "displayName") },
+      data: { display_name: field(formData, "displayName"), ...consent },
       emailRedirectTo: callbackUrl(next),
     },
   });

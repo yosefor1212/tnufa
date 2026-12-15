@@ -1,11 +1,17 @@
-import { escapeHtml, type Email } from "@/lib/email";
+import { escapeHtml, unsubscribeFooter, type Email } from "@/lib/email";
 import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import type { ReviewData } from "./types";
 
 /** The weekly summary email: Hebrew, right to left, with one link to the full review. */
-export function buildWeeklyEmail(to: string, review: ReviewData, siteUrl: string): Email {
+export function buildWeeklyEmail(
+  to: string,
+  review: ReviewData,
+  siteUrl: string,
+  unsubscribe?: string | null,
+): Email {
   const r = he.review;
+  const foot = unsubscribeFooter(unsubscribe, escapeHtml);
   const link = `${siteUrl}/review`;
   const sections: [string, string[]][] = [
     [
@@ -25,16 +31,17 @@ export function buildWeeklyEmail(to: string, review: ReviewData, siteUrl: string
     ],
   ];
 
-  const text = [
-    r.mail.intro,
-    ...sections.map(([title, lines]) =>
-      [`${title}:`, ...(lines.length ? lines.map((l) => `- ${l}`) : [`- ${r.mail.none}`])].join(
-        "\n",
+  const text =
+    [
+      r.mail.intro,
+      ...sections.map(([title, lines]) =>
+        [`${title}:`, ...(lines.length ? lines.map((l) => `- ${l}`) : [`- ${r.mail.none}`])].join(
+          "\n",
+        ),
       ),
-    ),
-    `${r.mail.button}: ${link}`,
-    r.mail.footer,
-  ].join("\n\n");
+      `${r.mail.button}: ${link}`,
+      r.mail.footer,
+    ].join("\n\n") + foot.text;
 
   const htmlSections = sections
     .map(
@@ -54,6 +61,7 @@ export function buildWeeklyEmail(to: string, review: ReviewData, siteUrl: string
 ${htmlSections}
 <p style="margin:28px 0 24px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#16A34A;color:#fff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:12px">${escapeHtml(r.mail.button)}</a></p>
 <p style="font-size:13px;color:#5b6b63;line-height:1.6;margin:0">${escapeHtml(r.mail.footer)}</p>
+${foot.html}
 </div></body></html>`;
   return { to, subject: r.mail.subject, text, html };
 }

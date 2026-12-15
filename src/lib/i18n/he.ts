@@ -1,3 +1,4 @@
+import { heBilling } from "./he-billing";
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
 
@@ -895,6 +896,7 @@ export const he = {
     retry: "לנסות שוב",
     relogin: "כניסה מחדש",
   },
+  billing: heBilling,
   legal: heLegal,
   planning: hePlanning,
 } as const;

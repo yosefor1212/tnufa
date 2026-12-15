@@ -4,7 +4,15 @@ import { getSupabaseEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 /** Paths reachable without logging in. */
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/legal", "/invite"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/auth",
+  "/legal",
+  "/invite",
+  "/unsubscribe",
+];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

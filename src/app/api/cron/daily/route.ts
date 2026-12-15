@@ -1,11 +1,16 @@
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { cronFailure, isCronAuthorized, sendWeeklyEmails } from "@/features/cron";
+import {
+  cronFailure,
+  isCronAuthorized,
+  sendTrialReminders,
+  sendWeeklyEmails,
+} from "@/features/cron";
 import { sendDailyPushes } from "@/features/push";
 
 /**
  * Daily scheduled job (vercel.json → crons): morning phone notifications every day,
- * and on Fridays the weekly summary email.
+ * on Fridays the weekly summary email, and (when payments are on) the free-month reminder.
  * Protected by CRON_SECRET; reads across users with SUPABASE_SECRET_KEY.
  * `?force=weekly` sends the weekly email on any day (still needs the secret), for testing.
  */
@@ -22,7 +27,8 @@ export async function GET(request: Request) {
   try {
     const weekly = await sendWeeklyEmails(admin, now, force === "weekly");
     const push = await sendDailyPushes(admin, now);
-    return Response.json({ ok: true, weekly, push });
+    const trial = await sendTrialReminders(admin, now);
+    return Response.json({ ok: true, weekly, push, trial });
   } catch (error) {
     return cronFailure("daily", error);
   }

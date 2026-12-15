@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { trialDaysLeft } from "@/lib/billing/consent";
+import { formatDate, toLocalDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Card, PageHeader } from "@/components/ui";
 import { SignOutButton } from "@/features/auth";
+import { MarketingSettings } from "@/features/billing";
 import { DataExportSection } from "@/features/export";
 import { InstallAppCard } from "@/features/pwa";
 import { PushSettings } from "@/features/push";
@@ -9,7 +12,13 @@ import type { ProfileRow } from "@/types/database";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ProfileForm } from "./ProfileForm";
 
-export function SettingsView({ profile }: { profile: ProfileRow }) {
+export function SettingsView({ profile, now }: { profile: ProfileRow; now: Date }) {
+  // Before migration 0020 the marketing columns are missing: the section stays hidden.
+  const hasMarketing = typeof profile.marketing_email === "boolean";
+  const trialUntil =
+    profile.trial_ends_at && trialDaysLeft(profile.trial_ends_at, now) !== null
+      ? formatDate(toLocalDate(profile.trial_ends_at, profile.timezone))
+      : null;
   return (
     <>
       <PageHeader title={he.settings.title} actions={<SignOutButton />} />
@@ -18,6 +27,18 @@ export function SettingsView({ profile }: { profile: ProfileRow }) {
           <h2 className="mb-4 text-lg font-semibold">{he.settings.profileSection}</h2>
           <ProfileForm profile={profile} />
         </Card>
+        {hasMarketing && (
+          <Card>
+            <h2 className="mb-2 text-lg font-semibold">{he.billing.marketing.section}</h2>
+            <MarketingSettings
+              phone={profile.phone ?? null}
+              email={profile.marketing_email === true}
+              whatsapp={profile.marketing_whatsapp === true}
+              sms={profile.marketing_sms === true}
+              trialUntil={trialUntil}
+            />
+          </Card>
+        )}
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.export.settingsSection}</h2>
           <DataExportSection />

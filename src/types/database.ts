@@ -79,6 +79,28 @@ export type ProfileRow = {
   plan: string;
   /** End of the free Pro month (10b, migration 0020); missing before it runs. */
   trial_ends_at?: Timestamp | null;
+  /** Marketing consent per channel (10b, migration 0020); missing before it runs. */
+  phone?: string | null;
+  marketing_email?: boolean;
+  marketing_whatsapp?: boolean;
+  marketing_sms?: boolean;
+  trial_reminded_at?: Timestamp | null;
+  /** For the unsubscribe link in emails (no login needed). */
+  unsubscribe_token?: string;
+  created_at: Timestamp;
+};
+
+export type MarketingChannel = "email" | "whatsapp" | "sms";
+
+/** Consent log (10b): written only by triggers, with the full wording and its version. */
+export type MarketingConsentRow = {
+  id: string;
+  user_id: string;
+  action: "grant" | "withdraw";
+  channels: MarketingChannel[];
+  wording: string;
+  version: string;
+  source: "signup" | "settings" | "unsubscribe_link";
   created_at: Timestamp;
 };
 
@@ -236,10 +258,18 @@ export type Database = {
       weekly_focus: Table<WeeklyFocusRow, "week_of" | "item_id" | "position">;
       push_subscriptions: Table<PushSubscriptionRow, "endpoint" | "p256dh" | "auth">;
       plans: Table<PlanRow, "id" | "name">;
+      marketing_consents: Table<
+        MarketingConsentRow,
+        "user_id" | "action" | "channels" | "wording" | "version" | "source"
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      unsubscribe_marketing: {
+        Args: { p_token: string; p_channel: MarketingChannel };
+        Returns: boolean;
+      };
       item_role: { Args: { p_item_id: string }; Returns: MemberRole | null };
       invitation_preview: {
         Args: { p_token: string };

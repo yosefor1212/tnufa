@@ -51,6 +51,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   reminders/        תזכורות למשימות: /api/cron/reminders כל 5 דקות מ־pg_cron של Supabase (docs/sql/reminders-cron.template.sql)
   export/ics.ts     "הוספה ליומן": קובץ .ics למשימה עם התראה (/export/task/[id])
   accessibility/    כפתור ותפריט הנגישות (9ו): classes על <html>, EARLY_SCRIPT ב־head, שמירה במכשיר ובפרופיל
+  billing/          תוכניות (getMyBilling), הסכמה לדיוור והסרה (/unsubscribe), חודש חינם. מתג BILLING_ENABLED ב־lib/billing
+                    נוסח ההסכמה ב־he-billing.ts; שינוי נוסח = CONSENT_VERSION חדש ב־lib/billing/consent.ts
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell

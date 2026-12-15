@@ -42,6 +42,31 @@ export function SignupForm({ next, email }: { next?: string; email?: string }) {
         error={state?.fieldErrors?.password}
         required
       />
+      <TextField
+        id="phone"
+        type="tel"
+        label={he.billing.consent.phone}
+        hint={he.billing.consent.phoneHint}
+        autoComplete="tel"
+        inputMode="tel"
+        dir="ltr"
+        maxLength={20}
+        error={state?.fieldErrors?.phone}
+      />
+      <div className="border-line bg-surface rounded-2xl border p-3">
+        <label className="flex min-h-11 items-start gap-3">
+          <input
+            type="checkbox"
+            name="marketing"
+            aria-describedby="marketing-note"
+            className="accent-brand-700 mt-1 size-5 shrink-0"
+          />
+          <span>{he.billing.consent.wording}</span>
+        </label>
+        <p id="marketing-note" className="text-muted mt-1 ps-8 text-sm">
+          {he.billing.consent.trialNote}
+        </p>
+      </div>
       <SubmitButton pending={pending} className="w-full" pendingText={he.common.loading}>
         {he.auth.signupButton}
       </SubmitButton>

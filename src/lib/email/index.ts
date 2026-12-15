@@ -54,3 +54,5 @@ export function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+export { unsubscribeFooter, unsubscribeUrl } from "./footer";

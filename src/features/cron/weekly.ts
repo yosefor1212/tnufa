@@ -2,7 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { todayIn, weekdayOf } from "@/lib/dates";
 import { getSiteUrl } from "@/lib/env";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, unsubscribeUrl } from "@/lib/email";
+import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { buildWeeklyEmail, loadReview } from "@/features/review";
 import type { Database } from "@/types/database";
 
@@ -22,10 +23,31 @@ export async function sendWeeklyEmails(
   const result: WeeklyResult = { due, sent: 0, failed: 0, skipped: 0 };
   if (!due) return result;
 
-  const { data: profiles, error } = await admin
-    .from("profiles")
-    .select("id, email, timezone, week_start, stuck_days")
-    .eq("weekly_email", true);
+  // unsubscribe_token comes with migration 0020; before it, the email goes without the link.
+  const { data: profiles, error } = await withColumnFallback<{
+    data:
+      | {
+          id: string;
+          email: string;
+          timezone: string;
+          week_start: number;
+          stuck_days: number;
+          unsubscribe_token?: string;
+        }[]
+      | null;
+    error: { code?: string } | null;
+  }>([
+    () =>
+      admin
+        .from("profiles")
+        .select("id, email, timezone, week_start, stuck_days, unsubscribe_token")
+        .eq("weekly_email", true),
+    () =>
+      admin
+        .from("profiles")
+        .select("id, email, timezone, week_start, stuck_days")
+        .eq("weekly_email", true),
+  ]);
   if (error) throw error;
 
   const site = getSiteUrl();
@@ -35,7 +57,8 @@ export async function sendWeeklyEmails(
       continue;
     }
     const { review } = await loadReview(admin, p, now);
-    const status = await sendEmail(buildWeeklyEmail(p.email, review, site));
+    const unsubscribe = p.unsubscribe_token ? unsubscribeUrl(site, p.unsubscribe_token) : null;
+    const status = await sendEmail(buildWeeklyEmail(p.email, review, site, unsubscribe));
     if (status === "sent") result.sent += 1;
     else if (status === "failed") result.failed += 1;
     else result.skipped += 1;
