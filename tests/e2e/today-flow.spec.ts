@@ -35,6 +35,12 @@ test("tasks and the today list", async ({ page }, info) => {
   await page.getByRole("button", { name: "הוסף להיום" }).click();
   await expect(page.getByText("נמצאת ברשימת היום")).toBeVisible();
 
+  // 17א: the calendar's "no time" row shows the same task
+  await page.goto("/calendar");
+  await expect(
+    page.locator('[data-drop-zone="day"] [data-task-id]').filter({ hasText: first }).first(),
+  ).toBeVisible();
+
   // today: the task is there with its item; add the second one via the picker
   await page.goto("/today");
   const openList = page.getByRole("list", { name: "לעבוד עליהן היום" });

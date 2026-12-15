@@ -35,6 +35,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await page.getByRole("button", { name: "יצירה" }).click();
   await page.waitForURL(/\/items\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle(new RegExp(`^${name}`));
   await expect(page.getByText("שלב: רעיון").first()).toBeVisible();
 
   // stage + type (saved immediately)
