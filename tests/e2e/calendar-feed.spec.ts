@@ -59,3 +59,9 @@ test("calendar link: tasks with a day, filters, renewing", async ({ page, reques
   await page.goto(itemUrl);
   await deleteOpenItem(page);
 });
+
+test("Google Calendar sync is off for now (11d)", async ({ page }) => {
+  await login(page);
+  const res = await page.request.get("/api/calendar-sync/google/start");
+  expect(res.status()).toBe(503);
+});

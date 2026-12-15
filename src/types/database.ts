@@ -329,6 +329,15 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      my_calendar_connection: {
+        Args: Record<string, never>;
+        Returns: {
+          provider: string;
+          connected_at: Timestamp;
+          last_synced_at: Timestamp | null;
+          last_error: string | null;
+        }[];
+      };
       renew_calendar_feed: { Args: Record<string, never>; Returns: string };
       revoke_calendar_feed: { Args: Record<string, never>; Returns: undefined };
       unsubscribe_marketing: {

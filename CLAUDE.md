@@ -67,6 +67,7 @@ src/lib/planning/   תכנון משימה: דחיפות, יום ושעה, משך
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
 src/lib/billing/    flag.ts (BILLING_ENABLED), consent.ts, price.ts, provider.ts (PaymentProvider), providers/ (PayPlus, Max: ריקים),
                     signature.ts (HMAC), invoices.ts (InvoiceIssuer). webhook: /api/billing/webhook/[provider], 503 כשכבוי
+src/lib/calendar-sync/  סנכרון Google Calendar (11ד, כבוי): מתג, המרה משימה↔אירוע, לקוח API, הצפנת טוקן. docs/calendar-sync.md
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
@@ -142,3 +143,6 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
       נגישות ומסמכים משפטיים
 - [x] שלב 9 (משוב ממשתמשת): 9א דחיפות/יום ושעה/משך, 9ב תזכורות ו־.ics, 9ג סדר לי את היום,
       9ד היסטוריה מקופלת, 9ה עיצוב מחדש, 9ו כפתור נגישות
+- [x] שלב 10: תוכניות (חינם, פרו, משפחתי, מייסד), הסכמה לדיוור וחודש חינם, מגבלות בשרת, מחירים ומנוי,
+      תשתית תשלומים (PayPlus/Max, כבויה)
+- [x] שלב 11: משימות חוזרות, סוג משימה, קישור יומן אישי (ICS), תשתית סנכרון Google Calendar (כבויה)
