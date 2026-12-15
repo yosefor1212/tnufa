@@ -30,7 +30,11 @@ export GOTRUE_URI_ALLOW_LIST="http://localhost:*/**" GOTRUE_MAILER_AUTOCONFIRM=t
 export GOTRUE_API_HOST=127.0.0.1 PORT=54332 GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_LOG_LEVEL=warn
 (cd "$DIR/auth" && ./auth migrate >/dev/null)
 $PSQL -d $DB -f scripts/local-stack/after-auth.sql
-for f in supabase/migrations/*.sql; do $PSQL -d $DB -f "$f" >/dev/null; done
+# MIGRATIONS_UNTIL=20261215000012 stops there: checks that new code still works before its migration runs.
+for f in supabase/migrations/*.sql; do
+  n=$(basename "$f"); if [ -n "${MIGRATIONS_UNTIL:-}" ] && [[ "${n:0:14}" > "$MIGRATIONS_UNTIL" ]]; then continue; fi
+  $PSQL -d $DB -f "$f" >/dev/null
+done
 $PSQL -d $DB -f scripts/local-stack/after-auth.sql
 
 cd "$DIR/auth"

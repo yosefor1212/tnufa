@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { isLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
+import { isMissingColumn } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import { parsePlanFields } from "@/lib/planning";
@@ -40,10 +41,14 @@ export async function addTask(
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const base = { item_id: itemId, title, due_on: due || null };
+  let { data, error } = await supabase
     .from("tasks")
-    .insert({ item_id: itemId, title, due_on: due || null, ...plan.fields })
+    .insert({ ...base, ...plan.fields })
     .select("id");
+  // Migration 0013 not run yet: save without the planning fields.
+  if (isMissingColumn(error))
+    ({ data, error } = await supabase.from("tasks").insert(base).select("id"));
   const failed = outcome(error, data);
   if (failed) return failed;
   refresh(itemId);
@@ -61,11 +66,19 @@ export async function updateTask(taskId: string, fd: FormData): Promise<TaskActi
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const base = { title, due_on: due || null };
+  let { data, error } = await supabase
     .from("tasks")
-    .update({ title, due_on: due || null, ...plan.fields })
+    .update({ ...base, ...plan.fields })
     .eq("id", taskId)
     .select("item_id");
+  if (isMissingColumn(error)) {
+    ({ data, error } = await supabase
+      .from("tasks")
+      .update(base)
+      .eq("id", taskId)
+      .select("item_id"));
+  }
   const failed = outcome(error, data);
   if (failed) return failed;
   refresh(data?.[0]?.item_id);

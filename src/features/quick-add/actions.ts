@@ -5,6 +5,7 @@ import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { parsePlanFields } from "@/lib/planning";
 import { canDo } from "@/lib/permissions";
+import { isMissingColumn } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 
@@ -41,10 +42,17 @@ export async function quickAddTask(itemId: string, fd: FormData): Promise<Result
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("tasks")
     .insert({ item_id: itemId, title, ...plan.fields })
     .select("id");
+  // Migration 0013 not run yet: save without the planning fields.
+  if (isMissingColumn(error)) {
+    ({ data, error } = await supabase
+      .from("tasks")
+      .insert({ item_id: itemId, title })
+      .select("id"));
+  }
   if (error || !data?.length) {
     return {
       error: error?.code === "42501" ? he.tasks.errors.noPermission : he.common.genericError,

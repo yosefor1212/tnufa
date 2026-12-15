@@ -1,0 +1,8 @@
+/**
+ * A column the code knows but the database doesn't have yet (its migration hasn't run):
+ * PostgREST answers PGRST204, Postgres 42703. Used to keep the site working in the gap
+ * between deploying code and running a new migration.
+ */
+export function isMissingColumn(error: { code?: string } | null | undefined): boolean {
+  return error?.code === "PGRST204" || error?.code === "42703";
+}
