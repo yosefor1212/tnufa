@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button } from "@/components/ui";
+import { Button } from "./Button";
 
-/** Copies an invitation link, with a fallback message when the clipboard is blocked. */
+/** Copies a link (invitation, calendar), with a fallback message when the clipboard is blocked. */
 export function CopyLinkButton({ link, label }: { link: string; label?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   return (

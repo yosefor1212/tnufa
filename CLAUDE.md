@@ -51,7 +51,9 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   cron/             המשימה היומית (/api/cron/daily, vercel.json): מייל שבועי ביום שישי. מוגן ב־CRON_SECRET
   push/             התראות Web Push: הפעלה בהגדרות (PushSettings), הודעות בוקר ואיחור (messages.ts, daily.ts)
   reminders/        תזכורות למשימות: /api/cron/reminders כל 5 דקות מ־pg_cron של Supabase (docs/sql/reminders-cron.template.sql)
-  export/ics.ts     "הוספה ליומן": קובץ .ics למשימה עם התראה (/export/task/[id])
+  export/ics.ts     "הוספה ליומן": קובץ .ics למשימה עם התראה (/export/task/[id]). taskEventLines/calendarIcs משותפים
+  calendar/         קישור יומן אישי (11ג): /api/calendar/<token>.ics (בלי התחברות, הטוקן הוא הסוד, נקרא עם המפתח הסודי).
+                    הסינונים בכתובת (filters.ts), RRULE למשימות חוזרות, הגדרות: CalendarFeedSection
   accessibility/    כפתור ותפריט הנגישות (9ו): classes על <html>, EARLY_SCRIPT ב־head, שמירה במכשיר ובפרופיל
   billing/          תוכניות (getMyBilling), הסכמה לדיוור והסרה (/unsubscribe), חודש חינם. מתג BILLING_ENABLED ב־lib/billing
                     נוסח ההסכמה ב־he-billing.ts; שינוי נוסח = CONSENT_VERSION חדש ב־lib/billing/consent.ts

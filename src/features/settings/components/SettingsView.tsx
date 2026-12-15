@@ -5,6 +5,7 @@ import { he } from "@/lib/i18n/he";
 import { Card, PageHeader } from "@/components/ui";
 import { SignOutButton } from "@/features/auth";
 import { MarketingSettings } from "@/features/billing";
+import { CalendarFeedSection } from "@/features/calendar";
 import { DataExportSection } from "@/features/export";
 import { InstallAppCard } from "@/features/pwa";
 import { PushSettings } from "@/features/push";
@@ -56,6 +57,10 @@ export function SettingsView({ profile, now }: { profile: ProfileRow; now: Date 
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.pwa.section}</h2>
           <InstallAppCard />
+        </Card>
+        <Card>
+          <h2 className="mb-2 text-lg font-semibold">{he.calendarFeed.section}</h2>
+          <CalendarFeedSection />
         </Card>
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.push.section}</h2>

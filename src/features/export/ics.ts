@@ -11,7 +11,7 @@ export type IcsTask = Pick<
 function escapeText(value: string): string {
   return value
     .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\;")
+    .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
     .replace(/\r?\n/g, "\\n");
 }
@@ -55,27 +55,26 @@ function alarmTrigger(task: IcsTask, day: string, timed: boolean, timeZone: stri
   return "TRIGGER:-PT15M";
 }
 
+export type EventOptions = {
+  itemName: string;
+  url: string;
+  timeZone: string;
+  now: Date;
+  /** The task's reminder as an alert (always on for a single task; in the feed only when set). */
+  alarm?: boolean;
+  /** RFC 5545 RRULE value for a repeating task (11c), without "RRULE:". */
+  rrule?: string | null;
+};
+
 /**
- * One calendar event for a task (with a built-in alert). The planned day and hour if set,
- * otherwise an all-day event on the due date. Null when the task has no day at all.
+ * One VEVENT for a task. The planned day and hour if set, otherwise an all-day event on the
+ * planned day or the due date. Null when the task has no day at all.
  */
-export function taskIcs(
-  task: IcsTask,
-  opts: { itemName: string; url: string; timeZone: string; now: Date },
-): string | null {
+export function taskEventLines(task: IcsTask, opts: EventOptions): string[] | null {
   const day = task.scheduled_on ?? task.due_on;
   if (!day) return null;
   const timed = Boolean(task.scheduled_on && task.scheduled_at);
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Tnufa//HE",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    "BEGIN:VEVENT",
-    `UID:task-${task.id}@tnufa`,
-    `DTSTAMP:${utcStamp(opts.now)}`,
-  ];
+  const lines = ["BEGIN:VEVENT", `UID:task-${task.id}@tnufa`, `DTSTAMP:${utcStamp(opts.now)}`];
   if (timed) {
     const start = localDateTimeInstant(day, shortTime(task.scheduled_at as string), opts.timeZone);
     const end = new Date(start.getTime() + (task.duration_min ?? DEFAULT_DURATION) * 60_000);
@@ -86,17 +85,38 @@ export function taskIcs(
       `DTEND;VALUE=DATE:${dateValue(addDays(day, 1))}`,
     );
   }
+  if (opts.rrule) lines.push(`RRULE:${opts.rrule}`);
   lines.push(
     `SUMMARY:${escapeText(task.title)}`,
     `DESCRIPTION:${escapeText(`${opts.itemName}\n${opts.url}`)}`,
     `URL:${opts.url}`,
-    "BEGIN:VALARM",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeText(task.title)}`,
-    alarmTrigger(task, day, timed, opts.timeZone),
-    "END:VALARM",
-    "END:VEVENT",
-    "END:VCALENDAR",
   );
-  return lines.map(fold).join("\r\n") + "\r\n";
+  if (opts.alarm !== false) {
+    lines.push(
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeText(task.title)}`,
+      alarmTrigger(task, day, timed, opts.timeZone),
+      "END:VALARM",
+    );
+  }
+  lines.push("END:VEVENT");
+  return lines;
+}
+
+/** A whole calendar: the events between the header and footer, folded. */
+export function calendarIcs(events: string[][], name?: string): string {
+  const head = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tnufa//HE", "CALSCALE:GREGORIAN"];
+  if (name) head.push(`X-WR-CALNAME:${escapeText(name)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT1H");
+  else head.push("METHOD:PUBLISH");
+  return [...head, ...events.flat(), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+}
+
+/** "Add to calendar" for one task (9b): a calendar with one event and its alert. */
+export function taskIcs(
+  task: IcsTask,
+  opts: { itemName: string; url: string; timeZone: string; now: Date },
+): string | null {
+  const event = taskEventLines(task, { ...opts, alarm: true });
+  return event ? calendarIcs([event]) : null;
 }

@@ -26,3 +26,4 @@ export { LogoMark } from "./Logo";
 export { ProgressBar } from "./ProgressBar";
 export { ProgressRing } from "./ProgressRing";
 export { UpgradeLink } from "./UpgradeLink";
+export { CopyLinkButton } from "./CopyLinkButton";

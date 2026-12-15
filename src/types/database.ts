@@ -151,6 +151,15 @@ export type PaymentRow = {
   created_at: Timestamp;
 };
 
+/** 11c: the personal calendar link (the token is the secret). */
+export type CalendarFeedRow = {
+  id: string;
+  user_id: string;
+  token: string;
+  created_at: Timestamp;
+  revoked_at: Timestamp | null;
+};
+
 export type BillingEventRow = {
   provider: string;
   event_id: string;
@@ -310,6 +319,7 @@ export type Database = {
         PaymentRow,
         "user_id" | "amount_agorot" | "status" | "provider" | "provider_ref"
       >;
+      calendar_feeds: Table<CalendarFeedRow, "user_id">;
       billing_events: Table<BillingEventRow, "provider" | "event_id" | "kind">;
       marketing_consents: Table<
         MarketingConsentRow,
@@ -319,6 +329,8 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      renew_calendar_feed: { Args: Record<string, never>; Returns: string };
+      revoke_calendar_feed: { Args: Record<string, never>; Returns: undefined };
       unsubscribe_marketing: {
         Args: { p_token: string; p_channel: MarketingChannel };
         Returns: boolean;

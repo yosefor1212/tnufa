@@ -100,7 +100,7 @@ describe("calendar file (.ics)", () => {
     const ics = taskIcs(base, opts)!;
     expect(ics).toContain("DTSTART:20261216T080000Z\r\n");
     expect(ics).toContain("DTEND:20261216T090000Z\r\n");
-    expect(ics).toContain("SUMMARY:פגישה\\, עם\; ספק");
+    expect(ics).toContain(String.raw`SUMMARY:פגישה\, עם\; ספק`);
     expect(ics).toContain("BEGIN:VALARM");
     expect(ics).toContain("TRIGGER:-PT15M");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);

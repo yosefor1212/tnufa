@@ -12,7 +12,7 @@ import {
   useFormAction,
 } from "@/components/ui";
 import { inviteMember } from "../actions";
-import { CopyLinkButton } from "./CopyLinkButton";
+import { CopyLinkButton } from "@/components/ui";
 
 export function InviteForm({ itemId }: { itemId: string }) {
   const { state, pending, onSubmit, ref } = useFormAction(inviteMember.bind(null, itemId));

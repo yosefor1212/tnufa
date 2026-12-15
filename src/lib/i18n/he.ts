@@ -1,4 +1,5 @@
 import { heBilling } from "./he-billing";
+import { heCalendar } from "./he-calendar";
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
 
@@ -897,6 +898,7 @@ export const he = {
     relogin: "כניסה מחדש",
   },
   billing: heBilling,
+  calendarFeed: heCalendar,
   legal: heLegal,
   planning: hePlanning,
 } as const;

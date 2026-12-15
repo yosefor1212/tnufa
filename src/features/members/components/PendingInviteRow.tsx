@@ -5,7 +5,7 @@ import { he } from "@/lib/i18n/he";
 import { Button } from "@/components/ui";
 import { cancelInvite } from "../actions";
 import type { PendingInvite } from "../types";
-import { CopyLinkButton } from "./CopyLinkButton";
+import { CopyLinkButton } from "@/components/ui";
 
 export function PendingInviteRow({
   itemId,
