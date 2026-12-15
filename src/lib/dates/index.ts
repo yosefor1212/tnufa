@@ -79,6 +79,14 @@ export function formatLongDate(date: LocalDate): string {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** "יום ב׳" */
+export function formatWeekdayShort(date: LocalDate): string {
+  const { y, m, d } = parseLocal(date);
+  return new Intl.DateTimeFormat("he-IL", { weekday: "short", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
 /** "14.12.2026, 23:30" for an instant shown in the user's time zone. */
 export function formatDateTime(instant: Date | string, timeZone: string): string {
   const p = partsInZone(new Date(instant), timeZone);

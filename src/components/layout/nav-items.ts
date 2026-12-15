@@ -1,5 +1,6 @@
 import { he } from "@/lib/i18n/he";
 import {
+  CalendarIcon,
   ItemsIcon,
   RankingIcon,
   ReportsIcon,
@@ -28,6 +29,7 @@ export const BOTTOM_ITEMS = {
 
 /** Extra screens in the desktop side menu (on mobile they're reached from the screens above). */
 export const SIDE_EXTRA_ITEMS = [
+  { href: "/calendar", label: he.schedule.nav, Icon: CalendarIcon },
   { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon },
   { href: "/review", label: he.nav.review, Icon: ReviewIcon },
   { href: "/help", label: he.nav.help, Icon: HelpIcon },

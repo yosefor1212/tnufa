@@ -67,6 +67,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     /pricing (ציבורי), /subscription, webhook.ts (אירועי סליקה, פג תוקף מנוי)
   templates/        תבניות (12ה): מוכנות ב־he-templates.ts, אישיות ב־item_templates (עד 30). payload.ts טהור (parsePayload
                     מסנן הכול), apply.ts מוסיף משימות לפריט חדש (createItem, שדה template), SaveAsTemplate, MyTemplates בהגדרות
+  schedule/         יומן (13א): /calendar?view=day|week&date=&mode=list. גרירה במצביע (CalendarGrid) + חלופה נגישה:
+                    כפתור "העברה" (MoveDialog, תאריך ושעה) ותצוגת רשימה. moveTask ב־actions.ts, החישובים ב־lib/planning/calendar.ts
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell

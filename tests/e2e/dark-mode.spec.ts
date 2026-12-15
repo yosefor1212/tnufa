@@ -41,6 +41,7 @@ test("auto follows the system; the menu can force light or dark", async ({ page 
   );
   await colors.getByRole("button", { name: "כהה" }).click();
   await expect(page.locator("html")).toHaveClass(/theme-dark/);
+  await page.waitForTimeout(400); // let the color transitions finish
   await expectAccessible(page, "accessibility menu");
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/theme-dark/);
@@ -72,6 +73,8 @@ test.describe("signed in", () => {
       for (const path of [
         "/today",
         "/today/plan",
+        "/calendar",
+        "/calendar?view=week",
         "/items",
         "/ranking",
         "/review",

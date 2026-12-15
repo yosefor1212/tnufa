@@ -18,7 +18,8 @@ export function MobileTopBar() {
         {he.app.name}
       </Link>
       <nav aria-label={he.nav.moreLabel} className="flex items-center">
-        {SIDE_EXTRA_ITEMS.map(({ href, label, Icon }) => (
+        {/* "review" is already in the bottom bar ("שבוע"): four icons fit a 320px screen */}
+        {SIDE_EXTRA_ITEMS.filter((i) => i.href !== "/review").map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}

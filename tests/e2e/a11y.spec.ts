@@ -119,6 +119,8 @@ test.describe("signed in", () => {
       for (const path of [
         "/today",
         "/today/plan",
+        "/calendar",
+        "/calendar?view=week",
         "/items",
         "/items?view=archive",
         "/ranking",
@@ -136,6 +138,7 @@ test.describe("signed in", () => {
         await checkResizeAndReflow(page, [
           "/today",
           "/today/plan",
+          "/calendar",
           "/items",
           "/ranking",
           "/review",

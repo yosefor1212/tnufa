@@ -154,3 +154,4 @@ export * from "./recurrence-form";
 export * from "./kind";
 export * from "./parse-text";
 export * from "./checklist";
+export * from "./calendar";

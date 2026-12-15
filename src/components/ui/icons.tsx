@@ -26,6 +26,13 @@ export const TodayIcon = (p: IconProps) => (
   </Base>
 );
 
+export const CalendarIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18M7 14h4M7 18h7" />
+  </Base>
+);
+
 export const ItemsIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
