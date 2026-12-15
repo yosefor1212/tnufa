@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
 
 /* Stage 8b: scorecard on the item page, sort by score, and the ranking screen. */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -29,6 +29,7 @@ test("scorecard, sort by score and ranking", async ({ page }, info) => {
   }
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
   await expect(page.getByTestId("score-total")).toHaveText("24 מתוך 35");
+  await openSection(page);
   await expect(page.getByText("עדכון כרטיס הציון (24 מתוך 35)")).toBeVisible();
 
   // the list shows the score and can sort by it

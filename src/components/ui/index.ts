@@ -13,6 +13,7 @@ export { NumberField } from "./NumberField";
 export { FormErrors } from "./FormErrors";
 export { useFormAction } from "./useFormAction";
 export { Card } from "./Card";
+export { Disclosure } from "./Disclosure";
 export { FormMessage } from "./FormMessage";
 export { EmptyState } from "./EmptyState";
 export { PageHeader } from "./PageHeader";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
-import { Card } from "@/components/ui";
+import { Card, Disclosure } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { MembersSection } from "@/features/members";
@@ -142,13 +142,15 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
         />
       </Section>
 
-      <Section title={he.items.historySection}>
-        <ItemHistory
-          events={detail.events}
-          timeZone={detail.profile.timezone}
-          ctx={{ names, taskTitles: detail.taskTitles, currentUserId: detail.currentUserId }}
-        />
-      </Section>
+      <Card>
+        <Disclosure title={he.items.historySection} count={detail.events.length}>
+          <ItemHistory
+            events={detail.events}
+            timeZone={detail.profile.timezone}
+            ctx={{ names, taskTitles: detail.taskTitles, currentUserId: detail.currentUserId }}
+          />
+        </Disclosure>
+      </Card>
 
       {canDo(role, "archive") ? (
         <Section title={he.items.ownerSection}>

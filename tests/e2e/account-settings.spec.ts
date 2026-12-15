@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
 
 /*
  * Account-wide settings. Saving the settings form writes every field, so tests that
@@ -61,6 +61,7 @@ test("focus alert above the focus limit", async ({ page }) => {
     for (const n of [1, 2]) {
       await createIdea(page, `פוקוס ${n} ${stamp}`);
       await page.getByRole("button", { name: /^(הפעלה|להפעיל בכל זאת)$/ }).click();
+      await openSection(page);
       await expect(page.getByText("הפעלה מהחניה")).toBeVisible();
       await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
       await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();

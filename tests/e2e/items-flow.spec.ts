@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { email, hasAccount, login } from "./helpers";
+import { email, hasAccount, login, openSection } from "./helpers";
 
 /*
  * Note: Next.js keeps the previous page mounted but hidden (instant back
@@ -39,6 +39,12 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
 
   // stage + type (saved immediately)
   await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
+  // history is collapsed by default: "היסטוריה · N"
+  await expect(page.getByRole("button", { name: /^היסטוריה · \d+$/ })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await openSection(page);
   await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
   await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
   await expect(page.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
@@ -68,6 +74,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
 
   // history survives a reload (data saved on the server)
   await page.reload();
+  await openSection(page);
   for (const line of [
     "יצירת הרעיון",
     "העברה לארכיון",

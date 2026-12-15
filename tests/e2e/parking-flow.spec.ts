@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
 
 /* Stage 8c: a new item is parked; a complete scorecard (or time) lets it be activated. */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -39,6 +39,7 @@ test("new item is parked, then activated after the scorecard", async ({ page }, 
   await expect(notice).toContainText("אפשר להפעיל עכשיו.");
   await page.getByRole("button", { name: /^(הפעלה|להפעיל בכל זאת)$/ }).click();
   await expect(notice).toHaveCount(0);
+  await openSection(page);
   await expect(page.getByText("הפעלה מהחניה")).toBeVisible();
 
   // and back to parking

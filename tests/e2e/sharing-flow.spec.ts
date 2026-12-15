@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, dismissWelcome, hasAccount, login, password } from "./helpers";
+import {
+  createIdea,
+  deleteOpenItem,
+  dismissWelcome,
+  hasAccount,
+  login,
+  password,
+  openSection,
+} from "./helpers";
 
 /*
  * Acceptance 7: the owner invites a second user as editor; the editor sees the
@@ -76,11 +84,13 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
   await guest.waitForURL(new RegExp(`/items/${itemId}$`));
   await dismissWelcome(guest);
   await guest.getByRole("checkbox", { name: `סימון "${task}" כהושלמה` }).click();
+  await openSection(guest);
   await expect(guest.getByRole("listitem").getByText(`השלמת משימה: "${task}"`)).toBeVisible();
 
   // the owner sees who joined and who completed it
   await owner.reload();
   await expect(owner.getByText(/הושלמה ע"י בודק ב/)).toBeVisible();
+  await openSection(owner);
   await expect(
     owner.getByRole("listitem").getByText("בודק ב הצטרף/ה לפריט (עורך/ת)"),
   ).toBeVisible();

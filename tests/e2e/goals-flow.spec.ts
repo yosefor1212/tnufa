@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
 
 /*
  * Stage 8a: a measurable goal with a progress bar, and task due dates marked
@@ -28,6 +28,7 @@ test("goal progress and overdue tasks", async ({ page }, info) => {
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
   await expect(bar).toHaveAttribute("aria-valuenow", "40");
   await expect(page.getByText("4 מתוך 10 לקוחות")).toBeVisible();
+  await openSection(page);
   await expect(page.getByText(/עדכון התקדמות במטרה: מ־0 ל־4/)).toBeVisible();
 
   // a task due yesterday is overdue

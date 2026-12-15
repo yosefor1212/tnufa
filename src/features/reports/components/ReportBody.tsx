@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { Card, EmptyState } from "@/components/ui";
+import { Card, Disclosure, EmptyState } from "@/components/ui";
 import { actorName, describeEvent, type HistoryContext } from "@/features/items";
 import type { ReportData } from "../types";
 
@@ -36,26 +36,28 @@ export function ReportBody({ data }: { data: ReportData }) {
   };
 
   const changes = (
-    <Section
-      title={r.changes}
-      hint={params.mode === "mine" ? r.changesMineHint : r.changesItemHint}
-    >
-      {events.length ? (
-        <ul className="space-y-3" aria-label={r.changes}>
-          {events.map((e) => (
-            <li key={e.id} className="border-line border-s-2 ps-3">
-              <p>{describeEvent(e, ctx)}</p>
-              <p className="text-muted text-sm">
-                {params.itemId ? null : <>{itemName.get(e.item_id)} · </>}
-                {actorName(e.user_id, ctx)} · {formatDateTime(e.created_at, timeZone)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-muted">{r.noChanges}</p>
-      )}
-    </Section>
+    <Card>
+      <Disclosure title={r.changes} count={events.length} level={3}>
+        <p className="text-muted mb-3 text-sm">
+          {params.mode === "mine" ? r.changesMineHint : r.changesItemHint}
+        </p>
+        {events.length ? (
+          <ul className="space-y-3" aria-label={r.changes}>
+            {events.map((e) => (
+              <li key={e.id} className="border-line border-s-2 ps-3">
+                <p>{describeEvent(e, ctx)}</p>
+                <p className="text-muted text-sm">
+                  {params.itemId ? null : <>{itemName.get(e.item_id)} · </>}
+                  {actorName(e.user_id, ctx)} · {formatDateTime(e.created_at, timeZone)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">{r.noChanges}</p>
+        )}
+      </Disclosure>
+    </Card>
   );
 
   const overdue = data.overdue.length ? (

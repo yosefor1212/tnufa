@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
 
 /*
  * Stage 3 against a real Supabase project (acceptance tests 1 and 2, the parts
@@ -30,6 +30,7 @@ test("tasks and the today list", async ({ page }, info) => {
 
   // choose the next step and add it to today from the item page
   await page.getByRole("combobox", { name: "בחירת צעד הבא" }).selectOption({ label: first });
+  await openSection(page);
   await expect(page.getByText(`בחירת הצעד הבא: "${first}"`)).toBeVisible();
   await page.getByRole("button", { name: "הוסף להיום" }).click();
   await expect(page.getByText("נמצאת ברשימת היום")).toBeVisible();
@@ -68,6 +69,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(page.getByText("1 מתוך 2 הושלמו")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: `סימון "${second}" כהושלמה` })).toBeVisible();
   await expect(page.getByText(/הושלמה ע"י את\/ה/)).toBeVisible();
+  await openSection(page);
   for (const line of [`השלמת משימה: "${first}"`, `ביטול השלמה: "${first}"`]) {
     await expect(page.getByRole("listitem").getByText(line).first()).toBeVisible();
   }
