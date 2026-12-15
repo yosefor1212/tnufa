@@ -1,5 +1,7 @@
 "use client";
 
+import { shortTime } from "@/lib/dates";
+import { DEFAULT_WORK_END, DEFAULT_WORK_START } from "@/lib/planning";
 import { COMMON_TIMEZONES } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import {
@@ -104,6 +106,30 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
           required
           error={state?.fieldErrors?.active_limit}
         />
+      </fieldset>
+      <fieldset className="border-line space-y-4 rounded-xl border p-4">
+        <legend className="px-1 font-semibold">{he.planning.workHours.section}</legend>
+        <p className="text-muted text-sm">{he.planning.workHours.intro}</p>
+        <div className="flex flex-wrap gap-4">
+          <TextField
+            id="work_start"
+            type="time"
+            step={900}
+            label={he.planning.workHours.start}
+            defaultValue={shortTime(profile.work_start ?? DEFAULT_WORK_START)}
+            required
+            error={state?.fieldErrors?.work_start}
+          />
+          <TextField
+            id="work_end"
+            type="time"
+            step={900}
+            label={he.planning.workHours.end}
+            defaultValue={shortTime(profile.work_end ?? DEFAULT_WORK_END)}
+            required
+            error={state?.fieldErrors?.work_end}
+          />
+        </div>
       </fieldset>
       <label className="flex min-h-11 items-center gap-3">
         <input

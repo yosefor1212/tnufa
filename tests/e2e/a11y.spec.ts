@@ -116,6 +116,7 @@ test.describe("signed in", () => {
       await expectAccessible(page, "item page");
       for (const path of [
         "/today",
+        "/today/plan",
         "/items",
         "/items?view=archive",
         "/ranking",
@@ -131,6 +132,7 @@ test.describe("signed in", () => {
       if (info.project.name === "desktop") {
         await checkResizeAndReflow(page, [
           "/today",
+          "/today/plan",
           "/items",
           "/ranking",
           "/review",

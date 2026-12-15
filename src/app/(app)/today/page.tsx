@@ -4,7 +4,16 @@ import { getCurrentFocus } from "@/features/review";
 
 export const metadata = { title: he.today.title };
 
-export default async function TodayPage() {
-  const [data, focus] = await Promise.all([getTodayData(), getCurrentFocus()]);
-  return <TodayView data={data} focus={focus} />;
+export default async function TodayPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ planned?: string }>;
+}) {
+  const [data, focus, params] = await Promise.all([
+    getTodayData(),
+    getCurrentFocus(),
+    searchParams,
+  ]);
+  const planned = /^\d{1,3}$/.test(params.planned ?? "") ? Number(params.planned) : null;
+  return <TodayView data={data} focus={focus} planned={planned} />;
 }

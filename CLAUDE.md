@@ -36,6 +36,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   tasks/            משימות בדף פריט + פעולות "היום" (addToToday, removeFromToday). בלי queries:
                     הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
+                    "סדר לי את היום": /today/plan (DayPlanner, plan-queries.ts, plan-actions.ts), הכללים ב־lib/planning/day.ts
   members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
   quick-add/        כפתור "הוספה מהירה" (צף בנייד, בתפריט במחשב): רעיון או משימה
   export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
@@ -126,5 +127,5 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
 - [x] שלב 7: PWA (manifest, התקנה במסך הבית, דף אופליין), ליטוש לנייד, בדיקות קבלה (`docs/acceptance.md`)
 - [x] שלב 8: מטרות ותאריכי יעד, כרטיס ציון ודירוג, חניה, סיכום שבועי ומייל, הדרכה וטיפים, התראות Push,
       נגישות ומסמכים משפטיים
-- [ ] שלב 9 (משוב ממשתמשת): [x] 9א דחיפות/יום ושעה/משך, [x] 9ב תזכורות ו־.ics, [ ] 9ג סדר לי את היום,
+- [ ] שלב 9 (משוב ממשתמשת): [x] 9א דחיפות/יום ושעה/משך, [x] 9ב תזכורות ו־.ics, [x] 9ג סדר לי את היום,
       [ ] 9ד היסטוריה מקופלת, [ ] 9ה עיצוב מחדש, [ ] 9ו כפתור נגישות

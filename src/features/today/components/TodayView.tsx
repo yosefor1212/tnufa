@@ -16,14 +16,23 @@ import { pickTip } from "../logic";
 export function TodayView({
   data,
   focus = [],
+  planned = null,
 }: {
   data: TodayData;
+  /** How many tasks "plan my day" just scheduled (from ?planned=). */
+  planned?: number | null;
   /** This week's focus items (chosen in the weekly review). */
   focus?: { id: string; name: string }[];
 }) {
   const { open, done, picker, today } = data;
   const nothingSelected = !open.length && !done.length;
   const tip = pickTip({ ...data.tips, hasFocus: focus.length > 0 });
+  const canPlan = open.length > 0 || picker.length > 0;
+  const planButton = canPlan ? (
+    <Link href="/today/plan" className={buttonClasses("primary")}>
+      {he.planning.planner.open}
+    </Link>
+  ) : null;
   const addButton = picker.length ? (
     <AddToTodayPicker tasks={picker} userId={data.currentUserId} />
   ) : null;
@@ -34,8 +43,21 @@ export function TodayView({
       <PageHeader
         title={he.today.title}
         subtitle={formatLongDate(today)}
-        actions={nothingSelected ? null : <div className="print:hidden">{addButton}</div>}
+        actions={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {planButton}
+            {nothingSelected ? null : addButton}
+          </div>
+        }
       />
+      {planned !== null ? (
+        <p
+          role="status"
+          className="bg-brand-50 text-brand-800 mb-4 rounded-xl px-4 py-3 font-medium"
+        >
+          {he.planning.planner.saved(planned)}
+        </p>
+      ) : null}
       <WeeklyFocusCard focus={focus} />
       <TodayAlerts alerts={data.alerts} />
       {tip ? <TipCard tip={tip} /> : null}

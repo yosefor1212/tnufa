@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormResult } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
+import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { parseProfileForm } from "./validation";
 
@@ -21,7 +22,14 @@ export async function updateProfile(
   const userId = claims?.claims?.sub;
   if (!userId) redirect("/login");
 
-  const { error } = await supabase.from("profiles").update(input).eq("id", userId);
+  const rest: Partial<typeof input> = { ...input };
+  delete rest.work_start;
+  delete rest.work_end;
+  // Before migration 0017 runs, save without the working hours.
+  const { error } = await withColumnFallback([
+    () => supabase.from("profiles").update(input).eq("id", userId),
+    () => supabase.from("profiles").update(rest).eq("id", userId),
+  ]);
   if (error) return { error: he.common.genericError };
   revalidatePath("/", "layout");
   return { success: he.settings.savedOk };

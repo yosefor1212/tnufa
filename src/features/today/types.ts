@@ -75,3 +75,27 @@ export type Tip =
 export const ALERT_SNOOZE_DAYS = 7;
 export const FOCUS_ALERT = "focus";
 export const stuckAlertKind = (itemId: string) => `stuck:${itemId}`;
+
+/** A task in "plan my day" (stage 9c). */
+export type PlanCandidate = {
+  id: string;
+  title: string;
+  itemName: string;
+  urgency: TaskUrgency | null;
+  durationMin: number | null;
+  /** "HH:MM" when it already has an hour today: it stays there. */
+  fixedAt: string | null;
+};
+
+export type PlanData = {
+  today: string;
+  /** Today's open tasks. */
+  tasks: PlanCandidate[];
+  /** Open tasks not on today's list, that can be added. */
+  extras: PlanCandidate[];
+  /** "HH:MM" */
+  workStart: string;
+  workEnd: string;
+  /** Minutes since midnight now, in my time zone. */
+  nowMinutes: number;
+};

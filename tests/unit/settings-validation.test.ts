@@ -30,6 +30,22 @@ describe("settings form", () => {
       parking_score_unlock: true,
       active_limit: 3,
       weekly_email: false,
+      work_start: "09:00",
+      work_end: "18:00",
+    });
+  });
+
+  it("working hours: a time each, and the end after the start", () => {
+    const parse = (over: Record<string, string>) => parseProfileForm(form({ ...valid, ...over }));
+    expect(parse({ work_start: "08:30", work_end: "17:00" }).input).toMatchObject({
+      work_start: "08:30",
+      work_end: "17:00",
+    });
+    expect(parse({ work_start: "שמונה" }).errors).toEqual({
+      work_start: 'בשדה "שעת התחלה" צריך שעה, למשל 09:00.',
+    });
+    expect(parse({ work_start: "18:00", work_end: "09:00" }).errors).toEqual({
+      work_end: "שעת הסיום צריכה להיות אחרי שעת ההתחלה.",
     });
   });
 

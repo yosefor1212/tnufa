@@ -70,6 +70,9 @@ export type ProfileRow = {
   onboarded_at: Timestamp | null;
   push_morning: boolean;
   push_overdue: boolean;
+  /** Working hours for "plan my day" (stage 9c), "HH:MM:SS". */
+  work_start: string;
+  work_end: string;
   plan: string;
   created_at: Timestamp;
 };
