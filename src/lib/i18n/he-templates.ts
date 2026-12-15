@@ -1,0 +1,85 @@
+/** 12ה: templates. The built-in ones are content, so they live here with the other texts. */
+export const heTemplates = {
+  pickerLabel: "התחלה מתבנית",
+  pickerHint: "התבנית מוסיפה משימות מוכנות. אפשר לשנות הכול אחר כך.",
+  none: "בלי תבנית",
+  builtinGroup: "תבניות מוכנות",
+  mineGroup: "התבניות שלי",
+  taskCount: (n: number) => (n === 1 ? "משימה אחת" : `${n} משימות`),
+  save: "יצירת תבנית מהפריט",
+  saveTitle: "תבנית",
+  saveIntro:
+    "המשימות של הפריט (עם תת־המשימות, הדחיפות והמשך) והתגיות יישמרו כתבנית אישית לפריטים הבאים.",
+  nameLabel: "שם התבנית",
+  saved: "התבנית נשמרה. אפשר לבחור בה כשיוצרים פריט חדש.",
+  mineTitle: "התבניות שלי",
+  mineEmpty: 'עוד אין תבניות. בדף של פריט אפשר ללחוץ "יצירת תבנית מהפריט".',
+  remove: "מחיקה",
+  removeLabel: (name: string) => `מחיקה: התבנית "${name}"`,
+  tooMany: "אפשר לשמור עד 30 תבניות. מחקו אחת קודם.",
+  notReady: "תבניות אישיות יהיו זמינות בקרוב.",
+  notFound: "התבנית לא נמצאה. הפריט נוצר בלי משימות מתבנית.",
+  builtin: {
+    validate: {
+      name: "בדיקת רעיון",
+      description: "לבדוק אם יש צורך אמיתי לפני שמשקיעים.",
+      tags: ["בדיקה"],
+      tasks: [
+        { title: "לנסח את הבעיה במשפט אחד", duration_min: 15 },
+        {
+          title: "לדבר עם 5 לקוחות פוטנציאליים",
+          urgency: "urgent",
+          checklist: ["להכין 5 שאלות", "לקבוע שיחות", "לסכם מה שמעתי"],
+        },
+        { title: "לבדוק מי עוד עושה את זה", duration_min: 60 },
+        { title: "להעריך מחיר ועלות", duration_min: 30 },
+        { title: "להחליט: ממשיכים, משנים או עוצרים", urgency: "medium" },
+      ],
+    },
+    launch: {
+      name: "השקת מוצר דיגיטלי",
+      description: "מדף נחיתה ועד הלקוחות הראשונים.",
+      tags: ["השקה", "אונליין"],
+      tasks: [
+        {
+          title: "דף נחיתה",
+          urgency: "urgent",
+          checklist: ["כותרת ברורה", "תמונה או סרטון", "כפתור הרשמה", "בדיקה בנייד"],
+        },
+        { title: "רשימת תפוצה ראשונה", duration_min: 60 },
+        { title: "פוסט השקה", checklist: ["טקסט", "תמונה", "קישור"] },
+        { title: "לבקש 3 המלצות מלקוחות ראשונים" },
+        { title: "סיכום שבוע ההשקה", kind: "meeting", duration_min: 30 },
+      ],
+    },
+    business: {
+      name: "פתיחת עסק קטן",
+      description: "הצעדים הבסיסיים לפתיחת עסק.",
+      tags: ["עסק"],
+      tasks: [
+        { title: "לבחור שם לעסק", duration_min: 30 },
+        {
+          title: "לפתוח תיק במע״מ ובמס הכנסה",
+          urgency: "urgent",
+          checklist: ["עוסק פטור או מורשה", "ביטוח לאומי", "מס הכנסה"],
+        },
+        { title: "לפתוח חשבון בנק עסקי" },
+        { title: "פגישה עם רואה חשבון", kind: "meeting", duration_min: 60 },
+        { title: "תקציב לשנה הראשונה", duration_min: 90 },
+      ],
+    },
+    event: {
+      name: "אירוע או סדנה",
+      description: "תכנון אירוע מהתאריך ועד התודה.",
+      tags: ["אירוע"],
+      tasks: [
+        { title: "לקבוע תאריך ומקום", urgency: "urgent" },
+        { title: "תקציב", duration_min: 30 },
+        { title: "דף הרשמה", checklist: ["פרטים", "מחיר", "טופס", "אישור במייל"] },
+        { title: "ציוד", checklist: ["מקרן", "שתייה", "שלטים"] },
+        { title: "תזכורת למשתתפים יום לפני", kind: "reminder" },
+        { title: "מייל תודה ומשוב", duration_min: 30 },
+      ],
+    },
+  },
+};

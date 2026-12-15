@@ -9,6 +9,7 @@ import { getMyBilling } from "@/features/billing";
 import { becomesActive, canAddActiveItem } from "@/lib/permissions";
 import type { ItemRow } from "@/types/database";
 import { isLocalDate } from "@/lib/dates";
+import { applyTemplate } from "@/features/templates";
 import { parseTags } from "./tags";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
 import { fieldErrors, parseNumberInput } from "@/lib/forms";
@@ -81,6 +82,9 @@ export async function createItem(_prev: ActionResult, fd: FormData): Promise<Act
     .select("id")
     .single();
   if (error || !data) return { error: he.common.genericError };
+  const template = text(fd, "template");
+  // 12ה: tasks (and tags) from a template. A missing template still leaves the new item.
+  if (template) await applyTemplate(supabase, data.id, template);
   refresh();
   redirect(`/items/${data.id}`);
 }

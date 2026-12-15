@@ -204,6 +204,14 @@ export type ItemRow = {
   updated_at: Timestamp;
 };
 
+export type ItemTemplateRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  payload: Json;
+  created_at: Timestamp;
+};
+
 export type SavedFilterRow = {
   id: string;
   user_id: string;
@@ -335,6 +343,7 @@ export type Database = {
       calendar_feeds: Table<CalendarFeedRow, "user_id">;
       billing_events: Table<BillingEventRow, "provider" | "event_id" | "kind">;
       saved_filters: Table<SavedFilterRow, "name" | "query">;
+      item_templates: Table<ItemTemplateRow, "name" | "payload">;
       marketing_consents: Table<
         MarketingConsentRow,
         "user_id" | "action" | "channels" | "wording" | "version" | "source"

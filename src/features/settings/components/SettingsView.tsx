@@ -9,11 +9,21 @@ import { CalendarFeedSection } from "@/features/calendar";
 import { DataExportSection } from "@/features/export";
 import { InstallAppCard } from "@/features/pwa";
 import { PushSettings } from "@/features/push";
+import { MyTemplates, type MyTemplate } from "@/features/templates";
 import type { ProfileRow } from "@/types/database";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ProfileForm } from "./ProfileForm";
 
-export function SettingsView({ profile, now }: { profile: ProfileRow; now: Date }) {
+export function SettingsView({
+  profile,
+  now,
+  templates,
+}: {
+  profile: ProfileRow;
+  now: Date;
+  /** Null before migration 0028: the card stays hidden. */
+  templates: MyTemplate[] | null;
+}) {
   // Before migration 0020 the marketing columns are missing: the section stays hidden.
   const hasMarketing = typeof profile.marketing_email === "boolean";
   const trialUntil =
@@ -50,6 +60,12 @@ export function SettingsView({ profile, now }: { profile: ProfileRow; now: Date 
             {he.billing.subscription.settingsLink}
           </Link>
         </Card>
+        {templates ? (
+          <Card>
+            <h2 className="mb-2 text-lg font-semibold">{he.templates.mineTitle}</h2>
+            <MyTemplates templates={templates} />
+          </Card>
+        ) : null}
         <Card>
           <h2 className="mb-2 text-lg font-semibold">{he.export.settingsSection}</h2>
           <DataExportSection />

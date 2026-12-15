@@ -7,6 +7,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { MembersSection } from "@/features/members";
 import { TaskSection } from "@/features/tasks";
+import { SaveAsTemplate } from "@/features/templates";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
 import { ItemHeader, ItemReportLink } from "./ItemHeader";
@@ -133,6 +134,12 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       <Section title={he.items.detailsSection}>
         <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
       </Section>
+
+      {canEdit ? (
+        <Section title={he.templates.saveTitle}>
+          <SaveAsTemplate itemId={item.id} itemName={item.name} />
+        </Section>
+      ) : null}
 
       <Section title={he.members.section}>
         <MembersSection

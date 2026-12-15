@@ -15,7 +15,16 @@ import { PlusIcon } from "@/components/ui/icons";
 import { createItem } from "../actions";
 import { ITEM_TYPES } from "../filters";
 
-export function NewItemForm({ startOpen = false }: { startOpen?: boolean }) {
+/** A template choice (12ה), built on the server: "b:<key>" built-in, "u:<id>" mine. */
+export type NewItemTemplate = { value: string; name: string; taskCount: number; mine: boolean };
+
+export function NewItemForm({
+  startOpen = false,
+  templates = [],
+}: {
+  startOpen?: boolean;
+  templates?: NewItemTemplate[];
+}) {
   const [open, setOpen] = useState(startOpen);
   const { state, pending, onSubmit, ref } = useFormAction(createItem);
 
@@ -48,6 +57,33 @@ export function NewItemForm({ startOpen = false }: { startOpen?: boolean }) {
             </option>
           ))}
         </SelectField>
+        {templates.length ? (
+          <SelectField
+            id="new-template"
+            name="template"
+            label={he.templates.pickerLabel}
+            hint={he.templates.pickerHint}
+            defaultValue=""
+          >
+            <option value="">{he.templates.none}</option>
+            {[false, true].map((mine) =>
+              templates.some((t) => t.mine === mine) ? (
+                <optgroup
+                  key={String(mine)}
+                  label={mine ? he.templates.mineGroup : he.templates.builtinGroup}
+                >
+                  {templates
+                    .filter((t) => t.mine === mine)
+                    .map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.name} ({he.templates.taskCount(t.taskCount)})
+                      </option>
+                    ))}
+                </optgroup>
+              ) : null,
+            )}
+          </SelectField>
+        ) : null}
         <TextField
           id="new-description"
           name="description"

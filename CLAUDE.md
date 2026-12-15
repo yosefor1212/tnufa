@@ -65,6 +65,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   billing/          תוכניות (getMyBilling), הסכמה לדיוור והסרה (/unsubscribe), חודש חינם. מתג BILLING_ENABLED ב־lib/billing
                     נוסח ההסכמה ב־he-billing.ts; שינוי נוסח = CONSENT_VERSION חדש ב־lib/billing/consent.ts
                     /pricing (ציבורי), /subscription, webhook.ts (אירועי סליקה, פג תוקף מנוי)
+  templates/        תבניות (12ה): מוכנות ב־he-templates.ts, אישיות ב־item_templates (עד 30). payload.ts טהור (parsePayload
+                    מסנן הכול), apply.ts מוסיף משימות לפריט חדש (createItem, שדה template), SaveAsTemplate, MyTemplates בהגדרות
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -155,3 +157,4 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
 - [x] שלב 10: תוכניות (חינם, פרו, משפחתי, מייסד), הסכמה לדיוור וחודש חינם, מגבלות בשרת, מחירים ומנוי,
       תשתית תשלומים (PayPlus/Max, כבויה)
 - [x] שלב 11: משימות חוזרות, סוג משימה, קישור יומן אישי (ICS), תשתית סנכרון Google Calendar (כבויה)
+- [x] שלב 12: הוספה מהירה בטקסט חופשי, תת־משימות, תגיות ומסננים שמורים, מצב כהה, תבניות

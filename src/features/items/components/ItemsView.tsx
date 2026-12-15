@@ -8,7 +8,7 @@ import { isActiveItem } from "../parking";
 import type { ItemFilters, ItemListEntry } from "../types";
 import { ItemCard } from "./ItemCard";
 import { ItemsToolbar } from "./ItemsToolbar";
-import { NewItemForm } from "./NewItemForm";
+import { NewItemForm, type NewItemTemplate } from "./NewItemForm";
 import { SavedFilters } from "./SavedFilters";
 
 export function ItemsView({
@@ -16,6 +16,7 @@ export function ItemsView({
   filters,
   activeLimit,
   savedFilters,
+  templates = [],
 }: {
   entries: ItemListEntry[];
   filters: ItemFilters;
@@ -23,6 +24,8 @@ export function ItemsView({
   activeLimit: number;
   /** Null before migration 0027 (no saved filters yet). */
   savedFilters: SavedFilter[] | null;
+  /** Template choices for a new item (12ה). */
+  templates?: NewItemTemplate[];
 }) {
   const matching = applyItemFilters(entries, filters);
   // The archive shows everything; the main list keeps parked items in their own section.
@@ -57,7 +60,7 @@ export function ItemsView({
       />
       {!filters.archive && entries.length > 0 ? (
         <div className="mb-5">
-          <NewItemForm />
+          <NewItemForm templates={templates} />
         </div>
       ) : null}
       {entries.length > 0 ? (
@@ -111,7 +114,7 @@ export function ItemsView({
         <EmptyState
           title={he.items.emptyTitle}
           body={he.items.emptyBody}
-          action={<NewItemForm />}
+          action={<NewItemForm templates={templates} />}
         />
       )}
     </>
