@@ -126,6 +126,7 @@ test.describe("signed in", () => {
         "/items/board",
         "/focus",
         "/habits",
+        "/share?text=%D7%A8%D7%A2%D7%99%D7%95%D7%9F",
         "/ranking",
         "/review",
         "/reports",

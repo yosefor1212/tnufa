@@ -5,6 +5,7 @@ import { heSchedule } from "./he-schedule";
 import { heBoard } from "./he-board";
 import { heFocus } from "./he-focus";
 import { heHabits } from "./he-habits";
+import { heShare } from "./he-share";
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
 
@@ -953,6 +954,7 @@ export const he = {
   board: heBoard,
   focus: heFocus,
   habits: heHabits,
+  share: heShare,
   legal: heLegal,
   planning: hePlanning,
 } as const;

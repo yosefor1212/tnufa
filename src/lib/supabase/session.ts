@@ -48,7 +48,9 @@ export async function updateSession(request: NextRequest) {
   if (!loggedIn && !isPublicPath(pathname)) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`;
+    // The query stays too: a share (15ב) or a filtered list comes back whole after signing in.
+    const back = `${pathname}${request.nextUrl.search}`;
+    login.search = pathname === "/" ? "" : `?next=${encodeURIComponent(back)}`;
     return NextResponse.redirect(login);
   }
   if (loggedIn && (pathname === "/login" || pathname === "/signup")) {
