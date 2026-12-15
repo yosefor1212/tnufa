@@ -17,13 +17,6 @@ test("plan my day", async ({ page }, info) => {
   const urgent = `דחופה ${stamp}`;
   await login(page);
 
-  // working hours wide enough for the test to run at any hour
-  await page.goto("/settings");
-  await page.getByLabel("שעת התחלה").fill("00:00");
-  await page.getByLabel("שעת סיום").fill("23:45");
-  await page.getByRole("button", { name: "שמירה", exact: true }).first().click();
-  await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
-
   await createIdea(page, `סדר יום ${stamp}`);
   const itemUrl = page.url();
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill(short);
@@ -39,9 +32,19 @@ test("plan my day", async ({ page }, info) => {
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await expect(page.getByRole("list", { name: "משימות" }).getByText(urgent)).toBeVisible();
 
-  await page.goto("/today");
-  await page.getByRole("link", { name: "סדר לי את היום" }).click();
-  await expect(page.getByRole("heading", { name: "סדר לי את היום", level: 1 })).toBeVisible();
+  // Working hours wide enough for the test to run at any hour. The settings test saves the whole
+  // form at the same time on the same account, so check on the planner and save again if needed.
+  for (let attempt = 0; ; attempt++) {
+    await page.goto("/settings");
+    await page.getByLabel("שעת התחלה").fill("00:00");
+    await page.getByLabel("שעת סיום").fill("23:45");
+    await page.getByRole("button", { name: "שמירה", exact: true }).first().click();
+    await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
+    await page.goto("/today");
+    await page.getByRole("link", { name: "סדר לי את היום" }).click();
+    await expect(page.getByRole("heading", { name: "סדר לי את היום", level: 1 })).toBeVisible();
+    if ((await page.getByText("בין 00:00 ל־23:45").count()) || attempt >= 3) break;
+  }
 
   // add both tasks to the plan
   const select = page.getByLabel("משימה להוספה");
