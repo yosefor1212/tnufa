@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { formatDate, todayIn } from "@/lib/dates";
+import { formatDate, toLocalDate, todayIn } from "@/lib/dates";
 import { parseNumberInput } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
 import {
@@ -15,14 +15,16 @@ import {
 } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { clearGoal, updateGoal, updateGoalProgress } from "../actions";
-import { formatGoalNumber, goalStatus } from "../goals";
+import { formatGoalNumber, goalPace, goalStatus } from "../goals";
 
 type Props = { item: ItemRow; canEdit: boolean; timeZone: string };
 
 /** The item's measurable goal: text, optional numeric target with a progress bar, due date. */
 export function GoalSection({ item, canEdit, timeZone }: Props) {
   const g = he.goals;
-  const goal = goalStatus(item, todayIn(timeZone));
+  const today = todayIn(timeZone);
+  const goal = goalStatus(item, today);
+  const pace = goal ? goalPace(goal, toLocalDate(item.created_at, timeZone), today) : null;
   const [editing, setEditing] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -56,7 +58,20 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
             <span>
               {g.progress(formatGoalNumber(goal.current), formatGoalNumber(goal.target), goal.unit)}
             </span>
-            <span>{g.percent(goal.percent)}</span>
+            <span className="flex items-center gap-2">
+              {pace ? (
+                <span
+                  className={
+                    pace === "good"
+                      ? "bg-brand-100 text-brand-900 rounded-full px-2 font-semibold"
+                      : "rounded-full bg-amber-100 px-2 font-semibold text-amber-900"
+                  }
+                >
+                  {g.pace[pace]}
+                </span>
+              ) : null}
+              {g.percent(goal.percent)}
+            </span>
           </p>
         </div>
       ) : null}

@@ -46,7 +46,7 @@ export async function deleteOpenItem(page: Page) {
 
 /** Opens a collapsed section ("היסטוריה · 3", "שינויים בתקופה · 2") if it's closed. */
 export async function openSection(page: Page, title = "היסטוריה") {
-  const button = page.getByRole("button", { name: new RegExp(`^${title}( · \\d+)?$`) });
+  const button = page.getByRole("button", { name: new RegExp(`^${title}( · .+)?$`) });
   await expect(button).toBeVisible();
   if ((await button.getAttribute("aria-expanded")) === "false") await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");

@@ -45,6 +45,7 @@ export function ItemsView({
   return (
     <>
       <PageHeader
+        accent="idea"
         title={filters.archive ? `${he.items.title} · ${he.items.archiveTitle}` : he.items.title}
         actions={archiveToggle}
       />

@@ -69,11 +69,14 @@ test.describe("signed in", () => {
     await login(page);
     const nav = page.getByRole("navigation", { name: "ניווט ראשי" }).filter({ visible: true });
     await expectNoHorizontalScroll(page);
-    await nav.getByRole("link", { name: "רעיונות ועסקים" }).click();
+    await nav.getByRole("link", { name: "רעיונות", exact: true }).click();
     await expect(page).toHaveURL(/\/items$/);
     await expectNoHorizontalScroll(page);
     await nav.getByRole("link", { name: "דוחות" }).click();
     await expect(page).toHaveURL(/\/reports/);
+    await expectNoHorizontalScroll(page);
+    await nav.getByRole("link", { name: "שבוע" }).click();
+    await expect(page).toHaveURL(/\/review/);
     await expectNoHorizontalScroll(page);
     await nav.getByRole("link", { name: "היום" }).click();
     await expect(page).toHaveURL(/\/today$/);
@@ -81,7 +84,7 @@ test.describe("signed in", () => {
     await expect(page).toHaveURL(/\/settings$/);
     await expect(page.getByRole("heading", { name: "התקנה במסך הבית" })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    // the quick-add button floats above the bottom navigation
-    await expect(page.getByRole("button", { name: "הוספה מהירה" })).toBeVisible();
+    // the quick-add "+" sits in the middle of the bottom navigation
+    await expect(nav.getByRole("button", { name: "הוספה מהירה" })).toBeVisible();
   });
 });

@@ -12,7 +12,7 @@ export function ReportsView({ data }: { data: ReportData }) {
   const r = he.reports;
   return (
     <>
-      <PageHeader title={r.title} />
+      <PageHeader title={r.title} accent="report" />
       {!data.items.length ? (
         <EmptyState
           title={r.emptyTitle}

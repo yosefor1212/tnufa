@@ -12,7 +12,7 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
     <li>
       <Link
         href={`/items/${item.id}`}
-        className="border-line hover:border-brand-600/40 focus-visible:outline-brand-600 block rounded-2xl border bg-white p-4 transition-colors focus-visible:outline-2"
+        className={`border-line hover:border-brand-600/40 focus-visible:outline-brand-600 block rounded-3xl border border-s-4 bg-white p-4 shadow-sm transition-colors focus-visible:outline-2 ${item.type === "idea" ? "border-s-idea-600" : "border-s-brand-900"}`}
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="min-w-0 text-lg font-semibold break-words">{item.name}</h2>

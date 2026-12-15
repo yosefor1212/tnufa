@@ -1,4 +1,4 @@
-import { isOverdue, type LocalDate } from "@/lib/dates";
+import { daysBetween, isOverdue, type LocalDate } from "@/lib/dates";
 import type { ItemRow } from "@/types/database";
 
 export type GoalFields = Pick<
@@ -44,4 +44,24 @@ export function goalStatus(item: GoalFields, today: LocalDate): GoalStatus | nul
 
 export function formatGoalNumber(n: number): string {
   return n.toLocaleString("he-IL", { maximumFractionDigits: 2 });
+}
+
+export type GoalPace = "good" | "behind";
+
+/**
+ * Is the goal on pace (9e)? Compares the progress with the share of the time that passed
+ * between `startedOn` and the due date, with a 10% margin. null without a numeric target or
+ * a due date, once reached, or overdue (those have their own message).
+ */
+export function goalPace(
+  goal: GoalStatus,
+  startedOn: LocalDate,
+  today: LocalDate,
+): GoalPace | null {
+  if (goal.percent === null || !goal.dueOn || goal.reached || goal.overdue) return null;
+  const total = daysBetween(startedOn, goal.dueOn);
+  if (total <= 0) return null;
+  const elapsed = Math.min(total, Math.max(0, daysBetween(startedOn, today)));
+  const expected = (elapsed / total) * 100;
+  return goal.percent + 10 >= expected ? "good" : "behind";
 }

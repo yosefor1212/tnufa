@@ -24,3 +24,4 @@ export { CheckButton, type CheckTone } from "./CheckButton";
 export { Dialog } from "./Dialog";
 export { LogoMark } from "./Logo";
 export { ProgressBar } from "./ProgressBar";
+export { ProgressRing } from "./ProgressRing";

@@ -11,6 +11,7 @@ test("scorecard, sort by score and ranking", async ({ page }, info) => {
   await createIdea(page, name);
   const itemUrl = page.url();
 
+  await openSection(page, "כרטיס ציון");
   await page.getByRole("button", { name: "מילוי כרטיס הציון" }).click();
   const answers: [string, number][] = [
     ["צורך אמיתי", 5],

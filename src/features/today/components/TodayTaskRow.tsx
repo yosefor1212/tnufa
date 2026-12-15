@@ -19,7 +19,10 @@ export function TodayTaskRow({ entry, today }: { entry: TodayEntry; today: strin
 
   return (
     <li
-      className="border-line flex items-start gap-1 border-b py-1 last:border-b-0"
+      className={cn(
+        "flex items-start gap-1 rounded-2xl border px-2 py-1",
+        done ? "border-brand-100 bg-brand-50" : "border-line bg-white shadow-sm",
+      )}
       aria-busy={pending}
     >
       <CheckButton
@@ -34,7 +37,9 @@ export function TodayTaskRow({ entry, today }: { entry: TodayEntry; today: strin
         }
       />
       <div className="min-w-0 flex-1 py-2">
-        <p className={cn("break-words", done && "text-muted line-through")}>{task.title}</p>
+        <p className={cn("break-words", done ? "text-brand-900 line-through" : "font-medium")}>
+          {task.title}
+        </p>
         {!done ? <TaskMeta task={task} today={today} /> : null}
         <p className="text-muted flex flex-wrap gap-x-3 text-sm">
           <Link

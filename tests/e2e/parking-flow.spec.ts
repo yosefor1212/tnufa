@@ -21,6 +21,7 @@ test("new item is parked, then activated after the scorecard", async ({ page }, 
   await expect(parking.getByRole("heading", { name, level: 2 })).toBeVisible();
   await parking.getByRole("heading", { name, level: 2 }).click();
 
+  await openSection(page, "כרטיס ציון");
   await page.getByRole("button", { name: "מילוי כרטיס הציון" }).click();
   for (const question of [
     "צורך אמיתי",

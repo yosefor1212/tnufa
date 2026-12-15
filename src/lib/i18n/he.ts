@@ -26,6 +26,8 @@ export const he = {
     footerLabel: "מידע על האתר",
     moreLabel: "מסכים נוספים",
     profile: "פרופיל והגדרות",
+    itemsShort: "רעיונות",
+    week: "שבוע",
   },
   common: {
     save: "שמירה",
@@ -141,6 +143,36 @@ export const he = {
     remove: 'הוצאה מ"היום"',
     removeLabel: (task: string) => `הוצאה מ"היום": "${task}"`,
     assignee: (name: string) => `אחראי: ${name}`,
+    design: {
+      greeting: {
+        morning: "בוקר טוב",
+        noon: "צהריים טובים",
+        evening: "ערב טוב",
+        night: "לילה טוב",
+      },
+      hello: (greeting: string, name: string) => (name ? `${greeting}, ${name}` : greeting),
+      streak: (days: number) => (days === 1 ? "רצף של יום אחד" : `רצף ${days} ימים`),
+      ring: (done: number, total: number) => `${done} מתוך ${total} הושלמו`,
+      progress: {
+        none: "עוד אין משימות להיום. בוחרים כמה וזה מתחיל לזוז.",
+        start: "יאללה, מתחילים: משימה אחת וזה כבר זז.",
+        going: "התחלה טובה. ממשיכים באותו קצב.",
+        overHalf: "יותר מחצי כבר מאחוריך!",
+        all: "סגרת את היום! כל הכבוד.",
+      },
+      parts: {
+        morning: "בוקר",
+        noon: "צהריים",
+        evening: "ערב",
+        anytime: "בלי שעה",
+      },
+      dayDoneTitle: "סגרת את היום!",
+      dayDoneBody: "כל המשימות שבחרת להיום הושלמו. מגיע לך רגע של נחת.",
+      pickThree: "בחר 3 משימות להיום",
+      pickThreeBody: "שלוש משימות ביום זה קצב טוב. הנה כמה הצעות:",
+      suggestionAdd: (task: string) => `הוסף להיום: "${task}"`,
+      moreTasks: "משימות נוספות",
+    },
     alerts: {
       focus: (n: number) =>
         `יש לך ${n} מיזמים בעבודה במקביל. כדאי לבחור במה להתמקד או להשהות משהו.`,
@@ -591,6 +623,7 @@ export const he = {
     link: "לדירוג",
   },
   goals: {
+    pace: { good: "בקצב טוב", behind: "קצת מאחורי הקצב" },
     section: "מטרה",
     empty: "אין עדיין מטרה. מטרה מדידה עוזרת לדעת אם מתקדמים.",
     add: "הוספת מטרה",

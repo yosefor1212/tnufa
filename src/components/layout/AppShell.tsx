@@ -16,7 +16,7 @@ export function AppShell({
   children: ReactNode;
   /** Shown at the top of the desktop side menu (quick add). */
   sideAction?: ReactNode;
-  /** Floating button on mobile (quick add). */
+  /** The round "+" in the middle of the mobile bottom bar (quick add). */
   floatingAction?: ReactNode;
 }) {
   return (
@@ -35,15 +35,14 @@ export function AppShell({
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-[calc(9rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pb-10 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pb-10 print:max-w-none print:p-0"
         >
           {children}
           <SiteFooter className="mt-12" />
         </main>
       </div>
-      {floatingAction}
-      <Suspense fallback={<BottomNavView pathname={null} />}>
-        <BottomNav />
+      <Suspense fallback={<BottomNavView pathname={null} center={floatingAction} />}>
+        <BottomNav center={floatingAction} />
       </Suspense>
     </div>
   );

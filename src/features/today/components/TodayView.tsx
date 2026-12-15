@@ -1,18 +1,23 @@
 import Link from "next/link";
-import { formatDate, formatLongDate } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { EmptyState, PageHeader, buttonClasses } from "@/components/ui";
+import { urgencyRank } from "@/lib/planning";
+import { EmptyState, buttonClasses } from "@/components/ui";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
-import type { TodayData } from "../types";
-import { AddToTodayPicker } from "./AddToTodayPicker";
-import { TodayAlerts } from "./TodayAlerts";
 import { PrintExportBar } from "@/features/export";
+import type { TodayData } from "../types";
+import { isMineOrUnassigned, pickTip } from "../logic";
+import { groupByDayPart } from "../day-view";
+import { AddToTodayPicker } from "./AddToTodayPicker";
 import { OverdueTasks } from "./OverdueTasks";
+import { TipCard } from "./TipCard";
+import { TodayAlerts } from "./TodayAlerts";
+import { TodayHero } from "./TodayHero";
+import { TodaySuggestions } from "./TodaySuggestions";
 import { TodayTaskRow } from "./TodayTaskRow";
 import { WeeklyFocusCard } from "./WeeklyFocusCard";
-import { TipCard } from "./TipCard";
-import { pickTip } from "../logic";
 
+/** The Today screen (9e design): greeting and progress, then the tasks by part of the day. */
 export function TodayView({
   data,
   focus = [],
@@ -25,29 +30,37 @@ export function TodayView({
   focus?: { id: string; name: string }[];
 }) {
   const { open, done, picker, today } = data;
+  const d = he.today.design;
   const nothingSelected = !open.length && !done.length;
   const tip = pickTip({ ...data.tips, hasFocus: focus.length > 0 });
-  const canPlan = open.length > 0 || picker.length > 0;
-  const planButton = canPlan ? (
-    <Link href="/today/plan" className={buttonClasses("primary")}>
-      {he.planning.planner.open}
-    </Link>
-  ) : null;
   const addButton = picker.length ? (
     <AddToTodayPicker tasks={picker} userId={data.currentUserId} />
   ) : null;
+  const planButton =
+    open.length || picker.length ? (
+      <Link href="/today/plan" className={buttonClasses("primary")}>
+        {he.planning.planner.open}
+      </Link>
+    ) : null;
+  const suggestions = picker
+    .filter((t) => isMineOrUnassigned(t, data.currentUserId))
+    .sort(
+      (a, b) =>
+        urgencyRank(a.urgency) - urgencyRank(b.urgency) ||
+        (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"),
+    )
+    .slice(0, 3);
 
   return (
     <>
       <LiveRefresh channel="today" watch={[{ table: "tasks" }]} />
-      <PageHeader
-        title={he.today.title}
-        subtitle={formatLongDate(today)}
+      <TodayHero
+        data={data}
         actions={
-          <div className="flex flex-wrap gap-2 print:hidden">
+          <>
             {planButton}
             {nothingSelected ? null : addButton}
-          </div>
+          </>
         }
       />
       {planned !== null ? (
@@ -69,31 +82,52 @@ export function TodayView({
       )}
 
       {nothingSelected ? (
-        <EmptyState
-          title={he.today.emptyTitle}
-          body={picker.length ? he.today.emptyBody : he.today.emptyNoTasksBody}
-          action={
-            addButton ?? (
-              <Link href="/items" className={buttonClasses("primary")}>
-                {he.today.toItems}
-              </Link>
-            )
-          }
-        />
+        suggestions.length ? (
+          <TodaySuggestions tasks={suggestions} more={addButton} />
+        ) : (
+          <EmptyState
+            title={he.today.emptyTitle}
+            body={picker.length ? he.today.emptyBody : he.today.emptyNoTasksBody}
+            action={
+              addButton ?? (
+                <Link href="/items" className={buttonClasses("primary")}>
+                  {he.today.toItems}
+                </Link>
+              )
+            }
+          />
+        )
       ) : (
         <div className="space-y-6">
-          <section className="border-line rounded-2xl border bg-white px-3 py-2">
+          <section>
             <h2 className="sr-only">{he.today.openSection}</h2>
             {open.length ? (
-              <ul aria-label={he.today.openSection}>
-                {open.map((e) => (
-                  <TodayTaskRow key={`${e.task.id}-${e.task.status}`} entry={e} today={today} />
+              <ul aria-label={he.today.openSection} className="space-y-5">
+                {groupByDayPart(open).map((g) => (
+                  <li key={g.part}>
+                    <h3 className="text-muted mb-2 text-sm font-semibold">{d.parts[g.part]}</h3>
+                    <ul className="space-y-2">
+                      {g.entries.map((e) => (
+                        <TodayTaskRow
+                          key={`${e.task.id}-${e.task.status}`}
+                          entry={e}
+                          today={today}
+                        />
+                      ))}
+                    </ul>
+                  </li>
                 ))}
               </ul>
             ) : (
-              <div className="px-2 py-6 text-center" role="status">
-                <p className="font-semibold">{he.today.allDoneTitle}</p>
-                <p className="text-muted mt-1">{he.today.allDoneBody}</p>
+              <div
+                className="tnufa-pop bg-brand-900 rounded-3xl px-5 py-8 text-center text-white"
+                role="status"
+              >
+                <p aria-hidden="true" className="text-4xl">
+                  🎉
+                </p>
+                <p className="text-lime mt-2 text-xl font-bold">{d.dayDoneTitle}</p>
+                <p className="mt-1">{d.dayDoneBody}</p>
               </div>
             )}
           </section>
@@ -101,10 +135,7 @@ export function TodayView({
           {done.length ? (
             <section>
               <h2 className="text-muted mb-2 text-sm font-semibold">{he.today.doneSection}</h2>
-              <ul
-                aria-label={he.today.doneSection}
-                className="border-line rounded-2xl border bg-white px-3 py-2"
-              >
+              <ul aria-label={he.today.doneSection} className="space-y-2">
                 {done.map((e) => (
                   <TodayTaskRow key={`${e.task.id}-${e.task.status}`} entry={e} today={today} />
                 ))}

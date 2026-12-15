@@ -1,6 +1,6 @@
 "use client";
 
-import type { ButtonHTMLAttributes } from "react";
+import { useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { cn } from "./cn";
 
 export type CheckTone = "red" | "amber" | "green";
@@ -21,12 +21,20 @@ export function CheckButton({
   label,
   tone,
   className,
+  onClick,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   checked: boolean;
   label: string;
   tone?: CheckTone | null;
 }) {
+  // A small celebration when a task is completed (not when undone). Decoration only:
+  // hidden from screen readers, and none at all with "reduce motion".
+  const [burst, setBurst] = useState(0);
+  const click = (e: MouseEvent<HTMLButtonElement>) => {
+    if (!checked) setBurst((n) => n + 1);
+    onClick?.(e);
+  };
   return (
     <button
       type="button"
@@ -34,12 +42,14 @@ export function CheckButton({
       aria-checked={checked}
       aria-label={label}
       className={cn(
-        "flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50",
+        "relative flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50",
         "focus-visible:outline-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2",
         className,
       )}
       {...props}
+      onClick={click}
     >
+      {burst && checked ? <Burst key={burst} /> : null}
       <span
         className={cn(
           "flex size-7 items-center justify-center rounded-full border-2 transition-colors",
@@ -63,5 +73,21 @@ export function CheckButton({
         ) : null}
       </span>
     </button>
+  );
+}
+
+const PIECES = ["#a3e635", "#16a34a", "#0f3d2e", "#a3e635", "#16a34a", "#5b4fcf"];
+
+function Burst() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+      {PIECES.map((color, i) => (
+        <span
+          key={i}
+          className="tnufa-burst absolute top-1/2 left-1/2 size-1.5 rounded-full"
+          style={{ background: color, ["--angle" as string]: `${i * 60}deg` }}
+        />
+      ))}
+    </span>
   );
 }

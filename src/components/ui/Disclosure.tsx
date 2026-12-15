@@ -15,7 +15,8 @@ export function Disclosure({
   children,
 }: {
   title: string;
-  count?: number;
+  /** Shown after the title: a count ("· 12") or a short value ("· 24/35"). */
+  count?: number | string;
   level?: 2 | 3;
   defaultOpen?: boolean;
   children: ReactNode;

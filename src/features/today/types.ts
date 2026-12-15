@@ -31,6 +31,12 @@ export type TodayData = {
   /** Open tasks past their due date, mine or unassigned, not on my list yet. */
   overdue: PickerTask[];
   currentUserId: string;
+  /** For the greeting (9e). */
+  userName: string;
+  /** "בוקר טוב" / "ערב טוב"... by the hour in my time zone. */
+  greeting: string;
+  /** Days in a row with a task I completed. */
+  streak: number;
   alerts: {
     /** Number of items "in the works" when above my focus limit (and not dismissed). */
     focusCount: number | null;

@@ -9,6 +9,8 @@ import { MembersSection } from "@/features/members";
 import { TaskSection } from "@/features/tasks";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
+import { ItemHeader, ItemReportLink } from "./ItemHeader";
+import { MAX_TOTAL, scorecard } from "../scorecard";
 import { GoalSection } from "./GoalSection";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
@@ -30,6 +32,7 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
   const { item, role, members } = detail;
   const canEdit = canDo(role, "editContent");
   const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName]));
+  const score = scorecard(item).total;
 
   return (
     <article className="space-y-5">
@@ -47,20 +50,14 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
         <ChevronIcon width={20} height={20} className="rotate-180" />
         {he.items.backToList}
       </Link>
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold break-words">{item.name}</h1>
-        <ItemBadges
-          item={item}
-          isShared={members.length > 1}
-          stuckDays={detail.isStuck ? detail.profile.stuck_days : null}
-        />
-        <Link
-          href={`/reports?mode=item&item=${item.id}`}
-          className="text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
-        >
-          {he.reports.itemReportLink}
-        </Link>
-      </header>
+      <ItemHeader item={item}>
+        <ItemReportLink itemId={item.id} />
+      </ItemHeader>
+      <ItemBadges
+        item={item}
+        isShared={members.length > 1}
+        stuckDays={detail.isStuck ? detail.profile.stuck_days : null}
+      />
 
       {item.archived_at ? (
         <p className="rounded-xl bg-slate-100 px-3 py-2">{he.items.archivedNotice}</p>
@@ -100,14 +97,6 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
         />
       </Section>
 
-      <Section title={he.scorecard.section}>
-        <ScorecardSection key={`${item.scored_at}`} item={item} canEdit={canEdit} />
-      </Section>
-
-      <Section title={he.items.detailsSection}>
-        <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
-      </Section>
-
       <Section title={he.items.tasksSection}>
         <TaskSection
           data={{
@@ -130,6 +119,19 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
             })),
           }}
         />
+      </Section>
+
+      <Card>
+        <Disclosure
+          title={he.scorecard.section}
+          count={score === null ? undefined : `${score}/${MAX_TOTAL}`}
+        >
+          <ScorecardSection key={`${item.scored_at}`} item={item} canEdit={canEdit} />
+        </Disclosure>
+      </Card>
+
+      <Section title={he.items.detailsSection}>
+        <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
       </Section>
 
       <Section title={he.members.section}>

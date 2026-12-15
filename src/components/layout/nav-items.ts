@@ -14,6 +14,18 @@ export const NAV_ITEMS = [
   { href: "/reports", label: he.nav.reports, Icon: ReportsIcon },
 ] as const;
 
+/** The mobile bottom bar: two on each side of the round "+" in the middle. */
+export const BOTTOM_ITEMS = {
+  start: [
+    { href: "/today", label: he.nav.today, Icon: TodayIcon },
+    { href: "/items", label: he.nav.itemsShort, Icon: ItemsIcon },
+  ],
+  end: [
+    { href: "/reports", label: he.nav.reports, Icon: ReportsIcon },
+    { href: "/review", label: he.nav.week, Icon: ReviewIcon },
+  ],
+} as const;
+
 /** Extra screens in the desktop side menu (on mobile they're reached from the screens above). */
 export const SIDE_EXTRA_ITEMS = [
   { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon },

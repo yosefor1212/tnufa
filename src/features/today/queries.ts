@@ -1,5 +1,5 @@
 import "server-only";
-import { daysBetween, toLocalDate, todayIn } from "@/lib/dates";
+import { daysBetween, minutesNowIn, toLocalDate, todayIn } from "@/lib/dates";
 import { canDo } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
@@ -11,6 +11,7 @@ import {
   withPlannedTasks,
   type ItemLite,
 } from "./logic";
+import { greetingFor, streakDays } from "./day-view";
 import type { MemberRole } from "@/types/database";
 import {
   ALERT_SNOOZE_DAYS,
@@ -119,6 +120,15 @@ export async function getTodayData(): Promise<TodayData> {
     picker,
     overdue,
     currentUserId: profile.id,
+    userName: profile.display_name ?? "",
+    greeting: greetingFor(minutesNowIn(profile.timezone)),
+    streak: streakDays(
+      (tasks ?? []).flatMap((t) =>
+        t.completed_by === profile.id && t.completed_at ? [t.completed_at] : [],
+      ),
+      profile.timezone,
+      today,
+    ),
     alerts: {
       focusCount: inTheWorks > profile.focus_limit && !hidden.has(FOCUS_ALERT) ? inTheWorks : null,
       stuck,

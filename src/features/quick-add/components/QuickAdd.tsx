@@ -80,7 +80,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
         onClick={() => setOpen(true)}
         aria-label={q.open}
         data-tour="quick-add"
-        className="bg-brand-700 hover:bg-brand-800 fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 z-30 flex size-14 items-center justify-center rounded-full text-white shadow-lg md:hidden print:hidden"
+        className="bg-brand-900 hover:bg-brand-800 -mt-6 flex size-14 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white print:hidden"
       >
         <PlusIcon width={28} height={28} />
       </button>
@@ -193,7 +193,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
       {saved ? (
         <div
           role="status"
-          className="bg-ink fixed inset-x-4 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl px-4 py-3 text-white shadow-lg md:bottom-6 print:hidden"
+          className="bg-ink fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl px-4 py-3 text-white shadow-lg md:bottom-6 print:hidden"
         >
           <span>{saved.text}</span>
           <Link
