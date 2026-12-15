@@ -50,6 +50,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   push/             התראות Web Push: הפעלה בהגדרות (PushSettings), הודעות בוקר ואיחור (messages.ts, daily.ts)
   reminders/        תזכורות למשימות: /api/cron/reminders כל 5 דקות מ־pg_cron של Supabase (docs/sql/reminders-cron.template.sql)
   export/ics.ts     "הוספה ליומן": קובץ .ics למשימה עם התראה (/export/task/[id])
+  accessibility/    כפתור ותפריט הנגישות (9ו): classes על <html>, EARLY_SCRIPT ב־head, שמירה במכשיר ובפרופיל
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -130,5 +131,5 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
 - [x] שלב 7: PWA (manifest, התקנה במסך הבית, דף אופליין), ליטוש לנייד, בדיקות קבלה (`docs/acceptance.md`)
 - [x] שלב 8: מטרות ותאריכי יעד, כרטיס ציון ודירוג, חניה, סיכום שבועי ומייל, הדרכה וטיפים, התראות Push,
       נגישות ומסמכים משפטיים
-- [ ] שלב 9 (משוב ממשתמשת): [x] 9א דחיפות/יום ושעה/משך, [x] 9ב תזכורות ו־.ics, [x] 9ג סדר לי את היום,
-      [x] 9ד היסטוריה מקופלת, [x] 9ה עיצוב מחדש, [ ] 9ו כפתור נגישות
+- [x] שלב 9 (משוב ממשתמשת): 9א דחיפות/יום ושעה/משך, 9ב תזכורות ו־.ics, 9ג סדר לי את היום,
+      9ד היסטוריה מקופלת, 9ה עיצוב מחדש, 9ו כפתור נגישות

@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { CurrentUserName } from "@/features/auth";
 import { QuickAdd } from "@/features/quick-add";
 import { Onboarding } from "@/features/onboarding";
+import { A11yProfileSync } from "@/features/accessibility";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -19,6 +20,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       {children}
       <Suspense fallback={null}>
         <Onboarding />
+      </Suspense>
+      <Suspense fallback={null}>
+        <A11yProfileSync />
       </Suspense>
     </AppShell>
   );

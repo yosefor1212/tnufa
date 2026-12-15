@@ -73,6 +73,8 @@ export type ProfileRow = {
   /** Working hours for "plan my day" (stage 9c), "HH:MM:SS". */
   work_start: string;
   work_end: string;
+  /** Accessibility menu settings (stage 9f, migration 0018). */
+  a11y_prefs: Json;
   plan: string;
   created_at: Timestamp;
 };

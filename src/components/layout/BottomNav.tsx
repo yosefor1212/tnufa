@@ -57,6 +57,7 @@ export function BottomNavView({
   return (
     <nav
       aria-label={he.nav.mainLabel}
+      data-bottom-nav
       className="border-line fixed inset-x-0 bottom-0 z-30 border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       <ul className="grid grid-cols-5 items-center">

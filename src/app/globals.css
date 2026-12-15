@@ -109,3 +109,55 @@ textarea {
     animation: none;
   }
 }
+
+/* 9f: the accessibility button and the settings of its menu (classes on <html>, see features/accessibility). */
+.a11y-fab {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 767px) {
+  /* above the mobile bottom bar, so it never hides the "+" or the bar */
+  body:has([data-bottom-nav]) .a11y-fab {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+html.a11y-text-1 {
+  font-size: 112.5%;
+}
+html.a11y-text-2 {
+  font-size: 125%;
+}
+html.a11y-contrast {
+  --color-muted: #0f2a20;
+  --color-line: #0f2a20;
+  --color-surface: #ffffff;
+  --color-brand-700: #0f3d2e;
+  --color-brand-800: #0a2a1f;
+}
+html.a11y-contrast body {
+  background: #fff;
+}
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px;
+  outline: 2px solid #b45309;
+  outline-offset: 1px;
+}
+html.a11y-readable {
+  --font-sans: Arial, "Helvetica Neue", "Assistant", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+html.a11y-no-motion *,
+html.a11y-no-motion *::before,
+html.a11y-no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html.a11y-spacing body * {
+  line-height: 1.9 !important;
+  word-spacing: 0.12em;
+}
+html.a11y-no-motion .tnufa-burst {
+  display: none;
+}
