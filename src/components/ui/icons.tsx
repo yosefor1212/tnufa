@@ -49,6 +49,13 @@ export const HabitsIcon = (p: IconProps) => (
   </Base>
 );
 
+export const MicIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="9" y="2" width="6" height="12" rx="3" />
+    <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
+  </Base>
+);
+
 export const ItemsIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />

@@ -44,6 +44,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
   quick-add/        כפתור "הוספה מהירה" (צף בנייד, בתפריט במחשב): רעיון או משימה. טקסט חופשי (12א): "מחר ב־17:00 ... דחוף"
                     נקרא ב־lib/planning/parse-text.ts (טהור, בלי AI), תצוגה מקדימה ב־FreeTextPreview, השרת ממלא רק שדות ריקים
+                    קלט קולי (15א): VoiceButton (Web Speech API, he-IL), מוסתר בדפדפן בלי זיהוי דיבור. הטקסט נכנס לאותו שדה
   export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
   pwa/              רישום service worker וכרטיס "התקנה במסך הבית". הקבצים עצמם: public/sw.js, public/offline.html
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates

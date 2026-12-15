@@ -17,6 +17,7 @@ import { PlusIcon } from "@/components/ui/icons";
 import { TaskPlanFields } from "@/features/tasks";
 import { parseTaskText } from "@/lib/planning";
 import { FreeTextPreview } from "./FreeTextPreview";
+import { VoiceButton } from "./VoiceButton";
 import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
 
 type Mode = "idea" | "task";
@@ -168,25 +169,28 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             <label htmlFor="quick-title" className="block text-sm font-medium">
               {mode === "idea" ? q.ideaLabel : q.taskLabel}
             </label>
-            <input
-              ref={inputRef}
-              id="quick-title"
-              name="title"
-              aria-invalid={errors["quick-title"] ? true : undefined}
-              aria-describedby={describedBy(
-                "quick-title",
-                parsed ? "hint" : undefined,
-                errors["quick-title"],
-              )}
-              autoFocus
-              value={text}
-              onChange={(e) => setText(e.currentTarget.value)}
-              placeholder={mode === "idea" ? q.ideaPlaceholder : q.taskPlaceholder}
-              maxLength={mode === "idea" ? 120 : 200}
-              enterKeyHint="done"
-              required
-              className={fieldClasses(errors["quick-title"])}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={inputRef}
+                id="quick-title"
+                name="title"
+                aria-invalid={errors["quick-title"] ? true : undefined}
+                aria-describedby={describedBy(
+                  "quick-title",
+                  parsed ? "hint" : undefined,
+                  errors["quick-title"],
+                )}
+                autoFocus
+                value={text}
+                onChange={(e) => setText(e.currentTarget.value)}
+                placeholder={mode === "idea" ? q.ideaPlaceholder : q.taskPlaceholder}
+                maxLength={mode === "idea" ? 120 : 200}
+                enterKeyHint="done"
+                required
+                className={fieldClasses(errors["quick-title"], "min-w-0 flex-1")}
+              />
+              <VoiceButton base={text} onText={setText} />
+            </div>
             <FieldError id="quick-title" error={errors["quick-title"]} />
           </div>
           {mode === "task" && target?.items.length ? (
