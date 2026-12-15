@@ -1,6 +1,8 @@
 import { he } from "@/lib/i18n/he";
 import {
   CalendarIcon,
+  FocusIcon,
+  HabitsIcon,
   ItemsIcon,
   RankingIcon,
   ReportsIcon,
@@ -27,12 +29,18 @@ export const BOTTOM_ITEMS = {
   ],
 } as const;
 
-/** Extra screens in the desktop side menu (on mobile they're reached from the screens above). */
+/**
+ * Extra screens in the desktop side menu. `mobile`: also an icon in the mobile top bar (only four
+ * fit a 320px screen); the others are reached from "Today".
+ */
 export const SIDE_EXTRA_ITEMS = [
-  { href: "/calendar", label: he.schedule.nav, Icon: CalendarIcon },
-  { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon },
-  { href: "/review", label: he.nav.review, Icon: ReviewIcon },
-  { href: "/help", label: he.nav.help, Icon: HelpIcon },
+  { href: "/calendar", label: he.schedule.nav, Icon: CalendarIcon, mobile: true },
+  { href: "/focus", label: he.focus.link, Icon: FocusIcon, mobile: false },
+  { href: "/habits", label: he.habits.nav, Icon: HabitsIcon, mobile: false },
+  { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon, mobile: true },
+  // "review" is in the mobile bottom bar ("שבוע")
+  { href: "/review", label: he.nav.review, Icon: ReviewIcon, mobile: false },
+  { href: "/help", label: he.nav.help, Icon: HelpIcon, mobile: true },
 ] as const;
 
 export function isActive(pathname: string, href: string): boolean {

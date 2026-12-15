@@ -125,6 +125,7 @@ test.describe("signed in", () => {
         "/items?view=archive",
         "/items/board",
         "/focus",
+        "/habits",
         "/ranking",
         "/review",
         "/reports",

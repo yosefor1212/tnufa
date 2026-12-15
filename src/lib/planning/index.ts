@@ -155,3 +155,4 @@ export * from "./kind";
 export * from "./parse-text";
 export * from "./checklist";
 export * from "./calendar";
+export * from "./habits";

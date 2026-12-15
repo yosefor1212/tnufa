@@ -33,6 +33,22 @@ export const CalendarIcon = (p: IconProps) => (
   </Base>
 );
 
+export const FocusIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="13" r="8" />
+    <path d="M12 9v4l2 2M9 2h6" />
+  </Base>
+);
+
+export const HabitsIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <path d="m15 17.5 2 2 4-4" />
+  </Base>
+);
+
 export const ItemsIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />

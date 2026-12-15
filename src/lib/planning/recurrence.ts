@@ -29,6 +29,8 @@ export type Recurrence = {
   /** The first occurrence's date: weeks and months are counted from it. */
   anchor: LocalDate;
   template: RecurrenceTemplate;
+  /** 14ב: a habit, shown with a streak and a yearly map. */
+  habit?: boolean;
 };
 
 export type Occurrence = { date: LocalDate; time: string | null };
@@ -146,5 +148,6 @@ export function parseRecurrence(raw: unknown): Recurrence | null {
       duration_min: typeof t.duration_min === "number" ? t.duration_min : null,
       remind: (t.remind as TaskRemind | null) ?? null,
     },
+    ...(r.habit === true ? { habit: true } : {}),
   };
 }

@@ -65,6 +65,9 @@ export function TodayView({
             <Link href="/focus" className={buttonClasses("secondary")}>
               {he.focus.link}
             </Link>
+            <Link href="/habits" className={buttonClasses("secondary")}>
+              {he.habits.link}
+            </Link>
             {nothingSelected ? null : addButton}
           </>
         }

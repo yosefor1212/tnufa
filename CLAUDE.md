@@ -74,6 +74,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   focus/            טיימר פוקוס (14א): /focus, 25/50 דקות. הטיימר הרץ שמור במכשיר (store.ts, localStorage) ושומר את עצמו
                     בסוף. focus_sessions (אישי, item_id אופציונלי). השרת לא מקבל יותר דקות ממה שעבר באמת (validSession).
                     סיכומים: getMyFocusTotals בדוחות, focus ב־loadReview (הסיכום השבועי)
+  habits/           הרגלים (14ב): /habits. הרגל = משימה חוזרת עם habit: true בחוק (tasks.recurrence), בלי migration.
+                    רצף, שיא ומפת שנה מחושבים ב־lib/planning/habits.ts (טהור) מהמופעים שהושלמו באותה סדרה (series_id)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -165,4 +167,5 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
       תשתית תשלומים (PayPlus/Max, כבויה)
 - [x] שלב 11: משימות חוזרות, סוג משימה, קישור יומן אישי (ICS), תשתית סנכרון Google Calendar (כבויה)
 - [x] שלב 13: יומן יום/שבוע עם גרירה (13א), לוח שלבים (13ב)
+- [x] שלב 14: טיימר פוקוס עם זמן לפי פריט (14א), הרגלים עם רצף ומפת שנה (14ב)
 - [x] שלב 12: הוספה מהירה בטקסט חופשי, תת־משימות, תגיות ומסננים שמורים, מצב כהה, תבניות

@@ -160,6 +160,22 @@ export function RecurrenceFields({
               {r.timesHint}
             </p>
           </div>
+          <div>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                name="repeat_habit"
+                value="1"
+                defaultChecked={initial?.habit}
+                aria-describedby={`repeat-habit-${suffix}-hint`}
+                className="accent-brand-700 size-5"
+              />
+              {he.habits.flag}
+            </label>
+            <p id={`repeat-habit-${suffix}-hint`} className="text-muted text-sm">
+              {he.habits.flagHint}
+            </p>
+          </div>
           {!editingSeries ? <p className="text-muted text-sm">{r.startsToday}</p> : null}
         </>
       ) : null}

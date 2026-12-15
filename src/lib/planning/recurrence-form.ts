@@ -67,6 +67,7 @@ export function parseRecurrenceFields(
       times,
       anchor: start,
       template,
+      ...(fd.get("repeat_habit") === "1" ? { habit: true } : {}),
     },
   };
 }
