@@ -1,3 +1,5 @@
+import { heLegal } from "./he-legal";
+
 /**
  * Every user-facing text in the app. Components import from here only.
  */
@@ -16,6 +18,8 @@ export const he = {
     help: "איך משתמשים",
     settings: "הגדרות",
     mainLabel: "ניווט ראשי",
+    skipToContent: "דילוג לתוכן הראשי",
+    footerLabel: "מידע על האתר",
     moreLabel: "מסכים נוספים",
     profile: "פרופיל והגדרות",
   },
@@ -129,20 +133,20 @@ export const he = {
       n === 1 ? "משימה אחת עברה את תאריך היעד" : `${n} משימות עברו את תאריך היעד`,
     overdueBody: "אפשר להוסיף אותן להיום, לקבוע תאריך חדש, או לוותר עליהן.",
     overdueAddAll: "הוספת כולן להיום",
-    overdueAddLabel: (task: string) => `הוספת "${task}" להיום`,
+    overdueAddLabel: (task: string) => `הוסף להיום: "${task}"`,
     remove: 'הוצאה מ"היום"',
-    removeLabel: (task: string) => `הוצאת "${task}" מרשימת היום`,
+    removeLabel: (task: string) => `הוצאה מ"היום": "${task}"`,
     assignee: (name: string) => `אחראי: ${name}`,
     alerts: {
       focus: (n: number) =>
         `יש לך ${n} מיזמים בעבודה במקביל. כדאי לבחור במה להתמקד או להשהות משהו.`,
       focusDismiss: "סגירה לשבוע",
-      focusDismissLabel: "סגירת התראת הפוקוס לשבוע",
+      focusDismissLabel: "סגירה לשבוע: התראת הפוקוס",
       stuckTitle: (n: number) => (n === 1 ? "פריט אחד תקוע" : `${n} פריטים תקועים`),
       stuckBody: (days: number) =>
         `לא הושלמה בהם משימה ${days} ימים או יותר. אולי כדאי לבחור צעד הבא, או להשהות.`,
       stuckHide: "הסתרה לשבוע",
-      stuckHideLabel: (name: string) => `הסתרת "${name}" מההתראה לשבוע`,
+      stuckHideLabel: (name: string) => `הסתרה לשבוע: "${name}"`,
     },
     picker: {
       title: "הוספת משימות להיום",
@@ -166,10 +170,10 @@ export const he = {
     complete: (task: string) => `סימון "${task}" כהושלמה`,
     reopen: (task: string) => `ביטול ההשלמה של "${task}"`,
     edit: "עריכה",
-    editLabel: (task: string) => `עריכת "${task}"`,
+    editLabel: (task: string) => `עריכה: "${task}"`,
     titleLabel: "שם המשימה",
     delete: "מחיקה",
-    deleteLabel: (task: string) => `מחיקת "${task}"`,
+    deleteLabel: (task: string) => `מחיקה: "${task}"`,
     deleteConfirm: "למחוק את המשימה?",
     deleteYes: "כן, למחוק",
     done: "הושלמו",
@@ -701,7 +705,7 @@ export const he = {
     you: "(את/ה)",
     roleLabel: (name: string) => `הרשאה של ${name}`,
     remove: "הסרה",
-    removeLabel: (name: string) => `הסרת ${name} מהפריט`,
+    removeLabel: (name: string) => `הסרה מהפריט: ${name}`,
     removeConfirm: (name: string) => `להסיר את ${name} מהפריט?`,
     removeYes: "כן, להסיר",
     leave: "עזיבת הפריט",
@@ -722,7 +726,7 @@ export const he = {
     copied: "הקישור הועתק",
     copyFailed: "לא הצלחנו להעתיק. אפשר לסמן את הקישור ולהעתיק ידנית.",
     cancelInvite: "ביטול",
-    cancelInviteLabel: (email: string) => `ביטול ההזמנה של ${email}`,
+    cancelInviteLabel: (email: string) => `ביטול: ההזמנה של ${email}`,
     resend: "שליחה מחדש",
     errors: {
       invalidEmail: "כתובת האימייל לא תקינה.",
@@ -818,11 +822,7 @@ export const he = {
     retry: "לנסות שוב",
     relogin: "כניסה מחדש",
   },
-  legal: {
-    privacyTitle: "מדיניות פרטיות",
-    termsTitle: "תנאי שימוש",
-    placeholderNotice: "טקסט זמני. הנוסח הסופי יתעדכן בקרוב.",
-  },
+  legal: heLegal,
 } as const;
 
 export type Texts = typeof he;

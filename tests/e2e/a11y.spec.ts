@@ -1,0 +1,166 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+
+/*
+ * Stage 8g: automatic accessibility check (axe) of every screen, against WCAG 2.1 AA
+ * (the level Israeli standard 5568 requires). Runs on desktop and iPhone.
+ */
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+async function expectAccessible(page: Page, label: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const summary = violations.map(
+    (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+  );
+  expect.soft(summary, `${label}: ${summary.join("\n")}`).toEqual([]);
+}
+
+/** Elements that stick out of the screen sideways (visually hidden ones excluded). */
+async function overflowing(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const width = document.documentElement.clientWidth;
+    for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
+      if (el.closest(".sr-only, dialog:not([open]), [hidden]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.right > width + 1 || r.left < -1) {
+        out.push(`${el.tagName.toLowerCase()}.${el.className}`.slice(0, 120));
+      }
+    }
+    return out.slice(0, 5);
+  });
+}
+
+const PUBLIC = [
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/legal/privacy",
+  "/legal/terms",
+  "/legal/accessibility",
+];
+
+test("public pages", async ({ page }) => {
+  for (const path of PUBLIC) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "הצהרת נגישות" })).toBeVisible();
+    await expectAccessible(page, path);
+  }
+});
+
+/*
+ * Text resize (WCAG 1.4.4): 200% text on a computer screen. Reflow (1.4.10): a 320px-wide
+ * screen (what 400% zoom leaves on a computer). Both without sideways scrolling or cut-off text.
+ */
+async function checkResizeAndReflow(page: Page, paths: string[], label = "") {
+  for (const path of paths) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(path);
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    expect.soft(await overflowing(page), `200% ${label || path}`).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(path);
+    expect.soft(await overflowing(page), `320px ${label || path}`).toEqual([]);
+  }
+}
+
+test("public pages: 200% text and a 320px screen", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "sizes are set by the test itself");
+  await checkResizeAndReflow(page, PUBLIC);
+});
+
+test.describe("signed in", () => {
+  test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
+
+  test("keyboard: skip link, visible focus; reduced motion; footer links", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "keyboard on a computer");
+    await login(page);
+    await page.goto("/today");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "דילוג לתוכן הראשי" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+    // the next Tab stays inside the content, with a visible outline
+    await page.keyboard.press("Tab");
+    const outline = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      return { inMain: !!el.closest("main"), style: getComputedStyle(el).outlineStyle };
+    });
+    expect(outline.inMain).toBe(true);
+    expect(outline.style).not.toBe("none");
+
+    const footer = page.getByRole("navigation", { name: "מידע על האתר" });
+    await expect(footer.getByRole("link", { name: "הצהרת נגישות" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "מדיניות פרטיות" })).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const duration = await page
+      .getByRole("link", { name: "רעיונות ועסקים" })
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(parseFloat(duration)).toBeLessThan(0.001);
+  });
+
+  test("every screen, and the open dialogs", async ({ page }, info) => {
+    await login(page);
+    await createIdea(page, `נגישות ${info.project.name} ${Date.now()}`);
+    const itemUrl = page.url();
+    try {
+      await expectAccessible(page, "item page");
+      for (const path of [
+        "/today",
+        "/items",
+        "/items?view=archive",
+        "/ranking",
+        "/review",
+        "/reports",
+        "/help",
+        "/settings",
+      ]) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await expectAccessible(page, path);
+      }
+      if (info.project.name === "desktop") {
+        await checkResizeAndReflow(page, [
+          "/today",
+          "/items",
+          "/ranking",
+          "/review",
+          "/reports",
+          "/help",
+          "/settings",
+          itemUrl,
+        ]);
+        await page.setViewportSize({ width: 1280, height: 800 });
+      }
+
+      await page.goto("/help?welcome=1");
+      await expect(page.getByRole("dialog", { name: "ברוכים הבאים לתנופה" })).toBeVisible();
+      await expectAccessible(page, "welcome dialog");
+      await page.getByRole("button", { name: "דילוג" }).click();
+
+      await page.goto("/today?tour=1");
+      await expect(page.getByRole("dialog", { name: "היום" })).toBeVisible();
+      await expect(page).toHaveURL(/\/today$/);
+      await expect(page).toHaveTitle(/היום/);
+      await expectAccessible(page, "tour");
+      await page.keyboard.press("Escape");
+
+      await page.getByRole("button", { name: "הוספה מהירה" }).first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectAccessible(page, "quick add");
+      await page.keyboard.press("Escape");
+    } finally {
+      await page.goto(itemUrl);
+      await deleteOpenItem(page);
+    }
+  });
+});

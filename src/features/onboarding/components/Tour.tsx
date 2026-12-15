@@ -35,10 +35,12 @@ const GAP = 16;
  * desktop), otherwise below it or above it (mobile); centered when there's no element.
  */
 function placeCard(rect: Rect | null): React.CSSProperties {
+  // no element yet (also while rendering on the server, where there is no window)
+  if (!rect) {
+    return { insetInline: GAP, marginInline: "auto", top: "50%", transform: "translateY(-50%)" };
+  }
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  if (!rect)
-    return { insetInline: GAP, marginInline: "auto", top: "50%", transform: "translateY(-50%)" };
   if (rect.left > CARD_WIDTH + GAP * 2) {
     return {
       right: vw - rect.left + GAP,

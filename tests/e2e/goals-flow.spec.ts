@@ -39,7 +39,7 @@ test("goal progress and overdue tasks", async ({ page }, info) => {
   // Today: the overdue card offers it; add it
   await page.goto("/today");
   const card = page.getByRole("region", { name: /עבר(ה|ו) את תאריך היעד/ });
-  await card.getByRole("button", { name: `הוספת "${task}" להיום` }).click();
+  await card.getByRole("button", { name: `הוסף להיום: "${task}"` }).click();
   const openList = page.getByRole("list", { name: "לעבוד עליהן היום" });
   await expect(openList.getByText(task)).toBeVisible();
   await expect(openList.getByText("באיחור · היעד היה 1.1.2020").first()).toBeVisible();

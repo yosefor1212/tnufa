@@ -43,7 +43,10 @@ export function OverdueTasks({ tasks }: { tasks: PickerTask[] }) {
             <span className="min-w-0">
               <span className="block break-words">{task.title}</span>
               <span className="text-muted flex flex-wrap gap-x-3 text-sm">
-                <Link href={`/items/${task.itemId}`} className="underline-offset-2 hover:underline">
+                <Link
+                  href={`/items/${task.itemId}`}
+                  className="text-ink underline-offset-2 hover:underline"
+                >
                   {task.itemName}
                 </Link>
                 <span className="text-red-700">

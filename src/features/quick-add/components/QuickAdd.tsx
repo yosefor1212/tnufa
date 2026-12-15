@@ -64,7 +64,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
         onClick={() => setOpen(true)}
         aria-label={q.open}
         data-tour="quick-add"
-        className="bg-brand-600 hover:bg-brand-700 fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 z-30 flex size-14 items-center justify-center rounded-full text-white shadow-lg md:hidden print:hidden"
+        className="bg-brand-700 hover:bg-brand-800 fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 z-30 flex size-14 items-center justify-center rounded-full text-white shadow-lg md:hidden print:hidden"
       >
         <PlusIcon width={28} height={28} />
       </button>

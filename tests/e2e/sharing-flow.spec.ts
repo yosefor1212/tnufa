@@ -109,7 +109,7 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
   expect(insertError).not.toBeNull();
 
   // remove the guest: the item is gone for them, also via the API
-  await owner.getByRole("button", { name: "הסרת בודק ב מהפריט" }).click();
+  await owner.getByRole("button", { name: "הסרה מהפריט: בודק ב" }).click();
   await owner.getByRole("button", { name: "כן, להסיר" }).click();
   await expect(owner.getByText("הסרת בודק ב מהפריט")).toBeVisible();
   const { data: visible } = await api.from("items").select("id").eq("id", itemId);

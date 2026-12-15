@@ -57,7 +57,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(doneList.getByText(first)).toHaveCount(0);
 
   // remove from today: gone from the list, still on the item
-  await page.getByRole("button", { name: `הוצאת "${second}" מרשימת היום` }).click();
+  await page.getByRole("button", { name: `הוצאה מ"היום": "${second}"` }).click();
   await expect(openList.getByText(second)).toHaveCount(0);
 
   // complete again, then check the item page and its history
@@ -73,14 +73,14 @@ test("tasks and the today list", async ({ page }, info) => {
   }
 
   // rename and delete a task
-  await page.getByRole("button", { name: `עריכת "${second}"` }).click();
+  await page.getByRole("button", { name: `עריכה: "${second}"` }).click();
   await page.getByRole("textbox", { name: "שם המשימה" }).fill(`${second} (עודכן)`);
   await page.getByRole("button", { name: "שמירה" }).click();
   await expect(
     page.getByRole("checkbox", { name: `סימון "${second} (עודכן)" כהושלמה` }),
   ).toBeVisible();
-  await page.getByRole("button", { name: `עריכת "${second} (עודכן)"` }).click();
-  await page.getByRole("button", { name: `מחיקת "${second} (עודכן)"` }).click();
+  await page.getByRole("button", { name: `עריכה: "${second} (עודכן)"` }).click();
+  await page.getByRole("button", { name: `מחיקה: "${second} (עודכן)"` }).click();
   await page.getByRole("button", { name: "כן, למחוק" }).click();
   await expect(page.getByText("1 מתוך 1 הושלמו")).toBeVisible();
 

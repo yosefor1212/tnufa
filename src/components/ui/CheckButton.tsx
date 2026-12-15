@@ -27,7 +27,7 @@ export function CheckButton({
         className={cn(
           "flex size-7 items-center justify-center rounded-full border-2 transition-colors",
           checked
-            ? "border-brand-600 bg-brand-600 text-white"
+            ? "border-brand-700 bg-brand-700 text-white"
             : "hover:border-brand-600 border-slate-300 bg-white",
         )}
       >

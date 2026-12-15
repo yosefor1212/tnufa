@@ -33,7 +33,7 @@ export function ScorecardSection({ item, canEdit }: { item: ItemRow; canEdit: bo
                   key={n}
                   className={cn(
                     "border-line flex size-11 cursor-pointer items-center justify-center rounded-xl border bg-white text-base font-semibold has-[:focus-visible]:ring-2",
-                    values[key] === n && "bg-brand-600 border-brand-600 text-white",
+                    values[key] === n && "bg-brand-700 border-brand-700 text-white",
                   )}
                 >
                   <input

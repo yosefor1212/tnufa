@@ -4,7 +4,8 @@ import { cn } from "./cn";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-600/50",
+  // brand-700 (not 600): white text on it passes WCAG AA contrast (5:1)
+  primary: "bg-brand-700 text-white hover:bg-brand-800 disabled:bg-brand-700/60",
   secondary: "border border-line bg-white text-ink hover:bg-surface",
   ghost: "text-ink hover:bg-surface",
   danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-600/50",

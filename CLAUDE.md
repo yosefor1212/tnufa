@@ -31,7 +31,7 @@ src/app/            נתיבים בלבד, דקים. עמוד רק מרכיב ר
   (auth)/           login, signup, forgot-password, reset-password
   (app)/            today, items, items/[id], reports, settings (מאחורי התחברות, עם AppShell)
   auth/callback/    סיום קישורי מייל ו־Google
-  legal/            פרטיות ותנאי שימוש
+  legal/            פרטיות, תנאי שימוש והצהרת נגישות (קישור אליהם בתחתית כל עמוד: SiteFooter)
 src/features/<x>/   תחום: components/, actions.ts (server actions), queries.ts, types.ts, index.ts
   tasks/            משימות בדף פריט + פעולות "היום" (addToToday, removeFromToday). בלי queries:
                     הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
@@ -56,7 +56,7 @@ src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תו�
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
-src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן
+src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן (המסמכים המשפטיים ב־he-legal.ts, טיוטות)
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
 supabase/migrations/  כל שינוי בבסיס הנתונים, כקובץ ממוספר חדש
 tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
@@ -78,6 +78,9 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - commit קטן ומוסבר בסוף כל שלב. hook של husky מריץ lint-staged (ESLint + Prettier) לפני כל commit.
 - רכיב לקוח (`"use client"`) לא מייבא index של תחום שיש בו `queries.ts` (`server-only`). לכן ל־`tasks` אין
   queries, ו־`today` מייבא ממנו פעולות.
+- **נגישות (ת"י 5568 / WCAG 2.1 AA):** כל מסך חדש נכנס לבדיקת axe ב־`tests/e2e/a11y.spec.ts`. כפתור ראשי
+  בירוק `brand-700` (לא 600: ניגודיות). תווית לקורא מסך (`aria-label`) מתחילה בטקסט שעל הכפתור ("עריכה: ...").
+  אזור מגע לפחות 44px (`min-h-11`/`size-11`). לא להסתמך על צבע בלבד.
 - תאריכים בתוך טקסט עברי (למשל טווח "13.12–19.12.2026") עוטפים ב־`<bdi dir="ltr">`, אחרת הסדר מתהפך.
 - בדיקות e2e רצות במקביל על אותו חשבון בדיקה. לבדוק רק את מה שהבדיקה עצמה יצרה, לא ספירות כלליות.
 - בדיקות e2e: עזרים משותפים ב־`tests/e2e/helpers.ts`. לאתר אלמנטים לפי role ושם נגיש.
@@ -112,3 +115,5 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
 - [x] שלב 5: עבודה משותפת (הזמנות בקישור/מייל, הרשאות, הסרה ועזיבה, אחראי למשימה, עדכון חי)
 - [x] שלב 6: פוקוס ותקוע (סימון והתראות), הוספה מהירה, ייצוא CSV/JSON והדפסה
 - [x] שלב 7: PWA (manifest, התקנה במסך הבית, דף אופליין), ליטוש לנייד, בדיקות קבלה (`docs/acceptance.md`)
+- [x] שלב 8: מטרות ותאריכי יעד, כרטיס ציון ודירוג, חניה, סיכום שבועי ומייל, הדרכה וטיפים, התראות Push,
+      נגישות ומסמכים משפטיים (ענף `stage-8` עד שה־SQL רץ ב־Supabase)
