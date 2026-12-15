@@ -1,8 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage, SubmitButton, TextField } from "@/components/ui";
+import {
+  Button,
+  FormErrors,
+  SubmitButton,
+  TextAreaField,
+  TextField,
+  useFormAction,
+} from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { updateItemDetails } from "../actions";
 import { LinkifiedText } from "./LinkifiedText";
@@ -10,7 +17,7 @@ import { LinkifiedText } from "./LinkifiedText";
 /** Shows name, description and notes (links clickable); editors can switch to an edit form. */
 export function ItemDetailsSection({ item, canEdit }: { item: ItemRow; canEdit: boolean }) {
   const [editing, setEditing] = useState(false);
-  const [state, action] = useActionState(updateItemDetails.bind(null, item.id), undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(updateItemDetails.bind(null, item.id));
   // After a successful save the page re-renders with a new updated_at, which
   // remounts this component (see `key` in ItemDetailView) and closes the form.
 
@@ -36,13 +43,15 @@ export function ItemDetailsSection({ item, canEdit }: { item: ItemRow; canEdit: 
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
+      <FormErrors result={state} />
       <TextField
         id="name"
         label={he.items.name}
         defaultValue={item.name}
         required
         maxLength={120}
+        error={state?.fieldErrors?.name}
       />
       <TextField
         id="description"
@@ -51,25 +60,15 @@ export function ItemDetailsSection({ item, canEdit }: { item: ItemRow; canEdit: 
         defaultValue={item.description ?? ""}
         maxLength={500}
       />
-      <div className="space-y-1">
-        <label htmlFor="notes" className="block text-sm font-medium">
-          {he.items.notes}
-        </label>
-        <textarea
-          id="notes"
-          name="notes"
-          rows={8}
-          defaultValue={item.notes ?? ""}
-          aria-describedby="notes-hint"
-          className="border-line focus:border-brand-600 focus:ring-brand-600/20 block w-full rounded-xl border bg-white p-3 text-base focus:ring-2 focus:outline-none"
-        />
-        <p id="notes-hint" className="text-muted text-sm">
-          {he.items.notesHint}
-        </p>
-      </div>
-      <FormMessage message={state?.error} />
+      <TextAreaField
+        id="notes"
+        label={he.items.notes}
+        hint={he.items.notesHint}
+        rows={8}
+        defaultValue={item.notes ?? ""}
+      />
       <div className="flex gap-2">
-        <SubmitButton>{he.common.save}</SubmitButton>
+        <SubmitButton pending={pending}>{he.common.save}</SubmitButton>
         <Button variant="secondary" onClick={() => setEditing(false)}>
           {he.common.cancel}
         </Button>

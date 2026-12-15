@@ -8,7 +8,8 @@ import { requireProfile } from "@/features/auth";
 import type { ItemRow } from "@/types/database";
 import { isLocalDate } from "@/lib/dates";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
-import { parseGoalNumber } from "./goals";
+import { fieldErrors, parseNumberInput } from "@/lib/forms";
+import { isMissingColumn } from "@/lib/supabase/missing-column";
 import { SCORE_KEYS, parseScore, scoreColumn } from "./scorecard";
 import type { ActionResult } from "./types";
 
@@ -21,9 +22,13 @@ function refresh(itemId?: string) {
 }
 
 /** Runs an update; RLS/triggers decide. Zero rows updated = no permission. */
-async function updateItem(itemId: string, patch: Partial<ItemRow>): Promise<ActionResult> {
+async function updateItem(
+  itemId: string,
+  patch: Partial<ItemRow>,
+): Promise<(ActionResult & { missingColumn?: boolean }) | undefined> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("items").update(patch).eq("id", itemId).select("id");
+  if (isMissingColumn(error)) return { error: he.common.genericError, missingColumn: true };
   if (error && error.code !== "42501") return { error: he.common.genericError };
   if (error || !data?.length) return { error: he.items.errors.noPermission };
   refresh(itemId);
@@ -33,7 +38,7 @@ async function updateItem(itemId: string, patch: Partial<ItemRow>): Promise<Acti
 export async function createItem(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const name = text(fd, "name").slice(0, 120);
   const type = ITEM_TYPES.find((t) => t === text(fd, "type")) ?? "idea";
-  if (!name) return { error: he.items.errors.nameRequired };
+  if (!name) return { fieldErrors: { "new-name": he.forms.required(he.items.name) } };
 
   const profile = await requireProfile();
   const supabase = await createClient();
@@ -58,7 +63,7 @@ export async function updateItemDetails(
   fd: FormData,
 ): Promise<ActionResult> {
   const name = text(fd, "name").slice(0, 120);
-  if (!name) return { error: he.items.errors.nameRequired };
+  if (!name) return { fieldErrors: { name: he.forms.required(he.items.name) } };
   return updateItem(itemId, {
     name,
     description: optional(text(fd, "description").slice(0, 500)),
@@ -112,41 +117,82 @@ export async function deleteItem(itemId: string): Promise<ActionResult> {
   redirect("/items");
 }
 
-/** Sets the item's goal (text required; target, unit, current and due date optional). */
+/** Validates the goal numbers; errors name the field and say what to write. */
+function goalNumbers(fd: FormData, ids: { target?: string; current: string }) {
+  const g = he.goals;
+  const f = he.forms;
+  const errors: Record<string, string | null> = {};
+  let target: number | null = null;
+  if (ids.target) {
+    const t = parseNumberInput(text(fd, "goal_target"));
+    if (!t.ok) errors[ids.target] = f.numberOnly(g.targetName, "10");
+    else if (t.value !== null && t.value <= 0) errors[ids.target] = f.positive(g.targetName);
+    else target = t.value;
+  }
+  const c = parseNumberInput(text(fd, "goal_current"));
+  let current: number | null = null;
+  if (!c.ok)
+    errors[ids.current] = f.numberOnly(
+      g.current,
+      c.suggestion !== null ? String(c.suggestion) : "25",
+    );
+  else if (c.value !== null && c.value < 0) errors[ids.current] = f.notNegative(g.current);
+  else current = c.value;
+  return { target, current, errors };
+}
+
+/** Sets the item's goal (text required; target, unit, current, note and due date optional). */
 export async function updateGoal(
   itemId: string,
   _prev: ActionResult,
   fd: FormData,
 ): Promise<ActionResult> {
-  const g = he.goals.errors;
   const goalText = text(fd, "goal_text").slice(0, 300);
-  if (!goalText) return { error: g.textRequired };
-  const target = parseGoalNumber(text(fd, "goal_target"));
-  const current = parseGoalNumber(text(fd, "goal_current"));
-  if (Number.isNaN(target) || (target !== null && target <= 0)) return { error: g.number };
-  if (Number.isNaN(current) || (current !== null && current < 0)) return { error: g.number };
+  const { target, current, errors } = goalNumbers(fd, {
+    target: "goal_target",
+    current: "goal_current",
+  });
   const due = text(fd, "goal_due_on");
-  if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
-  return updateItem(itemId, {
+  const found = fieldErrors({
+    goal_text: goalText ? null : he.forms.required(he.goals.text),
+    ...errors,
+    goal_due_on: due && !isLocalDate(due) ? he.forms.invalidDate(he.goals.dueOn) : null,
+  });
+  if (Object.keys(found).length) return { fieldErrors: found };
+  const patch: Partial<ItemRow> = {
     goal_text: goalText,
     goal_target: target,
     goal_unit: optional(text(fd, "goal_unit").slice(0, 30)),
     goal_current: target === null ? null : (current ?? 0),
     goal_due_on: due || null,
-  });
+  };
+  const note = optional(text(fd, "goal_note").slice(0, 200));
+  // Before migration 0015 (goal_note) runs, save without the note.
+  const saved = await updateItem(itemId, { ...patch, goal_note: note });
+  return saved?.missingColumn ? updateItem(itemId, patch) : saved;
 }
 
-/** Quick progress update ("where are we now"). */
+/** Quick progress update ("where are we now"), with an optional note. */
 export async function updateGoalProgress(
   itemId: string,
   _prev: ActionResult,
   fd: FormData,
 ): Promise<ActionResult> {
-  const current = parseGoalNumber(text(fd, "goal_current"));
-  if (current === null || Number.isNaN(current) || current < 0) {
-    return { error: he.goals.errors.number };
+  const { current, errors } = goalNumbers(fd, { current: "goal_progress" });
+  if (current === null && !errors.goal_progress) {
+    errors.goal_progress = he.forms.required(he.goals.current);
   }
-  return updateItem(itemId, { goal_current: current });
+  const found = fieldErrors(errors);
+  if (Object.keys(found).length) return { fieldErrors: found };
+  const patch: Partial<ItemRow> = { goal_current: current };
+  if (fd.has("goal_note")) {
+    const saved = await updateItem(itemId, {
+      ...patch,
+      goal_note: optional(text(fd, "goal_note").slice(0, 200)),
+    });
+    return saved?.missingColumn ? updateItem(itemId, patch) : saved;
+  }
+  return updateItem(itemId, patch);
 }
 
 export async function clearGoal(itemId: string): Promise<ActionResult> {

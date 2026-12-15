@@ -28,8 +28,8 @@ test("settings are saved", async ({ page }) => {
 test("parking settings are saved", async ({ page }) => {
   await login(page);
   await page.goto("/settings");
-  const days = page.getByRole("spinbutton", { name: "ימי חניה לפני שאפשר להפעיל" });
-  const limit = page.getByRole("spinbutton", { name: "מגבלת פריטים פעילים" });
+  const days = page.getByRole("textbox", { name: "ימי חניה לפני שאפשר להפעיל" });
+  const limit = page.getByRole("textbox", { name: "מגבלת פריטים פעילים" });
   await expect(page.getByRole("checkbox", { name: /אחרי מילוי כרטיס הציון/ })).toBeVisible();
   await days.fill("3");
   await limit.fill("5");
@@ -50,8 +50,8 @@ test("focus alert above the focus limit", async ({ page }) => {
   // new items start parked; with 0 parking days they can be activated right away
   const setFocusLimit = async (n: string, parkingDays: string) => {
     await page.goto("/settings");
-    await page.getByRole("spinbutton", { name: "סף פוקוס" }).fill(n);
-    await page.getByRole("spinbutton", { name: "ימי חניה לפני שאפשר להפעיל" }).fill(parkingDays);
+    await page.getByRole("textbox", { name: "סף פוקוס" }).fill(n);
+    await page.getByRole("textbox", { name: "ימי חניה לפני שאפשר להפעיל" }).fill(parkingDays);
     await page.getByRole("button", { name: "שמירה", exact: true }).click();
     await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
   };

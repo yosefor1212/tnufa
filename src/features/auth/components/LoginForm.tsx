@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage, SubmitButton, TextField } from "@/components/ui";
+import {
+  Button,
+  FormErrors,
+  FormMessage,
+  SubmitButton,
+  TextField,
+  useFormAction,
+} from "@/components/ui";
 import { resendConfirmation, signIn } from "../actions";
 import { useHashError } from "./useHashError";
 
@@ -16,14 +23,27 @@ type Props = {
 };
 
 export function LoginForm({ next, initialError, initialNotice, offerResend }: Props) {
-  const [state, action] = useActionState(signIn, undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(signIn);
   const [resendState, resendAction, resending] = useActionState(resendConfirmation, undefined);
   const hashError = useHashError();
-  const error = state?.error ?? hashError ?? initialError;
+  // Errors from the sign-in itself show at the top (FormErrors); these come from the address bar.
+  const linkError = state ? null : (hashError ?? initialError);
+  // The "resend confirmation" button submits the same form to another action.
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    if (submitter?.dataset.resend) {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      startTransition(() => resendAction(fd));
+      return;
+    }
+    onSubmit(e);
+  };
   const showResend = state ? Boolean(state.needsConfirmation) : Boolean(offerResend || hashError);
 
   return (
-    <form action={action} className="space-y-4">
+    <form ref={ref} onSubmit={submit} noValidate className="space-y-4">
+      <FormErrors result={state} />
       <input type="hidden" name="next" value={next ?? ""} />
       <TextField
         id="email"
@@ -33,6 +53,7 @@ export function LoginForm({ next, initialError, initialNotice, offerResend }: Pr
         inputMode="email"
         dir="ltr"
         required
+        error={state?.fieldErrors?.email}
       />
       <TextField
         id="password"
@@ -41,6 +62,7 @@ export function LoginForm({ next, initialError, initialNotice, offerResend }: Pr
         autoComplete="current-password"
         dir="ltr"
         required
+        error={state?.fieldErrors?.password}
       />
       <div className="text-sm">
         <Link href="/forgot-password" className="text-brand-700 underline-offset-2 hover:underline">
@@ -48,15 +70,14 @@ export function LoginForm({ next, initialError, initialNotice, offerResend }: Pr
         </Link>
       </div>
       {!state && !hashError ? <FormMessage tone="success" message={initialNotice} /> : null}
-      <FormMessage message={error} />
+      <FormMessage message={linkError} />
       {showResend ? (
         <div className="space-y-2">
           <Button
             type="submit"
             variant="secondary"
             className="w-full"
-            formAction={resendAction}
-            formNoValidate
+            data-resend="1"
             disabled={resending}
           >
             {resending ? he.common.loading : he.auth.resendConfirmation}
@@ -65,7 +86,7 @@ export function LoginForm({ next, initialError, initialNotice, offerResend }: Pr
           <FormMessage tone="success" message={resendState?.success} />
         </div>
       ) : null}
-      <SubmitButton className="w-full" pendingText={he.common.loading}>
+      <SubmitButton pending={pending} className="w-full" pendingText={he.common.loading}>
         {he.auth.loginButton}
       </SubmitButton>
     </form>

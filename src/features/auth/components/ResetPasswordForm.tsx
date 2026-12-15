@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
 import { he } from "@/lib/i18n/he";
-import { FormMessage, SubmitButton, TextField } from "@/components/ui";
+import { FormErrors, SubmitButton, TextField, useFormAction } from "@/components/ui";
 import { updatePassword } from "../actions";
 
 export function ResetPasswordForm() {
-  const [state, action] = useActionState(updatePassword, undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(updatePassword);
   return (
-    <form action={action} className="space-y-4">
+    <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
+      <FormErrors result={state} />
       <TextField
         id="password"
         type="password"
@@ -17,10 +17,12 @@ export function ResetPasswordForm() {
         autoComplete="new-password"
         dir="ltr"
         minLength={8}
+        error={state?.fieldErrors?.password}
         required
       />
-      <FormMessage message={state?.error} />
-      <SubmitButton className="w-full">{he.auth.resetButton}</SubmitButton>
+      <SubmitButton pending={pending} className="w-full">
+        {he.auth.resetButton}
+      </SubmitButton>
     </form>
   );
 }

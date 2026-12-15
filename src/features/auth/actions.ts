@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getSiteUrl } from "@/lib/env";
+import { fieldErrors } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage, isEmailNotConfirmed, safeNextPath } from "./errors";
@@ -18,7 +19,29 @@ function callbackUrl(next: string): string {
   return `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(next)}`;
 }
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Email + password checks before calling Supabase; errors sit under their fields. */
+function credentialErrors(formData: FormData, opts: { newPassword: boolean }) {
+  const email = field(formData, "email");
+  const password = String(formData.get("password") ?? "");
+  return fieldErrors({
+    email: !email
+      ? he.forms.required(he.auth.email)
+      : EMAIL.test(email)
+        ? null
+        : he.auth.errors.invalidEmail,
+    password: !password
+      ? he.forms.required(he.auth.password)
+      : opts.newPassword && password.length < MIN_PASSWORD
+        ? he.auth.errors.weakPassword
+        : null,
+  });
+}
+
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const invalid = credentialErrors(formData, { newPassword: false });
+  if (Object.keys(invalid).length) return { fieldErrors: invalid };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: field(formData, "email"),
@@ -49,7 +72,11 @@ export async function resendConfirmation(
 
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const password = String(formData.get("password") ?? "");
-  if (password.length < MIN_PASSWORD) return { error: he.auth.errors.weakPassword };
+  const invalid = fieldErrors({
+    displayName: field(formData, "displayName") ? null : he.forms.required(he.auth.displayName),
+    ...credentialErrors(formData, { newPassword: true }),
+  });
+  if (Object.keys(invalid).length) return { fieldErrors: invalid };
   const next = safeNextPath(field(formData, "next"));
 
   const supabase = await createClient();
@@ -81,6 +108,14 @@ export async function requestPasswordReset(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  const email = field(formData, "email");
+  if (!EMAIL.test(email)) {
+    return {
+      fieldErrors: {
+        email: email ? he.auth.errors.invalidEmail : he.forms.required(he.auth.email),
+      },
+    };
+  }
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(field(formData, "email"), {
     redirectTo: callbackUrl("/reset-password"),
@@ -95,7 +130,8 @@ export async function updatePassword(
   formData: FormData,
 ): Promise<AuthFormState> {
   const password = String(formData.get("password") ?? "");
-  if (password.length < MIN_PASSWORD) return { error: he.auth.errors.weakPassword };
+  if (password.length < MIN_PASSWORD)
+    return { fieldErrors: { password: he.auth.errors.weakPassword } };
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: authErrorMessage(error) };

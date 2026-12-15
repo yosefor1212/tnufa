@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { goalStatus, parseGoalNumber } from "@/features/items/goals";
+import { goalStatus } from "@/features/items/goals";
+import { numberInside, parseNumberInput } from "@/lib/forms";
 import { isOverdue } from "@/lib/dates";
 
 const none = {
@@ -8,6 +9,7 @@ const none = {
   goal_current: null,
   goal_unit: null,
   goal_due_on: null,
+  goal_note: null,
 };
 
 describe("goalStatus", () => {
@@ -46,10 +48,14 @@ describe("goalStatus", () => {
 
 describe("parseGoalNumber / isOverdue", () => {
   it("parses numbers with commas, empty is null", () => {
-    expect(parseGoalNumber("1,500")).toBe(1500);
-    expect(parseGoalNumber(" 2.5 ")).toBe(2.5);
-    expect(parseGoalNumber("")).toBeNull();
-    expect(parseGoalNumber("abc")).toBeNaN();
+    expect(parseNumberInput("1,500")).toEqual({ ok: true, value: 1500 });
+    expect(parseNumberInput(" 2.5 ")).toEqual({ ok: true, value: 2.5 });
+    expect(parseNumberInput("2,5")).toEqual({ ok: true, value: 2.5 });
+    expect(parseNumberInput("")).toEqual({ ok: true, value: null });
+    expect(parseNumberInput("abc")).toEqual({ ok: false, suggestion: null });
+    // the reported case: a number written with words → not saved, the number is offered
+    expect(parseNumberInput("25 לידים פוטנציאליים")).toEqual({ ok: false, suggestion: 25 });
+    expect(numberInside("בערך 3.5 אלף")).toBe(3.5);
   });
 
   it("a due date is overdue from the next day", () => {

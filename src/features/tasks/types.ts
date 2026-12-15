@@ -1,6 +1,7 @@
+import type { FormResult } from "@/lib/forms";
 import type { TaskRow } from "@/types/database";
 
-export type TaskActionResult = { error?: string; success?: string } | undefined;
+export type TaskActionResult = FormResult | undefined;
 
 /** What the item page needs to render its task section. */
 export type ItemTasks = {

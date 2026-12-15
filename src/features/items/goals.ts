@@ -4,7 +4,8 @@ import type { ItemRow } from "@/types/database";
 export type GoalFields = Pick<
   ItemRow,
   "goal_text" | "goal_target" | "goal_current" | "goal_unit" | "goal_due_on"
->;
+> &
+  Partial<Pick<ItemRow, "goal_note">>;
 
 export type GoalStatus = {
   text: string;
@@ -14,6 +15,8 @@ export type GoalStatus = {
   target: number | null;
   unit: string;
   dueOn: string | null;
+  /** Free note on where things stand. */
+  note: string | null;
   reached: boolean;
   /** The due date passed and the goal wasn't reached. */
   overdue: boolean;
@@ -33,17 +36,10 @@ export function goalStatus(item: GoalFields, today: LocalDate): GoalStatus | nul
     target,
     unit: item.goal_unit ?? "",
     dueOn: item.goal_due_on,
+    note: item.goal_note ?? null,
     reached,
     overdue: !reached && isOverdue(item.goal_due_on, today),
   };
-}
-
-/** "1,234.5" / "1234" → number; empty → null; anything else → NaN. */
-export function parseGoalNumber(raw: string): number | null {
-  const value = raw.replace(/[,\s]/g, "");
-  if (!value) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : Number.NaN;
 }
 
 export function formatGoalNumber(n: number): string {

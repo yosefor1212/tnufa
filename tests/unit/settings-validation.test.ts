@@ -20,7 +20,7 @@ const valid = {
 
 describe("settings form", () => {
   it("accepts valid values", () => {
-    expect(parseProfileForm(form(valid))).toEqual({
+    expect(parseProfileForm(form(valid)).input).toEqual({
       display_name: "יוסי",
       timezone: "Asia/Jerusalem",
       week_start: 0,
@@ -33,20 +33,27 @@ describe("settings form", () => {
     });
   });
 
-  it("rejects bad values", () => {
-    expect(parseProfileForm(form({ ...valid, timezone: "Nowhere/City" }))).toBeNull();
-    expect(parseProfileForm(form({ ...valid, week_start: "7" }))).toBeNull();
-    expect(parseProfileForm(form({ ...valid, stuck_days: "0" }))).toBeNull();
-    expect(parseProfileForm(form({ ...valid, focus_limit: "2.5" }))).toBeNull();
-    expect(parseProfileForm(form({ ...valid, display_name: "   " }))).toBeNull();
-    expect(parseProfileForm(form({ ...valid, parking_days: "91" }))).toBeNull();
-    expect(parseProfileForm(form({ ...valid, active_limit: "0" }))).toBeNull();
+  it("rejects bad values, each under its own field", () => {
+    const errorsFor = (over: Record<string, string>) =>
+      parseProfileForm(form({ ...valid, ...over })).errors;
+    expect(errorsFor({ timezone: "Nowhere/City" })).toHaveProperty("timezone");
+    expect(errorsFor({ week_start: "7" })).toHaveProperty("week_start");
+    expect(errorsFor({ stuck_days: "0" })).toEqual({
+      stuck_days: 'בשדה סף "תקוע" (ימים) כותבים מספר שלם בין 1 ל־365.',
+    });
+    expect(errorsFor({ focus_limit: "2.5" })).toHaveProperty("focus_limit");
+    expect(errorsFor({ focus_limit: "3 מיזמים" })).toHaveProperty("focus_limit");
+    expect(errorsFor({ display_name: "   " })).toEqual({
+      display_name: 'צריך למלא את השדה "שם תצוגה".',
+    });
+    expect(errorsFor({ parking_days: "91", active_limit: "0" })).toHaveProperty("active_limit");
+    expect(Object.keys(errorsFor({ parking_days: "91", active_limit: "0" }) ?? {})).toHaveLength(2);
   });
 
   it("parking: 0 days is allowed, and an unticked box turns the score rule off", () => {
     const unticked: Record<string, string> = { ...valid, parking_days: "0" };
     delete unticked.parking_score_unlock;
-    expect(parseProfileForm(form(unticked))).toMatchObject({
+    expect(parseProfileForm(form(unticked)).input).toMatchObject({
       parking_days: 0,
       parking_score_unlock: false,
     });

@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, Dialog, FormMessage, cn } from "@/components/ui";
+import {
+  Button,
+  Dialog,
+  FieldError,
+  FormErrors,
+  cn,
+  describedBy,
+  fieldClasses,
+} from "@/components/ui";
+import type { FormResult } from "@/lib/forms";
 import { PlusIcon } from "@/components/ui/icons";
 import { TaskPlanFields } from "@/features/tasks";
 import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
 
 type Mode = "idea" | "task";
 type Saved = { text: string; itemId: string } | null;
-
-const field =
-  "border-line focus:border-brand-600 focus:ring-brand-600/20 block min-h-11 w-full rounded-xl border bg-white px-3 text-base focus:ring-2 focus:outline-none";
 
 /**
  * The "+" button on every screen: a floating button on mobile (`fab`) or a
@@ -27,7 +33,13 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const [itemId, setItemId] = useState("");
   const [target, setTarget] = useState<TaskTarget | null>(null);
   const items = target?.items ?? null;
-  const [error, setError] = useState<string>();
+  const [result, setResult] = useState<FormResult>();
+  const formRef = useRef<HTMLFormElement>(null);
+  const errors = result?.fieldErrors ?? {};
+  // After an error, focus the first field to fix (what was typed stays: the fields are controlled).
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [result]);
   const [saved, setSaved] = useState<Saved>(null);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -40,11 +52,11 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
 
   const close = () => {
     setOpen(false);
-    setError(undefined);
+    setResult(undefined);
   };
   const switchMode = (next: Mode) => {
     setMode(next);
-    setError(undefined);
+    setResult(undefined);
     if (next === "task" && target === null) {
       startTransition(async () => setTarget(await listEditableItems()));
     }
@@ -53,7 +65,9 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const submit = (fd: FormData) =>
     startTransition(async () => {
       const r = mode === "idea" ? await quickAddIdea(text) : await quickAddTask(itemId, fd);
-      if (r.error || !r.itemId) return setError(r.error ?? he.common.genericError);
+      if (r.error || r.fieldErrors || !r.itemId) {
+        return setResult(r.error || r.fieldErrors ? r : { error: he.common.genericError });
+      }
       setSaved({ text: mode === "idea" ? q.ideaSaved : q.taskSaved, itemId: r.itemId });
       setText("");
       close();
@@ -82,6 +96,8 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
       {trigger}
       <Dialog open={open} onClose={close} title={q.title} closeLabel={q.close}>
         <form
+          ref={formRef}
+          noValidate
           className="space-y-4 pb-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -111,13 +127,18 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             items && !items.length ? (
               <p className="text-muted">{q.noItems}</p>
             ) : (
-              <label className="block space-y-1">
-                <span className="text-sm font-medium">{q.itemLabel}</span>
+              <div className="space-y-1">
+                <label htmlFor="quick-item" className="block text-sm font-medium">
+                  {q.itemLabel}
+                </label>
                 <select
+                  id="quick-item"
                   value={itemId}
                   onChange={(e) => setItemId(e.currentTarget.value)}
                   required
-                  className={field}
+                  aria-invalid={errors["quick-item"] ? true : undefined}
+                  aria-describedby={describedBy("quick-item", undefined, errors["quick-item"])}
+                  className={fieldClasses(errors["quick-item"])}
                 >
                   <option value="">{q.chooseItem}</option>
                   {(items ?? []).map((i) => (
@@ -126,17 +147,21 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
                     </option>
                   ))}
                 </select>
-              </label>
+                <FieldError id="quick-item" error={errors["quick-item"]} />
+              </div>
             )
           ) : null}
 
-          <label className="block space-y-1">
-            <span className="text-sm font-medium">
+          <div className="space-y-1">
+            <label htmlFor="quick-title" className="block text-sm font-medium">
               {mode === "idea" ? q.ideaLabel : q.taskLabel}
-            </span>
+            </label>
             <input
               ref={inputRef}
+              id="quick-title"
               name="title"
+              aria-invalid={errors["quick-title"] ? true : undefined}
+              aria-describedby={describedBy("quick-title", undefined, errors["quick-title"])}
               autoFocus
               value={text}
               onChange={(e) => setText(e.currentTarget.value)}
@@ -144,9 +169,10 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
               maxLength={mode === "idea" ? 120 : 200}
               enterKeyHint="done"
               required
-              className={field}
+              className={fieldClasses(errors["quick-title"])}
             />
-          </label>
+            <FieldError id="quick-title" error={errors["quick-title"]} />
+          </div>
           {mode === "task" && target?.items.length ? (
             <details>
               <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
@@ -157,7 +183,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
               </div>
             </details>
           ) : null}
-          <FormMessage message={error} />
+          <FormErrors result={result} />
           <Button type="submit" className="w-full" disabled={pending || !text.trim()}>
             {pending ? he.common.saving : q.save}
           </Button>

@@ -1,12 +1,22 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
-import { formatDate, formatDateTime, isOverdue, todayIn } from "@/lib/dates";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { Button, CheckButton, FormMessage, buttonClasses, cn } from "@/components/ui";
+import {
+  Button,
+  CheckButton,
+  FieldError,
+  FormErrors,
+  FormMessage,
+  TextField,
+  buttonClasses,
+  cn,
+} from "@/components/ui";
 import type { TaskRow } from "@/types/database";
 import { deleteTask, setNextTask, setTaskAssignee, setTaskDone, updateTask } from "../actions";
 import type { TaskActionResult } from "../types";
+import { DueLine } from "./DueLine";
 import { TaskMeta } from "./TaskMeta";
 import { TaskPlanFields } from "./TaskPlanFields";
 import { URGENCY_TONE } from "./UrgencyChip";
@@ -44,6 +54,11 @@ export function TaskItem({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [due, setDue] = useState(task.due_on ?? "");
   const [result, setResult] = useState<TaskActionResult>();
+  const formRef = useRef<HTMLFormElement>(null);
+  // After a validation error, focus the first field to fix (what was typed stays).
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [result]);
 
   const run = (fn: () => Promise<TaskActionResult>, after?: () => void) =>
     startTransition(async () => {
@@ -106,6 +121,8 @@ export function TaskItem({
         <form
           className="bg-surface mb-2 space-y-3 rounded-xl p-3"
           aria-busy={pending}
+          ref={formRef}
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
@@ -115,17 +132,17 @@ export function TaskItem({
             );
           }}
         >
-          <label className="block space-y-1">
-            <span className="text-sm font-medium">{he.tasks.titleLabel}</span>
-            <input
-              name="title"
-              defaultValue={task.title}
-              maxLength={200}
-              required
-              autoFocus
-              className="border-line focus:border-brand-600 block min-h-11 w-full rounded-xl border bg-white px-3 text-base focus:outline-none"
-            />
-          </label>
+          <FormErrors result={result} />
+          <TextField
+            id={`task-title-${task.id}`}
+            name="title"
+            label={he.tasks.titleLabel}
+            defaultValue={task.title}
+            maxLength={200}
+            required
+            autoFocus
+            error={result?.fieldErrors?.[`task-title-${task.id}`]}
+          />
           <div className="space-y-1">
             <label htmlFor={`due-${task.id}`} className="block text-sm font-medium">
               {he.tasks.dueLabel}
@@ -134,6 +151,7 @@ export function TaskItem({
               <input
                 id={`due-${task.id}`}
                 name="due_on"
+                aria-invalid={result?.fieldErrors?.[`due-${task.id}`] ? true : undefined}
                 type="date"
                 value={due}
                 onChange={(e) => setDue(e.currentTarget.value)}
@@ -145,6 +163,7 @@ export function TaskItem({
                 </Button>
               ) : null}
             </span>
+            <FieldError id={`due-${task.id}`} error={result?.fieldErrors?.[`due-${task.id}`]} />
           </div>
           <TaskPlanFields initial={task} today={today} weekStart={weekStart} />
           {members ? (
@@ -231,22 +250,7 @@ export function TaskItem({
           </div>
         </form>
       ) : null}
-      <FormMessage message={result?.error} />
+      {!editing ? <FormMessage message={result?.error} /> : null}
     </li>
-  );
-}
-
-/** "Due: …" under an open task, red once the date has passed. */
-export function DueLine({ dueOn, timeZone }: { dueOn: string; timeZone: string }) {
-  const today = todayIn(timeZone);
-  if (isOverdue(dueOn, today)) {
-    return (
-      <p className="text-sm font-medium text-red-700">{he.tasks.overdue(formatDate(dueOn))}</p>
-    );
-  }
-  return (
-    <p className="text-muted text-sm">
-      {dueOn === today ? he.tasks.dueToday : he.tasks.due(formatDate(dueOn))}
-    </p>
   );
 }

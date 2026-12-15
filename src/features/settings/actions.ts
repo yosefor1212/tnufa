@@ -2,18 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { FormResult } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { parseProfileForm } from "./validation";
 
-export type SettingsFormState = { error?: string; success?: string } | undefined;
+export type SettingsFormState = FormResult | undefined;
 
 export async function updateProfile(
   _prev: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  const input = parseProfileForm(formData);
-  if (!input) return { error: he.settings.invalidValues };
+  const { input, errors } = parseProfileForm(formData);
+  if (errors) return { fieldErrors: errors };
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -31,7 +32,7 @@ export async function deleteAccount(
   formData: FormData,
 ): Promise<SettingsFormState> {
   if (String(formData.get("confirm") ?? "").trim() !== he.settings.deleteConfirmWord) {
-    return { error: he.settings.deleteConfirmMismatch };
+    return { fieldErrors: { confirm: he.settings.deleteConfirmMismatch } };
   }
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_my_account");

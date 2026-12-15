@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { todayIn } from "@/lib/dates";
+import { fieldErrors, type FormResult } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
 import { parsePlanFields, withoutRemind } from "@/lib/planning";
 import { canDo } from "@/lib/permissions";
@@ -9,7 +10,7 @@ import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 
-type Result = { error?: string; itemId?: string };
+type Result = FormResult & { itemId?: string };
 
 function refresh() {
   revalidatePath("/items");
@@ -19,7 +20,7 @@ function refresh() {
 /** New idea with defaults (type idea, stage idea). Stays on the current screen. */
 export async function quickAddIdea(rawName: string): Promise<Result> {
   const name = rawName.trim().slice(0, 120);
-  if (!name) return { error: he.items.errors.nameRequired };
+  if (!name) return { fieldErrors: { "quick-title": he.forms.required(he.quickAdd.ideaLabel) } };
   const profile = await requireProfile();
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -37,8 +38,11 @@ export async function quickAddTask(itemId: string, fd: FormData): Promise<Result
   const title = String(fd.get("title") ?? "")
     .trim()
     .slice(0, 200);
-  if (!title) return { error: he.tasks.errors.titleRequired };
-  if (!/^[0-9a-f-]{36}$/i.test(itemId)) return { error: he.common.genericError };
+  const missing = fieldErrors({
+    "quick-item": /^[0-9a-f-]{36}$/i.test(itemId) ? null : he.forms.required(he.quickAdd.itemLabel),
+    "quick-title": title ? null : he.forms.required(he.quickAdd.taskLabel),
+  });
+  if (Object.keys(missing).length) return { fieldErrors: missing };
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();

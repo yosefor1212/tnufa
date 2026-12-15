@@ -1,4 +1,6 @@
 import { isValidTimeZone } from "@/lib/dates";
+import { fieldErrors, parseNumberInput, type FieldErrors } from "@/lib/forms";
+import { he } from "@/lib/i18n/he";
 
 export type ProfileInput = {
   display_name: string;
@@ -12,43 +14,56 @@ export type ProfileInput = {
   weekly_email: boolean;
 };
 
-function intInRange(raw: FormDataEntryValue | null, min: number, max: number): number | null {
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+/** A whole number in range, or an error that names the field and the allowed range. */
+function wholeNumber(fd: FormData, id: string, label: string, min: number, max: number) {
+  const parsed = parseNumberInput(String(fd.get(id) ?? ""));
+  const ok =
+    parsed.ok &&
+    parsed.value !== null &&
+    Number.isInteger(parsed.value) &&
+    parsed.value >= min &&
+    parsed.value <= max;
+  return ok
+    ? { value: parsed.value as number, error: null }
+    : { value: 0, error: he.forms.wholeBetween(label, min, max) };
 }
 
-/** Parses the settings form. Returns null when any value is invalid. */
-export function parseProfileForm(formData: FormData): ProfileInput | null {
+/** Parses the settings form: the values, or an error for each field that needs fixing. */
+export function parseProfileForm(
+  formData: FormData,
+): { input: ProfileInput; errors?: undefined } | { input?: undefined; errors: FieldErrors } {
+  const t = he.settings;
   const display_name = String(formData.get("display_name") ?? "")
     .trim()
     .slice(0, 80);
   const timezone = String(formData.get("timezone") ?? "");
-  const week_start = intInRange(formData.get("week_start"), 0, 6);
-  const focus_limit = intInRange(formData.get("focus_limit"), 1, 50);
-  const stuck_days = intInRange(formData.get("stuck_days"), 1, 365);
-  const parking_days = intInRange(formData.get("parking_days"), 0, 90);
-  const active_limit = intInRange(formData.get("active_limit"), 1, 50);
-  const parking_score_unlock = formData.get("parking_score_unlock") === "on";
-  if (
-    !display_name ||
-    !isValidTimeZone(timezone) ||
-    week_start === null ||
-    focus_limit === null ||
-    stuck_days === null ||
-    parking_days === null ||
-    active_limit === null
-  ) {
-    return null;
-  }
+  const weekStart = Number(formData.get("week_start"));
+  const focus = wholeNumber(formData, "focus_limit", t.focusLimit, 1, 50);
+  const stuck = wholeNumber(formData, "stuck_days", t.stuckDays, 1, 365);
+  const parking = wholeNumber(formData, "parking_days", t.parkingDays, 0, 90);
+  const active = wholeNumber(formData, "active_limit", t.activeLimit, 1, 50);
+  const errors = fieldErrors({
+    display_name: display_name ? null : he.forms.required(t.displayName),
+    timezone: isValidTimeZone(timezone) ? null : t.invalidValues,
+    week_start:
+      Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6 ? null : t.invalidValues,
+    focus_limit: focus.error,
+    stuck_days: stuck.error,
+    parking_days: parking.error,
+    active_limit: active.error,
+  });
+  if (Object.keys(errors).length) return { errors };
   return {
-    display_name,
-    timezone,
-    week_start,
-    focus_limit,
-    stuck_days,
-    parking_days,
-    parking_score_unlock,
-    active_limit,
-    weekly_email: formData.get("weekly_email") === "on",
+    input: {
+      display_name,
+      timezone,
+      week_start: weekStart,
+      focus_limit: focus.value,
+      stuck_days: stuck.value,
+      parking_days: parking.value,
+      parking_score_unlock: formData.get("parking_score_unlock") === "on",
+      active_limit: active.value,
+      weekly_email: formData.get("weekly_email") === "on",
+    },
   };
 }

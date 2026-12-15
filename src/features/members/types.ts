@@ -1,12 +1,11 @@
+import type { FormResult } from "@/lib/forms";
 import type { MemberRole } from "@/types/database";
 
 export type MembersActionResult =
-  | {
-      error?: string;
-      success?: string;
+  | (FormResult & {
       /** Shown when the invitation email could not be sent: the owner copies it instead. */
       inviteLink?: string;
-    }
+    })
   | undefined;
 
 export type PendingInvite = {

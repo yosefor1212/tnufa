@@ -1,15 +1,23 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, Card, FormMessage, SelectField, SubmitButton, TextField } from "@/components/ui";
+import {
+  Button,
+  Card,
+  FormErrors,
+  SelectField,
+  SubmitButton,
+  TextField,
+  useFormAction,
+} from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
 import { createItem } from "../actions";
 import { ITEM_TYPES } from "../filters";
 
 export function NewItemForm({ startOpen = false }: { startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
-  const [state, action] = useActionState(createItem, undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(createItem);
 
   if (!open) {
     return (
@@ -22,7 +30,8 @@ export function NewItemForm({ startOpen = false }: { startOpen?: boolean }) {
   return (
     <Card className="mb-6 w-full">
       <h2 className="mb-4 text-lg font-semibold">{he.items.addTitle}</h2>
-      <form action={action} className="space-y-4">
+      <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
+        <FormErrors result={state} />
         <TextField
           id="new-name"
           name="name"
@@ -30,6 +39,7 @@ export function NewItemForm({ startOpen = false }: { startOpen?: boolean }) {
           required
           maxLength={120}
           autoFocus
+          error={state?.fieldErrors?.["new-name"]}
         />
         <SelectField id="new-type" name="type" label={he.items.type} defaultValue="idea">
           {ITEM_TYPES.map((t) => (
@@ -45,9 +55,8 @@ export function NewItemForm({ startOpen = false }: { startOpen?: boolean }) {
           hint={he.items.descriptionHint}
           maxLength={500}
         />
-        <FormMessage message={state?.error} />
         <div className="flex gap-2">
-          <SubmitButton>{he.items.create}</SubmitButton>
+          <SubmitButton pending={pending}>{he.items.create}</SubmitButton>
           <Button variant="secondary" onClick={() => setOpen(false)}>
             {he.common.cancel}
           </Button>

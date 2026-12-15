@@ -104,4 +104,17 @@ describe("goals and due dates (stage 8a)", () => {
     const sql = readFileSync("supabase/migrations/20261215000007_goals_and_due_dates.sql", "utf8");
     await expect(db.query(sql)).resolves.toBeDefined();
   });
+  it("a free note on where things stand (max 200 characters)", async () => {
+    const rows = await asUser(db, editor, () =>
+      q("update items set goal_note = '25 לידים פוטנציאליים' where id = $1 returning goal_note", [
+        itemId,
+      ]),
+    );
+    expect(rows).toEqual([{ goal_note: "25 לידים פוטנציאליים" }]);
+    await expect(
+      asUser(db, editor, () =>
+        q("update items set goal_note = repeat('א', 201) where id = $1", [itemId]),
+      ),
+    ).rejects.toThrow(/items_goal_note_length/);
+  });
 });

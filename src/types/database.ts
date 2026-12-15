@@ -92,6 +92,8 @@ export type ItemRow = {
   goal_unit: string | null;
   /** YYYY-MM-DD */
   goal_due_on: string | null;
+  /** Free note on where things stand ("25 לידים"), next to the number. */
+  goal_note: string | null;
   score_need: number | null;
   score_payer: number | null;
   score_cost: number | null;

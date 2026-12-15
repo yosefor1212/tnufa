@@ -1,9 +1,18 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { formatDate, todayIn } from "@/lib/dates";
+import { parseNumberInput } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage, ProgressBar, SubmitButton, TextField } from "@/components/ui";
+import {
+  Button,
+  FormErrors,
+  NumberField,
+  ProgressBar,
+  SubmitButton,
+  TextField,
+  useFormAction,
+} from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { clearGoal, updateGoal, updateGoalProgress } from "../actions";
 import { formatGoalNumber, goalStatus } from "../goals";
@@ -16,61 +25,9 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
   const goal = goalStatus(item, todayIn(timeZone));
   const [editing, setEditing] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const [state, action] = useActionState(updateGoal.bind(null, item.id), undefined);
-  const [progressState, progressAction] = useActionState(
-    updateGoalProgress.bind(null, item.id),
-    undefined,
-  );
   const [pending, startTransition] = useTransition();
 
-  if (editing) {
-    return (
-      <form action={action} className="space-y-4">
-        <TextField
-          id="goal_text"
-          label={g.text}
-          hint={g.textHint}
-          defaultValue={item.goal_text ?? ""}
-          maxLength={300}
-          required
-        />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <TextField
-            id="goal_target"
-            label={g.target}
-            inputMode="decimal"
-            defaultValue={item.goal_target ?? ""}
-          />
-          <TextField
-            id="goal_unit"
-            label={g.unit}
-            hint={g.unitHint}
-            maxLength={30}
-            defaultValue={item.goal_unit ?? ""}
-          />
-          <TextField
-            id="goal_current"
-            label={g.current}
-            inputMode="decimal"
-            defaultValue={item.goal_current ?? ""}
-          />
-        </div>
-        <TextField
-          id="goal_due_on"
-          label={g.dueOn}
-          type="date"
-          defaultValue={item.goal_due_on ?? ""}
-        />
-        <FormMessage message={state?.error} />
-        <div className="flex flex-wrap gap-2">
-          <SubmitButton>{he.common.save}</SubmitButton>
-          <Button variant="secondary" onClick={() => setEditing(false)}>
-            {he.common.cancel}
-          </Button>
-        </div>
-      </form>
-    );
-  }
+  if (editing) return <GoalForm item={item} onCancel={() => setEditing(false)} />;
 
   if (!goal) {
     return (
@@ -103,6 +60,7 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
           </p>
         </div>
       ) : null}
+      {goal.note ? <p className="break-words">{goal.note}</p> : null}
       {goal.reached ? <p className="text-brand-800 font-medium">{g.reached}</p> : null}
       {goal.dueOn ? (
         <p className={goal.overdue ? "font-medium text-red-700" : "text-muted"}>
@@ -111,21 +69,14 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
       ) : null}
 
       {canEdit && goal.target !== null ? (
-        <form action={progressAction} className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <TextField
-              id="goal_progress"
-              name="goal_current"
-              label={g.updateProgress}
-              inputMode="decimal"
-              defaultValue={goal.current}
-              key={goal.current}
-            />
-          </div>
-          <SubmitButton>{he.common.save}</SubmitButton>
-        </form>
+        <ProgressForm
+          key={`${goal.current}|${goal.note}`}
+          itemId={item.id}
+          current={goal.current}
+          note={goal.note}
+          suffix={g.currentOf(formatGoalNumber(goal.target), goal.unit)}
+        />
       ) : null}
-      <FormMessage message={progressState?.error} />
 
       {canEdit ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -151,5 +102,117 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function GoalForm({ item, onCancel }: { item: ItemRow; onCancel: () => void }) {
+  const g = he.goals;
+  const { state, pending, onSubmit, ref } = useFormAction(updateGoal.bind(null, item.id));
+  const errors = state?.fieldErrors ?? {};
+  // "Where are we now" shows the target and unit beside it, as they're typed.
+  const [target, setTarget] = useState(item.goal_target == null ? "" : String(item.goal_target));
+  const [unit, setUnit] = useState(item.goal_unit ?? "");
+  const parsedTarget = parseNumberInput(target);
+  const suffix =
+    parsedTarget.ok && parsedTarget.value
+      ? g.currentOf(formatGoalNumber(parsedTarget.value), unit.trim())
+      : null;
+
+  return (
+    <form ref={ref} onSubmit={onSubmit} className="space-y-4" noValidate>
+      <FormErrors result={state} />
+      <TextField
+        id="goal_text"
+        label={g.text}
+        hint={g.textHint}
+        defaultValue={item.goal_text ?? ""}
+        maxLength={300}
+        required
+        error={errors.goal_text}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <NumberField
+          id="goal_target"
+          label={g.target}
+          defaultValue={item.goal_target}
+          onValueChange={setTarget}
+          error={errors.goal_target}
+        />
+        <TextField
+          id="goal_unit"
+          label={g.unit}
+          hint={g.unitHint}
+          maxLength={30}
+          value={unit}
+          onChange={(e) => setUnit(e.currentTarget.value)}
+        />
+      </div>
+      <NumberField
+        id="goal_current"
+        label={g.current}
+        hint={g.currentHint}
+        defaultValue={item.goal_current}
+        suffix={suffix}
+        error={errors.goal_current}
+      />
+      <TextField
+        id="goal_note"
+        label={g.note}
+        hint={g.noteHint}
+        maxLength={200}
+        defaultValue={item.goal_note ?? ""}
+      />
+      <TextField
+        id="goal_due_on"
+        label={g.dueOn}
+        type="date"
+        defaultValue={item.goal_due_on ?? ""}
+        error={errors.goal_due_on}
+      />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton pending={pending}>{he.common.save}</SubmitButton>
+        <Button variant="secondary" onClick={onCancel}>
+          {he.common.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function ProgressForm({
+  itemId,
+  current,
+  note,
+  suffix,
+}: {
+  itemId: string;
+  current: number;
+  note: string | null;
+  suffix: string;
+}) {
+  const g = he.goals;
+  const { state, pending, onSubmit, ref } = useFormAction(updateGoalProgress.bind(null, itemId));
+  const errors = state?.fieldErrors ?? {};
+  return (
+    <form ref={ref} onSubmit={onSubmit} className="space-y-3" noValidate>
+      <FormErrors result={state} />
+      <NumberField
+        id="goal_progress"
+        name="goal_current"
+        label={g.updateProgress}
+        defaultValue={current}
+        suffix={suffix}
+        error={errors.goal_progress}
+      />
+      <TextField
+        id="goal_progress_note"
+        name="goal_note"
+        label={g.note}
+        hint={g.noteHint}
+        maxLength={200}
+        defaultValue={note ?? ""}
+      />
+      <SubmitButton pending={pending}>{he.common.save}</SubmitButton>
+    </form>
   );
 }

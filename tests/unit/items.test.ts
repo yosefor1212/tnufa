@@ -21,6 +21,7 @@ const baseItem: ItemRow = {
   goal_current: null,
   goal_unit: null,
   goal_due_on: null,
+  goal_note: null,
   score_need: null,
   score_payer: null,
   score_cost: null,

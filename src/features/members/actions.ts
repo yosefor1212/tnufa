@@ -32,10 +32,11 @@ export async function inviteMember(
     .toLowerCase();
   const role = toRole(fd.get("role")) ?? "editor";
   const m = he.members.errors;
-  if (!EMAIL.test(email) || email.length > 254) return { error: m.invalidEmail };
+  if (!EMAIL.test(email) || email.length > 254)
+    return { fieldErrors: { "invite-email": m.invalidEmail } };
 
   const profile = await requireProfile();
-  if (email === profile.email.toLowerCase()) return { error: m.self };
+  if (email === profile.email.toLowerCase()) return { fieldErrors: { "invite-email": m.self } };
   const supabase = await createClient();
 
   const [{ data: item }, { data: members }] = await Promise.all([
@@ -48,7 +49,7 @@ export async function inviteMember(
     ? await supabase.from("profiles").select("email").in("id", ids)
     : { data: [] };
   if ((memberProfiles ?? []).some((p) => p.email.toLowerCase() === email)) {
-    return { error: m.alreadyMember };
+    return { fieldErrors: { "invite-email": m.alreadyMember } };
   }
 
   // A new invitation replaces any earlier pending one for the same address.

@@ -27,6 +27,7 @@ const goal = (dueOn: string, overdue: boolean, reached = false) => ({
   target: 10,
   unit: "",
   dueOn,
+  note: null,
   reached,
   overdue,
 });

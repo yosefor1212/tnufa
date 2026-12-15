@@ -35,9 +35,11 @@ export async function addTask(
   const title = String(fd.get("title") ?? "")
     .trim()
     .slice(0, MAX_TITLE);
-  if (!title) return { error: he.tasks.errors.titleRequired };
+  if (!title) return { fieldErrors: { "new-task": he.forms.required(he.tasks.titleLabel) } };
   const due = String(fd.get("due_on") ?? "").trim();
-  if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
+  if (due && !isLocalDate(due)) {
+    return { fieldErrors: { "new-task-due": he.forms.invalidDate(he.tasks.dueLabel) } };
+  }
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
@@ -67,9 +69,13 @@ export async function updateTask(taskId: string, fd: FormData): Promise<TaskActi
   const title = String(fd.get("title") ?? "")
     .trim()
     .slice(0, MAX_TITLE);
-  if (!title) return { error: he.tasks.errors.titleRequired };
+  if (!title) {
+    return { fieldErrors: { [`task-title-${taskId}`]: he.forms.required(he.tasks.titleLabel) } };
+  }
   const due = String(fd.get("due_on") ?? "").trim();
-  if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
+  if (due && !isLocalDate(due)) {
+    return { fieldErrors: { [`due-${taskId}`]: he.forms.invalidDate(he.tasks.dueLabel) } };
+  }
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();

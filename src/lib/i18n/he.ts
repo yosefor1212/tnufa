@@ -1,6 +1,9 @@
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
 
+/** A field name in quotes, unless it already has some (סף "תקוע"). */
+const quoted = (label: string) => (label.includes('"') ? label : `"${label}"`);
+
 /**
  * Every user-facing text in the app. Components import from here only.
  */
@@ -600,6 +603,12 @@ export const he = {
     unit: "יחידה (לא חובה)",
     unitHint: "למשל: לקוחות, ₪, הרשמות",
     current: "איפה אנחנו עכשיו",
+    targetName: "יעד מספרי",
+    currentOf: (target: string, unit: string) =>
+      unit ? `מתוך ${target} ${unit}` : `מתוך ${target}`,
+    currentHint: 'רק מספר. טקסט חופשי כותבים ב"הערה למצב".',
+    note: "הערה למצב (לא חובה)",
+    noteHint: 'למשל: "25 לידים פוטנציאליים, 3 בשיחות"',
     dueOn: "תאריך יעד למטרה (לא חובה)",
     updateProgress: "עדכון התקדמות",
     progressLabel: "התקדמות במטרה",
@@ -817,6 +826,19 @@ export const he = {
     itemReportLink: "דוח הפריט",
   },
   comingSoon: "בקרוב",
+  forms: {
+    summary: (n: number) => `יש ${n} שדות לתקן:`,
+    required: (label: string) => `צריך למלא את השדה ${quoted(label)}.`,
+    numberOnly: (label: string, example: string) =>
+      `בשדה ${quoted(label)} כותבים רק מספר, למשל ${example}.`,
+    positive: (label: string) => `בשדה ${quoted(label)} צריך מספר גדול מ־0.`,
+    notNegative: (label: string) => `בשדה ${quoted(label)} צריך מספר, 0 או יותר.`,
+    wholeBetween: (label: string, min: number, max: number) =>
+      `בשדה ${quoted(label)} כותבים מספר שלם בין ${min} ל־${max}.`,
+    invalidDate: (label: string) => `התאריך בשדה ${quoted(label)} לא תקין.`,
+    useNumber: (n: string) => `להשתמש רק ב־${n}`,
+    numberFound: (text: string) => `כתבת "${text}". אפשר לקחת רק את המספר:`,
+  },
   errors: {
     title: "משהו השתבש",
     body: "לא הצלחנו לטעון את הנתונים. נסו שוב, ואם זה חוזר, צאו והיכנסו מחדש.",

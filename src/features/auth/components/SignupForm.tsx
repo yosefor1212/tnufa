@@ -1,21 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
 import { he } from "@/lib/i18n/he";
-import { FormMessage, SubmitButton, TextField } from "@/components/ui";
+import { FormErrors, FormMessage, SubmitButton, TextField, useFormAction } from "@/components/ui";
 import { signUp } from "../actions";
 
 export function SignupForm({ next, email }: { next?: string; email?: string }) {
-  const [state, action] = useActionState(signUp, undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(signUp);
   if (state?.success) return <FormMessage tone="success" message={state.success} />;
   return (
-    <form action={action} className="space-y-4">
+    <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
+      <FormErrors result={state} />
       <input type="hidden" name="next" value={next ?? ""} />
       <TextField
         id="displayName"
         label={he.auth.displayName}
         autoComplete="name"
+        error={state?.fieldErrors?.displayName}
         required
         maxLength={80}
       />
@@ -27,6 +28,7 @@ export function SignupForm({ next, email }: { next?: string; email?: string }) {
         inputMode="email"
         dir="ltr"
         defaultValue={email}
+        error={state?.fieldErrors?.email}
         required
       />
       <TextField
@@ -37,10 +39,10 @@ export function SignupForm({ next, email }: { next?: string; email?: string }) {
         autoComplete="new-password"
         dir="ltr"
         minLength={8}
+        error={state?.fieldErrors?.password}
         required
       />
-      <FormMessage message={state?.error} />
-      <SubmitButton className="w-full" pendingText={he.common.loading}>
+      <SubmitButton pending={pending} className="w-full" pendingText={he.common.loading}>
         {he.auth.signupButton}
       </SubmitButton>
       <p className="text-muted text-center text-sm">

@@ -1,8 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { FormMessage, SubmitButton } from "@/components/ui";
+import {
+  FieldError,
+  FormErrors,
+  SubmitButton,
+  describedBy,
+  fieldClasses,
+  useFormAction,
+} from "@/components/ui";
 import { addTask } from "../actions";
 import { TaskPlanFields } from "./TaskPlanFields";
 
@@ -15,9 +22,9 @@ export function AddTaskForm({
   today: string;
   weekStart: number;
 }) {
-  const [state, action] = useActionState(addTask.bind(null, itemId), undefined);
-  const formRef = useRef<HTMLFormElement>(null);
+  const { state, pending, onSubmit, ref } = useFormAction(addTask.bind(null, itemId));
   const inputRef = useRef<HTMLInputElement>(null);
+  const errors = state?.fieldErrors ?? {};
   // Remounts the planning fields after a save, so they start empty again.
   const [round, setRound] = useState(0);
   const [seen, setSeen] = useState(state);
@@ -26,16 +33,17 @@ export function AddTaskForm({
     if (state?.success) setRound(round + 1);
   }
 
-  // After a successful add: clear the field and keep focus there for the next task.
+  // After a successful add (only then): clear the form and keep focus for the next task.
   useEffect(() => {
     if (state?.success) {
-      formRef.current?.reset();
+      ref.current?.reset();
       inputRef.current?.focus();
     }
-  }, [state]);
+  }, [state, ref]);
 
   return (
-    <form ref={formRef} action={action} className="space-y-2">
+    <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-2">
+      <FormErrors result={state} />
       <div className="flex gap-2">
         <label htmlFor="new-task" className="sr-only">
           {he.tasks.addLabel}
@@ -47,27 +55,35 @@ export function AddTaskForm({
           placeholder={he.tasks.addPlaceholder}
           maxLength={200}
           required
-          className="border-line focus:border-brand-600 focus:ring-brand-600/20 block min-h-11 min-w-0 flex-1 rounded-xl border bg-white px-3 text-base focus:ring-2 focus:outline-none"
+          aria-invalid={errors["new-task"] ? true : undefined}
+          aria-describedby={describedBy("new-task", undefined, errors["new-task"])}
+          className={fieldClasses(errors["new-task"], "min-w-0 flex-1")}
         />
-        <SubmitButton>{he.tasks.add}</SubmitButton>
+        <SubmitButton pending={pending}>{he.tasks.add}</SubmitButton>
       </div>
-      <details className="group">
+      <FieldError id="new-task" error={errors["new-task"]} />
+      <details className="group" open={errors["new-task-due"] ? true : undefined}>
         <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
           {he.planning.moreOptions}
         </summary>
         <div className="space-y-4 pt-2">
-          <label className="block space-y-1">
-            <span className="text-sm font-medium">{he.tasks.dueOptional}</span>
+          <div className="space-y-1">
+            <label htmlFor="new-task-due" className="block text-sm font-medium">
+              {he.tasks.dueOptional}
+            </label>
             <input
+              id="new-task-due"
               type="date"
               name="due_on"
-              className="border-line block min-h-11 rounded-xl border bg-white px-3 text-base"
+              aria-invalid={errors["new-task-due"] ? true : undefined}
+              aria-describedby={describedBy("new-task-due", undefined, errors["new-task-due"])}
+              className={fieldClasses(errors["new-task-due"], "w-auto")}
             />
-          </label>
+            <FieldError id="new-task-due" error={errors["new-task-due"]} />
+          </div>
           <TaskPlanFields key={round} today={today} weekStart={weekStart} />
         </div>
       </details>
-      <FormMessage message={state?.error} />
     </form>
   );
 }

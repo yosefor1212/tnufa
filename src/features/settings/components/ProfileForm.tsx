@@ -1,24 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
 import { COMMON_TIMEZONES } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { FormMessage, SelectField, SubmitButton, TextField } from "@/components/ui";
+import {
+  FormErrors,
+  FormMessage,
+  NumberField,
+  SelectField,
+  SubmitButton,
+  TextField,
+  useFormAction,
+} from "@/components/ui";
 import type { ProfileRow } from "@/types/database";
 import { updateProfile } from "../actions";
 
 export function ProfileForm({ profile }: { profile: ProfileRow }) {
-  const [state, action] = useActionState(updateProfile, undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(updateProfile);
   const zones: string[] = [...COMMON_TIMEZONES];
   if (!zones.includes(profile.timezone)) zones.unshift(profile.timezone);
 
   return (
-    <form action={action} className="space-y-4">
+    <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
+      <FormErrors result={state} />
       <TextField
         id="display_name"
         label={he.settings.displayName}
         defaultValue={profile.display_name}
         required
+        error={state?.fieldErrors?.display_name}
         maxLength={80}
       />
       <TextField
@@ -51,41 +60,32 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
           </option>
         ))}
       </SelectField>
-      <TextField
+      <NumberField
         id="focus_limit"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={50}
         label={he.settings.focusLimit}
         hint={he.settings.focusLimitHint}
         defaultValue={profile.focus_limit}
         required
+        error={state?.fieldErrors?.focus_limit}
       />
-      <TextField
+      <NumberField
         id="stuck_days"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={365}
         label={he.settings.stuckDays}
         hint={he.settings.stuckDaysHint}
         defaultValue={profile.stuck_days}
         required
+        error={state?.fieldErrors?.stuck_days}
       />
       <fieldset className="border-line space-y-4 rounded-xl border p-4">
         <legend className="px-1 font-semibold">{he.settings.parkingSection}</legend>
         <p className="text-muted text-sm">{he.settings.parkingIntro}</p>
-        <TextField
+        <NumberField
           id="parking_days"
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={90}
           label={he.settings.parkingDays}
           hint={he.settings.parkingDaysHint}
           defaultValue={profile.parking_days}
           required
+          error={state?.fieldErrors?.parking_days}
         />
         <label className="flex min-h-11 items-center gap-3">
           <input
@@ -96,16 +96,13 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
           />
           {he.settings.parkingScoreUnlock}
         </label>
-        <TextField
+        <NumberField
           id="active_limit"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={50}
           label={he.settings.activeLimit}
           hint={he.settings.activeLimitHint}
           defaultValue={profile.active_limit}
           required
+          error={state?.fieldErrors?.active_limit}
         />
       </fieldset>
       <label className="flex min-h-11 items-center gap-3">
@@ -117,9 +114,8 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
         />
         {he.settings.weeklyEmail}
       </label>
-      <FormMessage message={state?.error} />
       <FormMessage tone="success" message={state?.success} />
-      <SubmitButton>{he.common.save}</SubmitButton>
+      <SubmitButton pending={pending}>{he.common.save}</SubmitButton>
     </form>
   );
 }

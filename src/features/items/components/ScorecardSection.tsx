@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button, FormMessage, ProgressBar, SubmitButton, cn } from "@/components/ui";
+import { Button, cn, FormErrors, ProgressBar, SubmitButton, useFormAction } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { saveScorecard } from "../actions";
 import { MAX_TOTAL, SCORE_KEYS, scorecard, type ScoreKey } from "../scorecard";
@@ -15,11 +15,12 @@ export function ScorecardSection({ item, canEdit }: { item: ItemRow; canEdit: bo
   const card = scorecard(item);
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState(card.values);
-  const [state, action] = useActionState(saveScorecard.bind(null, item.id), undefined);
+  const { state, pending, onSubmit, ref } = useFormAction(saveScorecard.bind(null, item.id));
 
   if (editing) {
     return (
-      <form action={action} className="space-y-5">
+      <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-5">
+        <FormErrors result={state} />
         <p className="text-muted">
           {s.intro} {s.scaleLow}, {s.scaleHigh}.
         </p>
@@ -60,9 +61,8 @@ export function ScorecardSection({ item, canEdit }: { item: ItemRow; canEdit: bo
             </div>
           </fieldset>
         ))}
-        <FormMessage message={state?.error} />
         <div className="flex flex-wrap gap-2">
-          <SubmitButton>{he.common.save}</SubmitButton>
+          <SubmitButton pending={pending}>{he.common.save}</SubmitButton>
           <Button
             variant="secondary"
             onClick={() => {

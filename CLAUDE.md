@@ -88,6 +88,9 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - בדיקות e2e רצות במקביל על אותו חשבון בדיקה. לבדוק רק את מה שהבדיקה עצמה יצרה, לא ספירות כלליות.
 - בדיקות e2e: עזרים משותפים ב־`tests/e2e/helpers.ts`. לאתר אלמנטים לפי role ושם נגיש.
   `login()` מדלג על מסך הפתיחה אם הוא מופיע (חשבון חדש). בכניסה בדרך אחרת קוראים ל־`dismissWelcome()`.
+- **טפסים:** כל טופס עם server action עובר דרך `useFormAction` (לא `action={...}` ישירות, זה מוחק קלט).
+  שגיאות לפי שדה (`fieldErrors`, `error` ב־TextField/NumberField), סיכום ב־`FormErrors`, מספרים ב־`NumberField`.
+  טופס חדש נכנס ל־`tests/e2e/form-errors.spec.ts`.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
 ## פקודות

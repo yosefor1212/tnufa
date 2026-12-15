@@ -1,6 +1,17 @@
 export { Button, buttonClasses } from "./Button";
 export { SubmitButton } from "./SubmitButton";
-export { TextField, SelectField } from "./Field";
+export {
+  TextField,
+  SelectField,
+  TextAreaField,
+  FieldError,
+  FieldShell,
+  describedBy,
+  fieldClasses,
+} from "./Field";
+export { NumberField } from "./NumberField";
+export { FormErrors } from "./FormErrors";
+export { useFormAction } from "./useFormAction";
 export { Card } from "./Card";
 export { FormMessage } from "./FormMessage";
 export { EmptyState } from "./EmptyState";

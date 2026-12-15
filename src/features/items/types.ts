@@ -1,3 +1,4 @@
+import type { FormResult } from "@/lib/forms";
 import type { GoalStatus } from "./goals";
 import type { ParkingStatus } from "./parking";
 import type {
@@ -62,4 +63,4 @@ export type ParkingInfo = {
   activeLimit: number;
 };
 
-export type ActionResult = { error?: string; success?: string } | undefined;
+export type ActionResult = FormResult | undefined;
