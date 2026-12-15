@@ -13,6 +13,8 @@ export type ItemStage = "idea" | "validating" | "building" | "active";
 export type MemberRole = "owner" | "editor" | "viewer";
 export type TaskStatus = "open" | "done";
 export type TaskUrgency = "urgent" | "medium" | "general";
+/** 11b: what a task is. Missing before migration 0023 (then: "task"). */
+export type TaskKind = "task" | "meeting" | "reminder";
 export type TaskRemind = "at" | "before10" | "before15" | "morning";
 export type ItemEventKind =
   | "create"
@@ -237,6 +239,7 @@ export type TaskRow = {
   recurrence?: Json | null;
   series_id?: string | null;
   prev_task_id?: string | null;
+  kind?: TaskKind;
   created_at: Timestamp;
 };
 

@@ -67,3 +67,25 @@ describe("recurring tasks (0022)", () => {
     await expect(insertNext()).rejects.toThrow(/duplicate key/);
   });
 });
+
+describe("task kind (0023)", () => {
+  it("defaults to a task and accepts only known kinds", async () => {
+    const { rows } = await asUser(db, owner, () =>
+      db.query<{ kind: string }>(
+        "insert into tasks (item_id, title) values ($1, 'x') returning kind",
+        [itemId],
+      ),
+    );
+    expect(rows[0].kind).toBe("task");
+    await asUser(db, owner, () =>
+      db.query("insert into tasks (item_id, title, kind) values ($1, 'פגישה', 'meeting')", [
+        itemId,
+      ]),
+    );
+    await expect(
+      asUser(db, owner, () =>
+        db.query("insert into tasks (item_id, title, kind) values ($1, 'x', 'party')", [itemId]),
+      ),
+    ).rejects.toThrow(/tasks_kind_valid/);
+  });
+});

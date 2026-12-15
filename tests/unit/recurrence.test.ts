@@ -6,6 +6,7 @@ import {
   type Recurrence,
 } from "@/lib/planning/recurrence";
 import { parseRecurrenceFields, recurrenceLabel } from "@/lib/planning/recurrence-form";
+import { parseTaskKind } from "@/lib/planning/kind";
 
 const base = (over: Partial<Recurrence>): Recurrence => ({
   freq: "daily",
@@ -163,5 +164,13 @@ describe("repeat fields of a task form (11a)", () => {
     expect(recurrenceLabel(base({ freq: "monthly", monthDay: 15 }))).toBe("כל חודש ב־15 בחודש");
     expect(recurrenceLabel(base({ freq: "yearly" }))).toBe("כל שנה ב־15.12");
     expect(recurrenceLabel(base({ times: ["08:00", "20:00"] }))).toBe("כל יום · 2 פעמים ביום");
+  });
+});
+
+describe("task kind (11b)", () => {
+  it("reads the form's kind", () => {
+    expect(parseTaskKind("meeting")).toBe("meeting");
+    expect(parseTaskKind("party")).toBe("task");
+    expect(parseTaskKind(null)).toBe("task");
   });
 });

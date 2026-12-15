@@ -185,4 +185,12 @@ export const hePlanning = {
       return text;
     },
   },
+  kind: {
+    legend: "סוג",
+    task: "משימה",
+    meeting: "פגישה",
+    reminder: "תזכורת",
+    /** shown with the word, never alone */
+    symbol: { task: "", meeting: "👥", reminder: "🔔" } as Record<string, string>,
+  },
 };

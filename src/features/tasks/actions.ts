@@ -6,7 +6,7 @@ import { he } from "@/lib/i18n/he";
 import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
-import { parsePlanFields, parseRecurrence, withoutRemind } from "@/lib/planning";
+import { parsePlanFields, parseRecurrence, parseTaskKind, withoutRemind } from "@/lib/planning";
 import { isMissingColumn } from "@/lib/supabase/missing-column";
 import { createNextOccurrence, removeNextOccurrence, repeatFields } from "./recurring";
 import type { TaskActionResult } from "./types";
@@ -27,6 +27,15 @@ function outcome(error: DbError, rows: unknown[] | null): TaskActionResult | nul
   if (error && error.code !== "42501") return { error: he.common.genericError };
   if (error || !rows?.length) return { error: he.tasks.errors.noPermission };
   return null;
+}
+
+/** The kind (11b) goes in its own update, so a database without it (before 0023) still saves the rest. */
+async function saveKind(taskId: string, fd: FormData, isNew: boolean) {
+  if (!fd.has("kind")) return;
+  const kind = parseTaskKind(fd.get("kind"));
+  if (isNew && kind === "task") return;
+  const supabase = await createClient();
+  await supabase.from("tasks").update({ kind }).eq("id", taskId);
 }
 
 export async function addTask(
@@ -58,6 +67,7 @@ export async function addTask(
     if (isMissingColumn(error)) return { error: he.planning.recurrence.notReady };
     const failed = outcome(error, data);
     if (failed) return failed;
+    await saveKind(data![0].id, fd, true);
     refresh(itemId);
     return { success: he.common.saved };
   }
@@ -77,6 +87,7 @@ export async function addTask(
   ]);
   const failed = outcome(error, data);
   if (failed) return failed;
+  await saveKind(data![0].id, fd, true);
   refresh(itemId);
   return { success: he.common.saved };
 }
@@ -120,6 +131,7 @@ export async function updateTask(taskId: string, fd: FormData): Promise<TaskActi
   ]);
   const failed = outcome(error, data);
   if (failed) return failed;
+  await saveKind(taskId, fd, false);
   refresh(data?.[0]?.item_id);
   revalidatePath("/reports");
   return { success: he.common.saved };

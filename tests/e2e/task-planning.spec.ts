@@ -66,3 +66,25 @@ test("urgency, day, hour and duration", async ({ page }, info) => {
 
   await deleteOpenItem(page);
 });
+
+test("a task can be a meeting or a reminder (11b)", async ({ page }, info) => {
+  const stamp = `${info.project.name} ${Date.now()}`;
+  const title = `מפגש ${stamp}`;
+  await login(page);
+  await createIdea(page, `סוגים ${stamp}`);
+  await page.getByRole("textbox", { name: "הוספת משימה" }).fill(title);
+  await page.getByText("עוד אפשרויות").click();
+  const kind = page.getByRole("group", { name: "סוג" });
+  await expect(kind.getByRole("radio", { name: "משימה" })).toBeChecked();
+  await chip(kind, "פגישה").click();
+  await page.getByRole("button", { name: "הוספה", exact: true }).click();
+  const list = page.getByRole("list", { name: "משימות" });
+  const row = list.getByRole("listitem").filter({ hasText: title });
+  await expect(row).toContainText("פגישה");
+
+  await page.getByRole("button", { name: `עריכה: "${title}"` }).click();
+  await chip(row.getByRole("group", { name: "סוג" }), "תזכורת").click();
+  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await expect(row).toContainText("תזכורת");
+  await deleteOpenItem(page);
+});

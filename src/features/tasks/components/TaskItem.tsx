@@ -19,6 +19,7 @@ import type { TaskActionResult } from "../types";
 import { DueLine } from "./DueLine";
 import { TaskMeta } from "./TaskMeta";
 import { parseRecurrence } from "@/lib/planning";
+import { KindField } from "./KindField";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskPlanFields } from "./TaskPlanFields";
 import { URGENCY_TONE } from "./UrgencyChip";
@@ -167,6 +168,7 @@ export function TaskItem({
             </span>
             <FieldError id={`due-${task.id}`} error={result?.fieldErrors?.[`due-${task.id}`]} />
           </div>
+          <KindField initial={task.kind} />
           <TaskPlanFields initial={task} today={today} weekStart={weekStart} />
           <RecurrenceFields
             suffix={task.id}

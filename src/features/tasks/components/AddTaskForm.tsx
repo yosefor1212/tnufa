@@ -11,6 +11,7 @@ import {
   useFormAction,
 } from "@/components/ui";
 import { addTask } from "../actions";
+import { KindField } from "./KindField";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskPlanFields } from "./TaskPlanFields";
 
@@ -85,6 +86,7 @@ export function AddTaskForm({
             />
             <FieldError id="new-task-due" error={errors["new-task-due"]} />
           </div>
+          <KindField key={`k${round}`} />
           <TaskPlanFields key={round} today={today} weekStart={weekStart} />
           <RecurrenceFields key={`r${round}`} suffix="new" errors={errors} />
         </div>

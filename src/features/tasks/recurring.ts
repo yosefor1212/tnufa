@@ -49,6 +49,7 @@ export async function createNextOccurrence(
     duration_min: rule.template.duration_min,
     remind: rule.template.remind,
     assignee_id: task.assignee_id,
+    kind: task.kind ?? "task",
     scheduled_on: next.date,
     scheduled_at: next.time,
     recurrence: task.recurrence as Json,
