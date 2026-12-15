@@ -8,7 +8,17 @@ import {
   recurrenceLabel,
   scheduleLabel,
 } from "@/lib/planning";
+import { BellIcon, ClockIcon, RepeatIcon } from "@/components/ui/icons";
 import { UrgencyChip } from "./UrgencyChip";
+
+function IconNote({ Icon, text }: { Icon: typeof BellIcon; text: string }) {
+  return (
+    <span className="text-ink inline-flex items-center" title={text}>
+      <Icon className="size-4" />
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
 
 /** Urgency chip, the planned day and hour, and the duration, under a task title. */
 export function TaskMeta({
@@ -45,14 +55,22 @@ export function TaskMeta({
         </span>
       ) : null}
       {task.urgency ? <UrgencyChip urgency={task.urgency} /> : null}
-      {when ? <span>{when}</span> : null}
-      {task.duration_min ? <span>{he.planning.duration.minutes(task.duration_min)}</span> : null}
-      {task.remind && task.scheduled_on ? <span>{r.on(r[task.remind])}</span> : null}
-      {rule ? (
-        <span>
-          <span aria-hidden="true">↻ </span>
-          {he.planning.recurrence.badge}: {recurrenceLabel(rule)}
+      {when ? (
+        <span className="inline-flex items-center gap-1">
+          <ClockIcon className="size-4 shrink-0" />
+          {when}
         </span>
+      ) : null}
+      {task.duration_min ? <span>{he.planning.duration.minutes(task.duration_min)}</span> : null}
+      {/* 17ג: reminder and repeat as small icons; the words stay for screen readers and on hover */}
+      {task.remind && task.scheduled_on ? (
+        <IconNote Icon={BellIcon} text={r.on(r[task.remind])} />
+      ) : null}
+      {rule ? (
+        <IconNote
+          Icon={RepeatIcon}
+          text={`${he.planning.recurrence.badge}: ${recurrenceLabel(rule)}`}
+        />
       ) : null}
       {progress ? (
         <span>

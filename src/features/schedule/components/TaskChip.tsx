@@ -40,7 +40,7 @@ export function TaskChip({
         "bg-brand-50 border-line flex min-w-0 items-start gap-1 overflow-hidden rounded-lg border border-s-4 py-0.5 ps-2 pe-0.5 text-sm",
         task.urgency ? TONE[task.urgency] : "border-s-brand-700",
         draggable && "cursor-grab touch-none select-none",
-        task.done && "opacity-70",
+        task.done && "bg-white",
         className,
       )}
     >

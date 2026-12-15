@@ -122,7 +122,9 @@ test.describe("signed in", () => {
       await page.getByRole("button", { name: 'עריכה: "משימה לבדיקת נגישות"' }).click();
       await expect(page.getByRole("dialog", { name: "עריכת משימה" })).toBeVisible();
       await expectAccessible(page, "task edit dialog");
-      await page.keyboard.press("Escape");
+      const editDialog = page.getByRole("dialog", { name: "עריכת משימה" });
+      await editDialog.getByRole("button", { name: "ביטול" }).click();
+      await expect(editDialog).toBeHidden();
       for (const tab of ["פרטים ומטרה", "שיתוף", "היסטוריה"]) {
         await openTab(page, tab);
         await expectAccessible(page, `item page, ${tab}`);

@@ -1,5 +1,6 @@
 import { he } from "@/lib/i18n/he";
-import { Card, EmptyState, PageHeader } from "@/components/ui";
+import Link from "next/link";
+import { Card, EmptyState, PageHeader, buttonClasses } from "@/components/ui";
 import { listEditableItems } from "../actions";
 import { parseShared } from "../share";
 import { ShareForm } from "./ShareForm";
@@ -13,7 +14,15 @@ export async function ShareView({ params }: { params: Params }) {
     return (
       <div className="space-y-5">
         <PageHeader title={s.title} />
-        <EmptyState title={s.empty} body={s.emptyBody} />
+        <EmptyState
+          title={s.empty}
+          body={s.emptyBody}
+          action={
+            <Link href="/today" className={buttonClasses("secondary")}>
+              {he.items.emptyGoToToday}
+            </Link>
+          }
+        />
       </div>
     );
   }

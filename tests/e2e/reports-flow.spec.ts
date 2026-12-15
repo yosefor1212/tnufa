@@ -46,6 +46,12 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
   await expect(changes.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
   await expect(changes.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
   const reportUrl = page.url();
+  // 17ג: the week has a bar chart, with words and a table beside it
+  await page.getByRole("navigation", { name: "תקופה" }).getByRole("link", { name: "שבוע" }).click();
+  await expect(page.getByRole("heading", { name: "לפי ימים" })).toBeVisible();
+  await expect(page.getByTestId("chart-summary")).toContainText('סה"כ');
+  await page.getByText("הצגה כטבלה").click();
+  await expect(page.getByRole("table")).toBeVisible();
 
   // "my report" for this week includes it too, with the per-item line
   await page

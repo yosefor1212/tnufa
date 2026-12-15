@@ -47,6 +47,8 @@ test("tasks and the today list", async ({ page }, info) => {
   const openList = page.getByRole("list", { name: "לעבוד עליהן היום" });
   await expect(openList.getByText(first)).toBeVisible();
   await expect(openList.getByRole("link", { name })).toBeVisible();
+  // 17ג: "next up" at the top
+  await expect(page.getByRole("region", { name: "הבא בתור" })).toBeVisible();
   await page.getByRole("button", { name: "הוסף להיום" }).click();
   const dialog = page.getByRole("dialog", { name: "הוספת משימות להיום" });
   await dialog.getByRole("checkbox", { name: new RegExp(second) }).check();

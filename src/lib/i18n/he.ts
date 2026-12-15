@@ -201,6 +201,23 @@ export const he = {
         evening: "ערב",
         anytime: "בלי שעה",
       },
+      nextUp: {
+        title: "הבא בתור",
+        now: "עכשיו",
+        in: (minutes: number) =>
+          minutes < 60
+            ? `בעוד ${minutes} דק'`
+            : minutes % 60 === 0
+              ? minutes === 60
+                ? "בעוד שעה"
+                : `בעוד ${minutes / 60} שעות`
+              : `בעוד ${Math.floor(minutes / 60)} ש' ו־${minutes % 60} דק'`,
+        at: (time: string) => `ב־${time}`,
+        focus: "התחלת פוקוס",
+        focusLabel: (task: string) => `התחלת פוקוס: "${task}"`,
+        done: "סימון בוצע",
+        doneLabel: (task: string) => `סימון בוצע: "${task}"`,
+      },
       dayDoneTitle: "סגרת את היום!",
       dayDoneBody: "כל המשימות שבחרת להיום הושלמו. מגיע לך רגע של נחת.",
       pickThree: "בחר 3 משימות להיום",
@@ -283,8 +300,12 @@ export const he = {
     emptyAction: "הוספת הרעיון הראשון",
     noResultsTitle: "לא נמצאו פריטים",
     noResultsBody: "נסו לשנות את החיפוש או את הסינון.",
+    noResultsAction: "הצגת כל הפריטים",
     archiveEmptyTitle: "הארכיון ריק",
     archiveEmptyBody: "פריטים שתעבירו לארכיון יופיעו כאן, ותמיד אפשר לשחזר אותם.",
+    archiveEmptyAction: "חזרה לרשימה",
+    emptyGoToItems: "לרעיונות ועסקים",
+    emptyGoToToday: 'למסך "היום"',
     add: "פריט חדש",
     addTitle: "פריט חדש",
     name: "שם",
@@ -923,6 +944,43 @@ export const he = {
     noItemsBody: "עוד אין לך רעיונות או עסקים. אחרי שתוסיפו ותשלימו משימות, הדוחות יתמלאו.",
     total: (n: number) => (n === 1 ? "משימה אחת הושלמה" : `${n} משימות הושלמו`),
     totalLabel: "משימות שהושלמו",
+    chart: {
+      title: "לפי ימים",
+      titleYear: "לפי חודשים",
+      summary: (total: number, best: string | null) =>
+        best ? `סה"כ ${total}. הכי הרבה: ${best}.` : `סה"כ ${total}.`,
+      tableToggle: "הצגה כטבלה",
+      when: "מתי",
+      count: "הושלמו",
+      months: [
+        "ינואר",
+        "פברואר",
+        "מרץ",
+        "אפריל",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוגוסט",
+        "ספטמבר",
+        "אוקטובר",
+        "נובמבר",
+        "דצמבר",
+      ],
+      monthsShort: [
+        "ינו'",
+        "פבר'",
+        "מרץ",
+        "אפר'",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוג'",
+        "ספט'",
+        "אוק'",
+        "נוב'",
+        "דצמ'",
+      ],
+    },
     byItem: "לפי פריט",
     byItemLine: (n: number, when: string, item: string) =>
       n === 1 ? `משימה אחת הושלמה ${when} ב${item}` : `${n} משימות הושלמו ${when} ב${item}`,

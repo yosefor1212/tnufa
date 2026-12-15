@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { he } from "@/lib/i18n/he";
-import { EmptyState, PageHeader, ProgressBar } from "@/components/ui";
+import { EmptyState, PageHeader, ProgressBar, buttonClasses } from "@/components/ui";
 import { MAX_TOTAL, compareByScore, scorecard, type ScoreKey } from "../scorecard";
 import type { ItemListEntry } from "../types";
 import { ScoreDots } from "./ScorecardSection";
@@ -75,7 +75,15 @@ export function RankingView({ entries }: { entries: ItemListEntry[] }) {
           ))}
         </ol>
       ) : (
-        <EmptyState title={r.emptyTitle} body={r.emptyBody} />
+        <EmptyState
+          title={r.emptyTitle}
+          body={r.emptyBody}
+          action={
+            <Link href="/items" className={buttonClasses("primary")}>
+              {he.items.emptyGoToItems}
+            </Link>
+          }
+        />
       )}
 
       {unscored.length ? (

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { Card, Disclosure, EmptyState } from "@/components/ui";
+import { Card, Disclosure, EmptyState, buttonClasses } from "@/components/ui";
 import { actorName, describeEvent, type HistoryContext } from "@/features/items";
 import type { ReportData } from "../types";
+import { reportBars } from "../chart";
+import { ReportChart } from "./ReportChart";
 
 function Section({
   title,
@@ -28,6 +30,7 @@ export function ReportBody({ data }: { data: ReportData }) {
   const { params, tasks, events, timeZone } = data;
   const r = he.reports;
   const when = (data.isCurrentPeriod ? r.inPeriod.current : r.inPeriod.past)[params.period];
+  const bars = reportBars(tasks, params.period, params.date, data.weekStart, timeZone);
   const itemName = new Map(data.items.map((i) => [i.id, i.name]));
   const ctx: HistoryContext = {
     names: data.names,
@@ -101,7 +104,15 @@ export function ReportBody({ data }: { data: ReportData }) {
   if (!tasks.length) {
     return (
       <div className="space-y-5">
-        <EmptyState title={r.emptyTitle} body={r.emptyBody} />
+        <EmptyState
+          title={r.emptyTitle}
+          body={r.emptyBody}
+          action={
+            <Link href="/today" className={buttonClasses("secondary")}>
+              {he.items.emptyGoToToday}
+            </Link>
+          }
+        />
         {focus}
         {overdue}
         {events.length ? changes : null}
@@ -111,6 +122,7 @@ export function ReportBody({ data }: { data: ReportData }) {
 
   return (
     <div className="space-y-5">
+      {bars ? <ReportChart bars={bars} year={params.period === "year"} /> : null}
       <Card>
         <p className="text-muted text-sm">{r.totalLabel}</p>
         <p className="text-brand-700 text-4xl font-bold" data-testid="report-total">

@@ -11,5 +11,7 @@ export const heBoard = {
   moveTo: (stage: string, name: string) => `${stage}: העברת "${name}" לשלב הזה`,
   moved: (name: string, stage: string) => `"${name}" הועבר לשלב "${stage}".`,
   viewOnly: "צפייה בלבד",
-  noItems: "עוד אין רעיונות או עסקים. אפשר להוסיף ברשימה.",
+  noItemsTitle: "הלוח עוד ריק",
+  noItems: "כל רעיון ועסק יופיע כאן בעמודה של השלב שלו, ותוכלו לגרור אותו קדימה.",
+  noItemsAction: "הוספת רעיון ראשון",
 } as const;

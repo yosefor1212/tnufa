@@ -52,13 +52,14 @@ test("a daily task repeats; only-this edits stay with one occurrence", async ({ 
   await open(title).click();
   await expect(done(title)).toBeVisible();
   await expect(open(title)).toBeVisible();
-  await page
+  await row(title)
     .getByRole("button", { name: `עריכה: "${title}"` })
-    .last()
     .click();
-  await page.getByRole("radio", { name: "רק הפעם" }).check();
-  await page.getByRole("textbox", { name: "שם המשימה" }).fill(`${title} שונה`);
-  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "עריכת משימה" });
+  await dialog.getByRole("radio", { name: "רק הפעם" }).check();
+  await dialog.getByRole("textbox", { name: "שם המשימה" }).fill(`${title} שונה`);
+  await dialog.getByRole("button", { name: "שמירה", exact: true }).click();
+  await expect(dialog).toBeHidden();
   await expect(open(`${title} שונה`)).toBeVisible();
   // the one after it is back to the rule's title
   await open(`${title} שונה`).click();

@@ -7,6 +7,9 @@ import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import type { TodayData } from "../types";
 import { isMineOrUnassigned, pickTip } from "../logic";
 import { groupByDayPart } from "../day-view";
+import { nextUp } from "../next-up";
+import { NextUpCard } from "./NextUpCard";
+import { Confetti } from "./Confetti";
 import { AddToTodayPicker } from "./AddToTodayPicker";
 import { OverdueTasks } from "./OverdueTasks";
 import { TipCard } from "./TipCard";
@@ -33,6 +36,7 @@ export function TodayView({
   const d = he.today.design;
   const nothingSelected = !open.length && !done.length;
   const tip = pickTip({ ...data.tips, hasFocus: focus.length > 0 });
+  const next = nextUp(open, data.nowMinutes);
   const addButton = picker.length ? (
     <AddToTodayPicker tasks={picker} userId={data.currentUserId} />
   ) : null;
@@ -69,6 +73,7 @@ export function TodayView({
       <p className="text-muted hidden text-sm print:block">
         {he.app.name} · {he.export.printedOn(formatDate(today))}
       </p>
+      {next ? <NextUpCard key={next.entry.task.id} next={next} /> : null}
       {planned !== null ? (
         <p
           role="status"
@@ -122,9 +127,10 @@ export function TodayView({
               </ul>
             ) : (
               <div
-                className="tnufa-pop tnufa-hero bg-brand-900 rounded-3xl px-5 py-8 text-center text-white"
+                className="tnufa-pop tnufa-hero bg-brand-900 relative overflow-hidden rounded-3xl px-5 py-8 text-center text-white"
                 role="status"
               >
+                <Confetti />
                 <p aria-hidden="true" className="text-4xl">
                   🎉
                 </p>

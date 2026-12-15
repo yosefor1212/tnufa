@@ -105,10 +105,27 @@ textarea {
 .tnufa-pop {
   animation: tnufa-pop 450ms ease-out;
 }
+/* 17ג: confetti when the whole day is done. Decorative, plays once, gone under "reduce motion". */
+@keyframes tnufa-confetti {
+  from {
+    opacity: 1;
+    transform: translateY(-12px) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(140px) rotate(var(--spin, 300deg));
+  }
+}
+.tnufa-confetti {
+  animation: tnufa-confetti 1600ms ease-in forwards;
+}
 @media (prefers-reduced-motion: reduce) {
   .tnufa-burst,
   .tnufa-pop {
     animation: none;
+  }
+  .tnufa-confetti {
+    display: none;
   }
 }
 
@@ -160,7 +177,8 @@ html.a11y-spacing body * {
   line-height: 1.9 !important;
   word-spacing: 0.12em;
 }
-html.a11y-no-motion .tnufa-burst {
+html.a11y-no-motion .tnufa-burst,
+html.a11y-no-motion .tnufa-confetti {
   display: none;
 }
 

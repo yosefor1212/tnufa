@@ -37,6 +37,8 @@ export type TodayData = {
   userName: string;
   /** "בוקר טוב" / "ערב טוב"... by the hour in my time zone. */
   greeting: string;
+  /** Minutes since midnight now, in my time zone: "הבא בתור" (17ג). */
+  nowMinutes: number;
   /** Days in a row with a task I completed. */
   streak: number;
   alerts: {

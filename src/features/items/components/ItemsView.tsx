@@ -112,9 +112,25 @@ export function ItemsView({
           ) : null}
         </>
       ) : filtered ? (
-        <EmptyState title={he.items.noResultsTitle} body={he.items.noResultsBody} />
+        <EmptyState
+          title={he.items.noResultsTitle}
+          body={he.items.noResultsBody}
+          action={
+            <Link href="/items" className={buttonClasses("secondary")}>
+              {he.items.noResultsAction}
+            </Link>
+          }
+        />
       ) : filters.archive ? (
-        <EmptyState title={he.items.archiveEmptyTitle} body={he.items.archiveEmptyBody} />
+        <EmptyState
+          title={he.items.archiveEmptyTitle}
+          body={he.items.archiveEmptyBody}
+          action={
+            <Link href="/items" className={buttonClasses("secondary")}>
+              {he.items.archiveEmptyAction}
+            </Link>
+          }
+        />
       ) : (
         <EmptyState
           title={he.items.emptyTitle}

@@ -123,6 +123,7 @@ export async function getTodayData(): Promise<TodayData> {
     currentUserId: profile.id,
     userName: profile.display_name ?? "",
     greeting: greetingFor(minutesNowIn(profile.timezone)),
+    nowMinutes: minutesNowIn(profile.timezone),
     streak: streakDays(
       (tasks ?? []).flatMap((t) =>
         t.completed_by === profile.id && t.completed_at ? [t.completed_at] : [],
