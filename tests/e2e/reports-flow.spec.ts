@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } from "./helpers";
 
 /*
  * Reports against a real Supabase project: a completed task shows up on the
@@ -24,9 +24,13 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
   await openSection(page);
   const history = page.getByRole("listitem");
   await expect(history.getByText(`השלמת משימה: "${task}"`)).toBeVisible();
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
-  await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
+  await expect(page.getByText("שלב: בבדיקה").first()).toBeVisible();
   await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
+  await expect(page.getByText("עסק · שלב: בבדיקה").first()).toBeVisible();
+  await openSection(page);
+  await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
   await expect(page.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
 
   // item report for today, reached from the item page
@@ -61,6 +65,7 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
 
   // archive: still in reports (marked as archived in the filter)
   await page.goto(itemUrl);
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("button", { name: "העברה לארכיון" }).click();
   await expect(page.getByText("הפריט בארכיון.")).toBeVisible();
   await page.goto(reportUrl);

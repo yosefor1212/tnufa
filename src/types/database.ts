@@ -177,6 +177,8 @@ export type ItemRow = {
   is_paused: boolean;
   /** New items start parked (stage 8c) and are activated later. */
   parked: boolean;
+  /** 17ב: the personal "כללי" item (one per owner). Missing before migration 0031. */
+  is_general?: boolean;
   description: string | null;
   notes: string | null;
   next_task_id: string | null;
@@ -382,6 +384,7 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      ensure_general_item: { Args: Record<string, never>; Returns: string | null };
       edit_task_checklist: {
         Args: {
           p_task: string;

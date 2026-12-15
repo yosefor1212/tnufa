@@ -9,6 +9,7 @@ import {
   login,
   password,
   openSection,
+  openTab,
 } from "./helpers";
 
 /*
@@ -62,6 +63,7 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
   await expect(owner.getByRole("checkbox", { name: `סימון "${task}" כהושלמה` })).toBeVisible();
 
   // invite (email may not be configured: then the link is shown to copy)
+  await openTab(owner, "שיתוף");
   await owner.getByLabel("אימייל").fill(email2!);
   await owner.getByRole("combobox", { name: "הרשאה" }).selectOption("editor");
   await owner.getByRole("button", { name: "שליחת הזמנה" }).click();
@@ -96,8 +98,11 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
   ).toBeVisible();
 
   // downgrade to viewer: read-only in the UI…
+  await openTab(owner, "שיתוף");
   await owner.getByRole("combobox", { name: "הרשאה של בודק ב" }).selectOption("viewer");
+  await openSection(owner);
   await expect(owner.getByText('שינוי הרשאה של בודק ב: מ"עורך/ת" ל"צופה"')).toBeVisible();
+  await openTab(owner, "שיתוף");
   await guest.reload();
   await expect(guest.getByText("יש לך הרשאת צפייה בלבד בפריט הזה.")).toBeVisible();
   await expect(guest.getByRole("checkbox", { name: `ביטול ההשלמה של "${task}"` })).toBeDisabled();
@@ -121,6 +126,7 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
   // remove the guest: the item is gone for them, also via the API
   await owner.getByRole("button", { name: "הסרה מהפריט: בודק ב" }).click();
   await owner.getByRole("button", { name: "כן, להסיר" }).click();
+  await openSection(owner);
   await expect(owner.getByText("הסרת בודק ב מהפריט")).toBeVisible();
   const { data: visible } = await api.from("items").select("id").eq("id", itemId);
   expect(visible ?? []).toHaveLength(0);

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
 
 /*
  * Stage 8g: automatic accessibility check (axe) of every screen, against WCAG 2.1 AA
@@ -116,6 +116,22 @@ test.describe("signed in", () => {
     const itemUrl = page.url();
     try {
       await expectAccessible(page, "item page");
+      // 17ב: every tab of the item page, and the task edit dialog
+      await page.getByRole("textbox", { name: "הוספת משימה" }).fill("משימה לבדיקת נגישות");
+      await page.getByRole("button", { name: "הוספה", exact: true }).click();
+      await page.getByRole("button", { name: 'עריכה: "משימה לבדיקת נגישות"' }).click();
+      await expect(page.getByRole("dialog", { name: "עריכת משימה" })).toBeVisible();
+      await expectAccessible(page, "task edit dialog");
+      await page.keyboard.press("Escape");
+      for (const tab of ["פרטים ומטרה", "שיתוף", "היסטוריה"]) {
+        await openTab(page, tab);
+        await expectAccessible(page, `item page, ${tab}`);
+      }
+      await page.goto("/habits");
+      await page.getByRole("button", { name: "הרגל חדש" }).first().click();
+      await expect(page.getByRole("dialog", { name: "הרגל חדש" })).toBeVisible();
+      await expectAccessible(page, "new habit dialog");
+      await page.keyboard.press("Escape");
       for (const path of [
         "/today",
         "/today/plan",

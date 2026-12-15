@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
 
 /*
  * A validation error never clears what was typed: the message sits under its field
@@ -14,6 +14,7 @@ test.describe("signed in", () => {
   test("goal: words in a number field keep everything", async ({ page }, info) => {
     await login(page);
     await createIdea(page, `טופס מטרה ${info.project.name} ${Date.now()}`);
+    await openTab(page, "פרטים ומטרה");
     await page.getByRole("button", { name: "הוספת מטרה" }).click();
     await page.getByRole("textbox", { name: "המטרה" }).fill("100 לקוחות");
     await page.getByRole("textbox", { name: "יעד מספרי (לא חובה)" }).fill("100");
@@ -89,6 +90,7 @@ test.describe("signed in", () => {
     await expect(page.getByLabel("תאריך יעד (לא חובה)")).toHaveValue("2030-01-01");
 
     // details: empty name, notes kept
+    await openTab(page, "פרטים ומטרה");
     await page.getByRole("button", { name: "עריכה", exact: true }).click();
     await page.getByRole("textbox", { name: "שם", exact: true }).fill("");
     await page.getByRole("textbox", { name: "הערות" }).fill("הערות שנשארות");
@@ -98,6 +100,7 @@ test.describe("signed in", () => {
     await page.getByRole("button", { name: "ביטול" }).click();
 
     // invite: a bad address stays in the field
+    await openTab(page, "שיתוף");
     const email = page.getByRole("textbox", { name: "אימייל", exact: true });
     await email.fill("לא-כתובת");
     await page.getByRole("button", { name: "שליחת הזמנה" }).click();
@@ -107,7 +110,13 @@ test.describe("signed in", () => {
     // quick add: a task without choosing an item keeps the title
     await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
     const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
-    await dialog.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+    // 17ב: on an item page the task tab opens with that item; choose "no item" on purpose
+    await expect(dialog.getByRole("tab", { name: "משימה לפריט קיים" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(dialog.getByRole("combobox", { name: "פריט" })).toHaveValue(/[0-9a-f-]{36}/);
+    await dialog.getByRole("combobox", { name: "פריט" }).selectOption("");
     await dialog.getByRole("textbox", { name: "משימה", exact: true }).fill("משימה שנשארת");
     await dialog.getByRole("button", { name: "שמירה" }).click();
     await expect(dialog.getByRole("combobox")).toHaveAttribute("aria-invalid", "true");
@@ -125,7 +134,7 @@ test.describe("signed in", () => {
     const name = page.getByRole("textbox", { name: "שם תצוגה" });
     const original = await name.inputValue();
     await name.fill(`${original} בדיקה`);
-    const focus = page.getByRole("textbox", { name: "סף פוקוס" });
+    const focus = page.getByRole("textbox", { name: "כמה מיזמים בעבודה במקביל" });
     await focus.fill("3 מיזמים");
     await expect(page.getByRole("button", { name: "להשתמש רק ב־3" })).toBeVisible();
     await save(page);

@@ -39,6 +39,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     החישוב (טהור) ב־lib/planning/recurrence.ts, קריאת הטופס ב־recurrence-form.ts
                     תת־משימות (12ב): tasks.checklist (jsonb), שינוי רק דרך edit_task_checklist (אטומי, RLS של המשימה).
                     TaskChecklist בשורה, מונה ב־TaskMeta (היום). המופע הבא של משימה חוזרת מקבל את הרשימה בלי סימונים
+                    עריכה (17ב): לחיצה על השורה (TaskRowButton) פותחת TaskEditDialog, בדף הפריט ובהיום. "דחייה למחר": postpone.ts
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
                     "סדר לי את היום": /today/plan (DayPlanner, plan-queries.ts, plan-actions.ts), הכללים ב־lib/planning/day.ts
   members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
@@ -46,9 +47,13 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     נקרא ב־lib/planning/parse-text.ts (טהור, בלי AI), תצוגה מקדימה ב־FreeTextPreview, השרת ממלא רק שדות ריקים
                     שיתוף מאפליקציות (15ב): share_target ב־manifest → /share (ShareView, parseShared ב־share.ts, saveShared).
                     נשמר כרעיון (הפרטים בהערות) או כמשימה בפריט. ההפניה ללוגין שומרת גם את ה־query (session.ts)
+                    ברירות מחדל (17ב, defaults.ts): לשונית לפי המסך, פריט: הפתוח / האחרון במכשיר / "כללי"
                     קלט קולי (15א): VoiceButton (Web Speech API, he-IL), מוסתר בדפדפן בלי זיהוי דיבור. הטקסט נכנס לאותו שדה
   export/           בניית CSV/JSON. הנתיבים עצמם ב־src/app/export/ (today, report, data/[file])
   pwa/              רישום service worker וכרטיס "התקנה במסך הבית". הקבצים עצמם: public/sw.js, public/offline.html
+  items/            דף פריט בלשוניות (17ב, Tabs ב־components/ui): משימות / פרטים ומטרה / שיתוף / היסטוריה.
+                    בבדיקות e2e: openTab(page, "פרטים ומטרה") לפני שדות הפריט; openSection(page) פותח את ההיסטוריה
+                    פריט אישי "כללי" (17ב, migration 0031): items.is_general, ensure_general_item(). לא בלוח ולא בדירוג
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates
   items/parking.ts  חניה: מתי אפשר להפעיל פריט חדש (parkingStatus), מה נחשב פעיל (isActiveItem)
   items/tags.ts     תגיות לפריט (12ג, items.tags) וסינון ?tag=. מסננים שמורים: saved_filters (אישי, עד 20),

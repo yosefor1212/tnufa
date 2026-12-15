@@ -5,9 +5,12 @@ import type { ItemListEntry } from "./types";
 
 export type BoardColumn = { stage: ItemStage; entries: ItemListEntry[] };
 
-/** Items by stage, in stage order (13ב). Parked items stay on the board, with a badge. */
+/**
+ * Items by stage, in stage order (13ב). Parked items stay on the board, with a badge.
+ * The personal "כללי" item (17ב) has no stages to move through: not on the board.
+ */
 export function boardColumns(entries: ItemListEntry[]): BoardColumn[] {
-  const onBoard = entries.filter((e) => !e.item.archived_at);
+  const onBoard = entries.filter((e) => !e.item.archived_at && !e.item.is_general);
   return ITEM_STAGES.map((stage) => ({
     stage,
     entries: onBoard.filter((e) => e.item.stage === stage),

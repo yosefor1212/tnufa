@@ -19,9 +19,26 @@ import { parseTaskText } from "@/lib/planning";
 import { FreeTextPreview } from "./FreeTextPreview";
 import { VoiceButton } from "./VoiceButton";
 import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
+import { LAST_ITEM_KEY, defaultItemFor, modeForPath, type QuickMode } from "../defaults";
 
-type Mode = "idea" | "task";
+type Mode = QuickMode;
 type Saved = { text: string; itemId: string } | null;
+
+function readLastItem(): string | null {
+  try {
+    return window.localStorage.getItem(LAST_ITEM_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveLastItem(id: string) {
+  try {
+    window.localStorage.setItem(LAST_ITEM_KEY, id);
+  } catch {
+    // private mode: nothing to remember
+  }
+}
 
 /**
  * The "+" button on every screen: a floating button on mobile (`fab`) or a
@@ -33,19 +50,28 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("idea");
   const [text, setText] = useState("");
-  const [itemId, setItemId] = useState("");
+  const [itemId, setItemId] = useState<string | null>(null);
   const [target, setTarget] = useState<TaskTarget | null>(null);
   const items = target?.items ?? null;
   const [smart, setSmart] = useState(true);
+  // Where it was opened from and the last item used (17ב): the starting tab and item.
+  const [origin, setOrigin] = useState({ path: "", last: null as string | null });
   const parsed = useMemo(
     () =>
       mode === "task" && smart && target
-        ? parseTaskText(text, { today: target.today, items: target.items })
+        ? parseTaskText(text, {
+            today: target.today,
+            // "כללי" is also an urgency word: the general item is never picked by its name.
+            items: target.items.filter((i) => i.id !== target.generalId),
+          })
         : null,
     [mode, smart, target, text],
   );
-  // A name typed in the text picks the item, unless one was chosen in the list.
-  const chosenItem = itemId || parsed?.itemId || "";
+  const fallbackItem = target
+    ? defaultItemFor(origin.path, target.items, target.generalId, origin.last)
+    : "";
+  // An item chosen in the list wins, then a name typed in the text, then the default.
+  const chosenItem = itemId ?? (parsed?.itemId || fallbackItem);
   const [result, setResult] = useState<FormResult>();
   const formRef = useRef<HTMLFormElement>(null);
   const errors = result?.fieldErrors ?? {};
@@ -75,12 +101,26 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
     }
     requestAnimationFrame(() => inputRef.current?.focus());
   };
+  const openDialog = () => {
+    const path = window.location.pathname;
+    const next = modeForPath(path);
+    setOrigin({ path, last: readLastItem() });
+    setItemId(null);
+    setOpen(true);
+    setMode(next);
+    setResult(undefined);
+    // The item list is read again on every opening: items made since then are in it.
+    setTarget(null);
+    if (next === "task") startTransition(async () => setTarget(await listEditableItems()));
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
   const submit = (fd: FormData) =>
     startTransition(async () => {
       const r = mode === "idea" ? await quickAddIdea(text) : await quickAddTask(chosenItem, fd);
       if (r.error || r.fieldErrors || !r.itemId) {
         return setResult(r.error || r.fieldErrors ? r : { error: he.common.genericError });
       }
+      if (mode === "task") saveLastItem(r.itemId);
       setSaved({ text: mode === "idea" ? q.ideaSaved : q.taskSaved, itemId: r.itemId });
       setText("");
       close();
@@ -90,7 +130,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
     variant === "fab" ? (
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openDialog}
         aria-label={q.open}
         data-tour="quick-add"
         className="bg-brand-900 hover:bg-brand-800 -mt-6 flex size-14 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white print:hidden"
@@ -98,7 +138,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
         <PlusIcon width={28} height={28} />
       </button>
     ) : (
-      <Button className="w-full" onClick={() => setOpen(true)}>
+      <Button className="w-full" onClick={openDialog}>
         <PlusIcon width={20} height={20} />
         {q.open}
       </Button>
@@ -211,7 +251,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
                   parsed={parsed}
                   today={target.today}
                   itemName={
-                    !itemId && parsed.itemId
+                    itemId === null && parsed.itemId
                       ? (target.items.find((i) => i.id === parsed.itemId)?.name ?? null)
                       : null
                   }

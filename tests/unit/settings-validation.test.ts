@@ -55,7 +55,7 @@ describe("settings form", () => {
     expect(errorsFor({ timezone: "Nowhere/City" })).toHaveProperty("timezone");
     expect(errorsFor({ week_start: "7" })).toHaveProperty("week_start");
     expect(errorsFor({ stuck_days: "0" })).toEqual({
-      stuck_days: 'בשדה סף "תקוע" (ימים) כותבים מספר שלם בין 1 ל־365.',
+      stuck_days: 'בשדה "אחרי כמה ימים בלי התקדמות להזכיר" כותבים מספר שלם בין 1 ל־365.',
     });
     expect(errorsFor({ focus_limit: "2.5" })).toHaveProperty("focus_limit");
     expect(errorsFor({ focus_limit: "3 מיזמים" })).toHaveProperty("focus_limit");

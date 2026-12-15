@@ -96,7 +96,7 @@ export function StageBoard({ entries }: { entries: ItemListEntry[] }) {
         ) : null}
       </div>
       {entries.length === 0 ? <p className="text-muted">{b.noItems}</p> : null}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:ms-[calc((100%-var(--board-w))/2)] lg:w-(--board-w) lg:grid-cols-4 lg:[--board-w:max(100%,min(90rem,calc(100vw-21rem)))]">
         {columns.map(({ stage, entries: list }) => (
           <section
             key={stage}

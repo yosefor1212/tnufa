@@ -3,6 +3,7 @@ import { he } from "@/lib/i18n/he";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
 import type { HabitsData } from "../types";
 import { HabitCheck } from "./HabitCheck";
+import { NewHabit } from "./NewHabit";
 import { YearMap } from "./YearMap";
 
 /** The habits screen (14ב): each habit with its streak, best, the last year and today's check. */
@@ -10,7 +11,11 @@ export function HabitsView({ data }: { data: HabitsData }) {
   const h = he.habits;
   return (
     <div className="space-y-5">
-      <PageHeader title={h.title} subtitle={h.subtitle} />
+      <PageHeader
+        title={h.title}
+        subtitle={h.subtitle}
+        actions={data.habits.length ? <NewHabit /> : null}
+      />
       {data.habits.length ? (
         <ul className="space-y-4" aria-label={h.title}>
           {data.habits.map((habit) => (
@@ -61,7 +66,7 @@ export function HabitsView({ data }: { data: HabitsData }) {
           ))}
         </ul>
       ) : (
-        <EmptyState title={h.empty} body={h.emptyBody} />
+        <EmptyState title={h.empty} body={h.emptyBody} action={<NewHabit />} />
       )}
     </div>
   );

@@ -72,6 +72,7 @@ test("voice: no button where the browser can't listen", async ({ page }) => {
   await page.goto("/today");
   await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
   const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
+  await dialog.getByRole("tab", { name: "רעיון חדש" }).click();
   await expect(dialog.getByRole("textbox", { name: "מה הרעיון?" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "הקלטה קולית" })).toHaveCount(0);
 });

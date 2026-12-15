@@ -14,13 +14,16 @@ export function RecurrenceFields({
   suffix,
   initial,
   errors = {},
+  habit = false,
 }: {
   suffix: string;
   initial?: Recurrence | null;
   errors?: FieldErrors;
+  /** The "new habit" form (17ב): always repeats, always a habit, starts daily. */
+  habit?: boolean;
 }) {
   const r = he.planning.recurrence;
-  const [freq, setFreq] = useState<RecurrenceFreq | "">(initial?.freq ?? "");
+  const [freq, setFreq] = useState<RecurrenceFreq | "">(initial?.freq ?? (habit ? "daily" : ""));
   const [scope, setScope] = useState<"this" | "following">("this");
   const editingSeries = Boolean(initial);
   // "Only this time" leaves the rule as it is: its fields are shown but not editable.
@@ -68,7 +71,7 @@ export function RecurrenceFields({
           onChange={(e) => setFreq(e.currentTarget.value as RecurrenceFreq | "")}
           className={fieldClasses(null, "w-auto")}
         >
-          <option value="">{editingSeries ? r.stop : r.none}</option>
+          {habit ? null : <option value="">{editingSeries ? r.stop : r.none}</option>}
           {RECURRENCE_FREQS.map((f) => (
             <option key={f} value={f}>
               {r.freq[f]}
@@ -160,22 +163,26 @@ export function RecurrenceFields({
               {r.timesHint}
             </p>
           </div>
-          <div>
-            <label className="flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                name="repeat_habit"
-                value="1"
-                defaultChecked={initial?.habit}
-                aria-describedby={`repeat-habit-${suffix}-hint`}
-                className="accent-brand-700 size-5"
-              />
-              {he.habits.flag}
-            </label>
-            <p id={`repeat-habit-${suffix}-hint`} className="text-muted text-sm">
-              {he.habits.flagHint}
-            </p>
-          </div>
+          {habit ? (
+            <input type="hidden" name="repeat_habit" value="1" />
+          ) : (
+            <div>
+              <label className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="repeat_habit"
+                  value="1"
+                  defaultChecked={initial?.habit}
+                  aria-describedby={`repeat-habit-${suffix}-hint`}
+                  className="accent-brand-700 size-5"
+                />
+                {he.habits.flag}
+              </label>
+              <p id={`repeat-habit-${suffix}-hint`} className="text-muted text-sm">
+                {he.habits.flagHint}
+              </p>
+            </div>
+          )}
           {!editingSeries ? <p className="text-muted text-sm">{r.startsToday}</p> : null}
         </>
       ) : null}

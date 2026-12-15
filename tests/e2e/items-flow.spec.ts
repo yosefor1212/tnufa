@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { email, hasAccount, login, openSection } from "./helpers";
+import { email, hasAccount, login, openSection, openTab } from "./helpers";
 
 /*
  * Note: Next.js keeps the previous page mounted but hidden (instant back
@@ -38,24 +38,30 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await expect(page).toHaveTitle(new RegExp(`^${name}`));
   await expect(page.getByText("שלב: רעיון").first()).toBeVisible();
 
-  // stage + type (saved immediately)
+  // 17ב: tabs, tasks first
+  await expect(page.getByRole("tab", { name: "משימות" })).toHaveAttribute("aria-selected", "true");
+
+  // stage + type (saved immediately), in "details and goal"
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
-  // history is collapsed by default: "היסטוריה · N"
-  await expect(page.getByRole("button", { name: /^היסטוריה · \d+$/ })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+  await expect(page.getByText("שלב: בבדיקה").first()).toBeVisible();
+  // the history tab shows the count: "היסטוריה · N"
   await openSection(page);
   await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
+  await openSection(page);
   await expect(page.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
+  await openTab(page, "פרטים ומטרה");
 
   // pause and resume back to the same stage
   await page.getByRole("button", { name: "השהיה" }).click();
   await expect(page.getByText('הפריט מושהה. בהחזרה הוא יחזור לשלב "בבדיקה".')).toBeVisible();
   await page.getByRole("button", { name: "החזרה מהשהיה" }).click();
-  await expect(page.getByText('החזרה מהשהיה לשלב "בבדיקה"')).toBeVisible();
   await expect(page.getByText("שלב: בבדיקה").first()).toBeVisible();
+  await openSection(page);
+  await expect(page.getByText('החזרה מהשהיה לשלב "בבדיקה"')).toBeVisible();
+  await openTab(page, "פרטים ומטרה");
 
   // notes with a link
   await page.getByRole("button", { name: "עריכה" }).click();
@@ -70,6 +76,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await expect(page.getByRole("heading", { name, level: 2 })).toHaveCount(0);
   await page.goto("/items?view=archive");
   await page.getByRole("heading", { name, level: 2 }).click();
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("button", { name: "שחזור מהארכיון" }).click();
   await expect(page.getByText("שחזור מהארכיון").first()).toBeVisible();
 
@@ -89,6 +96,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await page.goto(`/items?q=${encodeURIComponent("בדיקה")}`);
   await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
   await page.getByRole("heading", { name, level: 2 }).click();
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("button", { name: "מחיקת הפריט" }).click();
   await page.getByRole("button", { name: "כן, למחוק לצמיתות" }).click();
   await expect(page).toHaveURL(/\/items$/);

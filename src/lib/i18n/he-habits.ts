@@ -9,8 +9,7 @@ export const heHabits = {
   flagHint: "יופיע במסך הרגלים עם רצף ומפת שנה.",
   badge: "הרגל",
   empty: "עוד אין הרגלים.",
-  emptyBody:
-    'הרגל הוא משימה חוזרת עם סימון "הרגל". פתחו משימה בפריט, בחרו "חזרה" וסמנו "הרגל: לעקוב אחרי רצף".',
+  emptyBody: "הרגל הוא משהו שחוזר כל יום או כמה פעמים בשבוע. תנו לו שם, ונספור בשבילכם את הרצף.",
   streak: (n: number) => (n === 1 ? "פעם אחת ברצף" : `${n} פעמים ברצף`),
   streakLabel: "רצף נוכחי",
   best: "שיא",
@@ -25,4 +24,12 @@ export const heHabits = {
   less: "פחות",
   more: "יותר",
   openItem: (name: string) => `לפריט "${name}"`,
+  new: "הרגל חדש",
+  nameLabel: "שם ההרגל",
+  namePlaceholder: "למשל: הליכה של 20 דקות",
+  itemLabel: "פריט (לא חובה)",
+  generalOption: "כללי",
+  chooseItem: "בחרו פריט להרגל",
+  create: "יצירת ההרגל",
+  created: "ההרגל נוסף",
 } as const;

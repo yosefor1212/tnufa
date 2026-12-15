@@ -44,15 +44,28 @@ export async function createIdea(page: Page, name: string) {
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 }
 
+/** Item page (17ב): opens one of its tabs ("משימות", "פרטים ומטרה", "שיתוף", "היסטוריה"). */
+export async function openTab(page: Page, name: string) {
+  const tab = page.getByRole("tab", { name: new RegExp(`^${name}( · .+)?$`) });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+}
+
 /** Deletes the item whose page is open (owner only). */
 export async function deleteOpenItem(page: Page) {
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("button", { name: "מחיקת הפריט" }).click();
   await page.getByRole("button", { name: "כן, למחוק לצמיתות" }).click();
   await expect(page).toHaveURL(/\/items$/);
 }
 
-/** Opens a collapsed section ("היסטוריה · 3", "שינויים בתקופה · 2") if it's closed. */
+/**
+ * Opens a collapsed section ("שינויים בתקופה · 2") if it's closed. On the item page the history
+ * is a tab (17ב): "היסטוריה" opens it.
+ */
 export async function openSection(page: Page, title = "היסטוריה") {
+  if (title === "היסטוריה") return openTab(page, title);
+  if (title === "כרטיס ציון") await openTab(page, "פרטים ומטרה");
   const button = page.getByRole("button", { name: new RegExp(`^${title}( · .+)?$`) });
   await expect(button).toBeVisible();
   if ((await button.getAttribute("aria-expanded")) === "false") await button.click();

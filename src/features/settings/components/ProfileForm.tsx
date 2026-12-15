@@ -42,6 +42,7 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
       <SelectField
         id="timezone"
         label={he.settings.timezone}
+        hint={he.settings.timezoneHint}
         defaultValue={profile.timezone}
         dir="ltr"
       >

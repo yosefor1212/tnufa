@@ -25,6 +25,8 @@ export type PickerTask = {
 export type TodayData = {
   today: string;
   timeZone: string;
+  /** For the planning fields of the edit dialog. */
+  weekStart: number;
   open: TodayEntry[];
   done: TodayEntry[];
   picker: PickerTask[];

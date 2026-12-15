@@ -14,12 +14,20 @@ test("quick add reads day, hour, urgency and item from free text", async ({ page
   const openQuickAdd = page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true });
   await openQuickAdd.click();
   const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
+  // 17ב: from Today it opens on the task tab, with the personal "כללי" item
+  await expect(dialog.getByRole("tab", { name: "משימה לפריט קיים" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(dialog.getByRole("combobox", { name: "פריט" }).locator("option:checked")).toHaveText(
+    "כללי",
+  );
+  await dialog.getByRole("tab", { name: "רעיון חדש" }).click();
   await dialog.getByRole("textbox", { name: "מה הרעיון?" }).fill(idea);
   await dialog.getByRole("button", { name: "שמירה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "הרעיון נשמר" })).toBeVisible();
 
   await openQuickAdd.click();
-  await dialog.getByRole("tab", { name: "משימה לפריט קיים" }).click();
   const field = dialog.getByRole("textbox", { name: "משימה" });
   await field.fill(`מחר ב-17:00 לשלוח הצעה ל-${idea} דחוף`);
 
@@ -53,7 +61,6 @@ test("the free text reading can be turned off", async ({ page }) => {
   await page.goto("/today");
   await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
   const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
-  await dialog.getByRole("tab", { name: "משימה לפריט קיים" }).click();
   const smart = dialog.getByRole("checkbox", { name: /לזהות יום, שעה/ });
   const loaded = dialog
     .getByRole("combobox", { name: "פריט" })

@@ -4,7 +4,6 @@ import { he } from "@/lib/i18n/he";
 import { urgencyRank } from "@/lib/planning";
 import { EmptyState, buttonClasses } from "@/components/ui";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
-import { PrintExportBar } from "@/features/export";
 import type { TodayData } from "../types";
 import { isMineOrUnassigned, pickTip } from "../logic";
 import { groupByDayPart } from "../day-view";
@@ -14,6 +13,7 @@ import { TipCard } from "./TipCard";
 import { TodayAlerts } from "./TodayAlerts";
 import { TodayHero } from "./TodayHero";
 import { TodaySuggestions } from "./TodaySuggestions";
+import { TodayMoreMenu } from "./TodayMoreMenu";
 import { TodayTaskRow } from "./TodayTaskRow";
 import { WeeklyFocusCard } from "./WeeklyFocusCard";
 
@@ -59,19 +59,16 @@ export function TodayView({
         actions={
           <>
             {planButton}
-            <Link href="/calendar" className={buttonClasses("secondary")}>
-              {he.schedule.nav}
-            </Link>
-            <Link href="/focus" className={buttonClasses("secondary")}>
-              {he.focus.link}
-            </Link>
-            <Link href="/habits" className={buttonClasses("secondary")}>
-              {he.habits.link}
-            </Link>
             {nothingSelected ? null : addButton}
+            <div className={nothingSelected ? "md:hidden" : undefined}>
+              <TodayMoreMenu csvHref="/export/today" printable={!nothingSelected} />
+            </div>
           </>
         }
       />
+      <p className="text-muted hidden text-sm print:block">
+        {he.app.name} · {he.export.printedOn(formatDate(today))}
+      </p>
       {planned !== null ? (
         <p
           role="status"
@@ -84,11 +81,6 @@ export function TodayView({
       <TodayAlerts alerts={data.alerts} />
       {tip ? <TipCard tip={tip} /> : null}
       <OverdueTasks tasks={data.overdue} />
-      {nothingSelected ? null : (
-        <div className="mb-4">
-          <PrintExportBar csvHref="/export/today" printedOn={formatDate(today)} />
-        </div>
-      )}
 
       {nothingSelected ? (
         suggestions.length ? (
@@ -121,6 +113,7 @@ export function TodayView({
                           key={`${e.task.id}-${e.task.status}`}
                           entry={e}
                           today={today}
+                          weekStart={data.weekStart}
                         />
                       ))}
                     </ul>
@@ -146,7 +139,12 @@ export function TodayView({
               <h2 className="text-muted mb-2 text-sm font-semibold">{he.today.doneSection}</h2>
               <ul aria-label={he.today.doneSection} className="space-y-2">
                 {done.map((e) => (
-                  <TodayTaskRow key={`${e.task.id}-${e.task.status}`} entry={e} today={today} />
+                  <TodayTaskRow
+                    key={`${e.task.id}-${e.task.status}`}
+                    entry={e}
+                    today={today}
+                    weekStart={data.weekStart}
+                  />
                 ))}
               </ul>
             </section>

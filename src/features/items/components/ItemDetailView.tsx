@@ -2,7 +2,7 @@ import Link from "next/link";
 import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
-import { Card, Disclosure } from "@/components/ui";
+import { Card, Disclosure, Tabs } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { MembersSection } from "@/features/members";
@@ -29,11 +29,106 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+/**
+ * The item page (17ב): the header (name, type and stage, report and focus), then tabs:
+ * tasks (first), details and goal (with managing the item), sharing, history.
+ */
 export function ItemDetailView({ detail }: { detail: ItemDetail }) {
   const { item, role, members } = detail;
   const canEdit = canDo(role, "editContent");
   const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName]));
   const score = scorecard(item).total;
+  const t = he.items.tabs;
+
+  const tasks = (
+    <Section title={he.items.tasksSection}>
+      <TaskSection
+        data={{
+          itemId: item.id,
+          nextTaskId: item.next_task_id,
+          tasks: detail.tasks,
+          todayTaskIds: detail.todayTaskIds,
+          names,
+          currentUserId: detail.currentUserId,
+          timeZone: detail.profile.timezone,
+          today: todayIn(detail.profile.timezone),
+          weekStart: detail.profile.week_start,
+          canEdit,
+          members: members.map((m) => ({
+            userId: m.userId,
+            name:
+              m.userId === detail.currentUserId
+                ? `${m.displayName} ${he.members.you}`
+                : m.displayName,
+          })),
+        }}
+      />
+    </Section>
+  );
+
+  const details = (
+    <>
+      {canEdit ? (
+        <Section title={he.items.statusSection}>
+          <ItemStatusControls
+            key={`${item.type}-${item.stage}-${item.is_paused}-${item.parked}`}
+            item={item}
+          />
+        </Section>
+      ) : null}
+      <Section title={he.goals.section}>
+        <GoalSection
+          key={item.updated_at}
+          item={item}
+          canEdit={canEdit}
+          timeZone={detail.profile.timezone}
+        />
+      </Section>
+      <Section title={he.items.detailsSection}>
+        <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
+      </Section>
+      <Card>
+        <Disclosure
+          title={he.scorecard.section}
+          count={score === null ? undefined : `${score}/${MAX_TOTAL}`}
+        >
+          <ScorecardSection key={`${item.scored_at}`} item={item} canEdit={canEdit} />
+        </Disclosure>
+      </Card>
+      {canEdit ? (
+        <Section title={he.templates.saveTitle}>
+          <SaveAsTemplate itemId={item.id} itemName={item.name} />
+        </Section>
+      ) : null}
+      {canDo(role, "archive") ? (
+        <Section title={he.items.ownerSection}>
+          <ItemOwnerActions item={item} />
+        </Section>
+      ) : null}
+    </>
+  );
+
+  const sharing = (
+    <Section title={he.members.section}>
+      <MembersSection
+        itemId={item.id}
+        members={members}
+        myRole={role}
+        currentUserId={detail.currentUserId}
+        timeZone={detail.profile.timezone}
+      />
+    </Section>
+  );
+
+  const history = (
+    <Section title={he.items.historySection}>
+      <ItemHistory
+        events={detail.events}
+        timeZone={detail.profile.timezone}
+        ctx={{ names, taskTitles: detail.taskTitles, currentUserId: detail.currentUserId }}
+      />
+    </Section>
+  );
 
   return (
     <article className="space-y-5">
@@ -80,97 +175,20 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
         <p className="rounded-xl bg-sky-50 px-3 py-2 text-sky-900">{he.items.readOnly}</p>
       ) : null}
 
-      <Section title={he.items.statusSection}>
-        {canEdit ? (
-          <ItemStatusControls
-            key={`${item.type}-${item.stage}-${item.is_paused}-${item.parked}`}
-            item={item}
-          />
-        ) : (
-          <p>
-            {he.items.types[item.type]} ·{" "}
-            {item.is_paused ? he.items.paused : he.items.stages[item.stage]}
-          </p>
-        )}
-      </Section>
-
-      <Section title={he.goals.section}>
-        <GoalSection
-          key={item.updated_at}
-          item={item}
-          canEdit={canEdit}
-          timeZone={detail.profile.timezone}
-        />
-      </Section>
-
-      <Section title={he.items.tasksSection}>
-        <TaskSection
-          data={{
-            itemId: item.id,
-            nextTaskId: item.next_task_id,
-            tasks: detail.tasks,
-            todayTaskIds: detail.todayTaskIds,
-            names,
-            currentUserId: detail.currentUserId,
-            timeZone: detail.profile.timezone,
-            today: todayIn(detail.profile.timezone),
-            weekStart: detail.profile.week_start,
-            canEdit,
-            members: members.map((m) => ({
-              userId: m.userId,
-              name:
-                m.userId === detail.currentUserId
-                  ? `${m.displayName} ${he.members.you}`
-                  : m.displayName,
-            })),
-          }}
-        />
-      </Section>
-
-      <Card>
-        <Disclosure
-          title={he.scorecard.section}
-          count={score === null ? undefined : `${score}/${MAX_TOTAL}`}
-        >
-          <ScorecardSection key={`${item.scored_at}`} item={item} canEdit={canEdit} />
-        </Disclosure>
-      </Card>
-
-      <Section title={he.items.detailsSection}>
-        <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
-      </Section>
-
-      {canEdit ? (
-        <Section title={he.templates.saveTitle}>
-          <SaveAsTemplate itemId={item.id} itemName={item.name} />
-        </Section>
-      ) : null}
-
-      <Section title={he.members.section}>
-        <MembersSection
-          itemId={item.id}
-          members={members}
-          myRole={role}
-          currentUserId={detail.currentUserId}
-          timeZone={detail.profile.timezone}
-        />
-      </Section>
-
-      <Card>
-        <Disclosure title={he.items.historySection} count={detail.events.length}>
-          <ItemHistory
-            events={detail.events}
-            timeZone={detail.profile.timezone}
-            ctx={{ names, taskTitles: detail.taskTitles, currentUserId: detail.currentUserId }}
-          />
-        </Disclosure>
-      </Card>
-
-      {canDo(role, "archive") ? (
-        <Section title={he.items.ownerSection}>
-          <ItemOwnerActions item={item} />
-        </Section>
-      ) : null}
+      <Tabs
+        label={t.label}
+        tabs={[
+          { id: "tasks", label: t.tasks, content: tasks },
+          { id: "details", label: t.details, content: details },
+          {
+            id: "sharing",
+            label: t.sharing,
+            badge: members.length > 1 ? members.length : undefined,
+            content: sharing,
+          },
+          { id: "history", label: t.history, badge: detail.events.length, content: history },
+        ]}
+      />
     </article>
   );
 }

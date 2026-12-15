@@ -97,12 +97,16 @@ export type TaskTarget = {
   /** For the "when" quick choices, in my time zone. */
   today: string;
   weekStart: number;
+  /** My personal "כללי" item (17ב), created on first use. Null before migration 0031. */
+  generalId: string | null;
 };
 
 /** Items I can add tasks to (owner/editor, not archived), for the task tab. */
 export async function listEditableItems(): Promise<TaskTarget> {
   const profile = await requireProfile();
   const supabase = await createClient();
+  // Before migration 0031 the function is missing: no general item, the rest works as before.
+  const { data: generalId, error: generalError } = await supabase.rpc("ensure_general_item");
   const [{ data: items }, { data: roles }] = await Promise.all([
     supabase
       .from("items")
@@ -118,5 +122,6 @@ export async function listEditableItems(): Promise<TaskTarget> {
     items: (items ?? []).filter((i) => editable.has(i.id)),
     today: todayIn(profile.timezone),
     weekStart: profile.week_start,
+    generalId: generalError ? null : (generalId ?? null),
   };
 }

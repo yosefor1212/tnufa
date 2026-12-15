@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } from "./helpers";
 
 /*
  * Account-wide settings. Saving the settings form writes every field, so tests that
@@ -15,12 +15,12 @@ test.beforeEach(({}, info) => {
 test("settings are saved", async ({ page }) => {
   await login(page);
   await page.goto("/settings");
-  await page.getByLabel('סף "תקוע" (ימים)').fill("15");
+  await page.getByLabel("אחרי כמה ימים בלי התקדמות להזכיר").fill("15");
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('סף "תקוע" (ימים)')).toHaveValue("15");
-  await page.getByLabel('סף "תקוע" (ימים)').fill("14");
+  await expect(page.getByLabel("אחרי כמה ימים בלי התקדמות להזכיר")).toHaveValue("15");
+  await page.getByLabel("אחרי כמה ימים בלי התקדמות להזכיר").fill("14");
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
 });
@@ -28,9 +28,9 @@ test("settings are saved", async ({ page }) => {
 test("parking settings are saved", async ({ page }) => {
   await login(page);
   await page.goto("/settings");
-  const days = page.getByRole("textbox", { name: "ימי חניה לפני שאפשר להפעיל" });
-  const limit = page.getByRole("textbox", { name: "מגבלת פריטים פעילים" });
-  await expect(page.getByRole("checkbox", { name: /אחרי מילוי כרטיס הציון/ })).toBeVisible();
+  const days = page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" });
+  const limit = page.getByRole("textbox", { name: "כמה פריטים פעילים זה הרבה" });
+  await expect(page.getByRole("checkbox", { name: /אם ממלאים לרעיון כרטיס ציון/ })).toBeVisible();
   await days.fill("3");
   await limit.fill("5");
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
@@ -50,8 +50,8 @@ test("focus alert above the focus limit", async ({ page }) => {
   // new items start parked; with 0 parking days they can be activated right away
   const setFocusLimit = async (n: string, parkingDays: string) => {
     await page.goto("/settings");
-    await page.getByRole("textbox", { name: "סף פוקוס" }).fill(n);
-    await page.getByRole("textbox", { name: "ימי חניה לפני שאפשר להפעיל" }).fill(parkingDays);
+    await page.getByRole("textbox", { name: "כמה מיזמים בעבודה במקביל" }).fill(n);
+    await page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" }).fill(parkingDays);
     await page.getByRole("button", { name: "שמירה", exact: true }).click();
     await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
   };
@@ -63,7 +63,9 @@ test("focus alert above the focus limit", async ({ page }) => {
       await page.getByRole("button", { name: /^(הפעלה|להפעיל בכל זאת)$/ }).click();
       await openSection(page);
       await expect(page.getByText("הפעלה מהחניה")).toBeVisible();
+      await openTab(page, "פרטים ומטרה");
       await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
+      await openSection(page);
       await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
       urls.push(page.url());
     }

@@ -11,7 +11,8 @@ const label = (k: ScoreKey) => he.scorecard.questions[k].label;
 export function RankingView({ entries }: { entries: ItemListEntry[] }) {
   const r = he.ranking;
   const s = he.scorecard;
-  const rows = [...entries]
+  const rows = entries
+    .filter((e) => !e.item.is_general) // "כללי" (17ב) is not an idea to score
     .sort((a, b) => compareByScore(a.item, b.item))
     .map((e) => ({ entry: e, card: scorecard(e.item) }));
   const scored = rows.filter((x) => x.card.answered > 0);

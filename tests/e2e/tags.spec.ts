@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
 
 /* 12ג: tags on an item, a tag filter on the list, and a saved filter. Needs migration 0027. */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -13,6 +13,7 @@ test("tag an item, filter by the tag, save the filter", async ({ page }, info) =
   const itemUrl = page.url();
 
   // Too many tags: explained under the field, and what was typed stays.
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("button", { name: "עריכה", exact: true }).click();
   const field = page.getByRole("textbox", { name: "תגיות" });
   const tooMany = Array.from({ length: 11 }, (_, i) => `t${i}`).join(", ");

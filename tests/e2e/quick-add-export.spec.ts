@@ -46,6 +46,8 @@ test("quick add and CSV export", async ({ page }, info) => {
   const itemUrl = page.url();
 
   await page.goto("/today");
+  // 17ב: print and CSV sit in the small "עוד" menu
+  await page.getByText("עוד", { exact: true }).click();
   await expect(page.getByRole("button", { name: "הדפסה / PDF" })).toBeVisible();
   const downloading = page.waitForEvent("download");
   await page.getByRole("link", { name: "ייצוא ל־CSV" }).click();

@@ -116,6 +116,7 @@ export async function getTodayData(): Promise<TodayData> {
   return {
     today,
     timeZone: profile.timezone,
+    weekStart: profile.week_start,
     ...list,
     picker,
     overdue,

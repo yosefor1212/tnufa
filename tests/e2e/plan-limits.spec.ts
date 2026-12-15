@@ -23,7 +23,7 @@ test("Free: a third item can't be activated, nothing else is locked", async ({ p
 
   // no waiting in the parking lot, so activation is the plan's call only
   await page.goto("/settings");
-  await page.getByRole("textbox", { name: "ימי חניה לפני שאפשר להפעיל" }).fill("0");
+  await page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" }).fill("0");
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
 

@@ -38,3 +38,34 @@ test("habits: a daily habit, done today, has a streak of one", async ({ page }, 
     await deleteOpenItem(page);
   }
 });
+
+test("habits: a new habit from the habits screen", async ({ page }, info) => {
+  const stamp = `${info.project.name.replace(/\s+/g, "")} ${Date.now()}`;
+  const item = `הרגלים חדשים ${stamp}`;
+  const title = `הליכה ${stamp}`;
+  await login(page);
+  await createIdea(page, item);
+  const itemUrl = page.url();
+  try {
+    await page.goto("/habits");
+    await page.getByRole("button", { name: "הרגל חדש" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "הרגל חדש" });
+    // no name: explained, nothing saved
+    await dialog.getByRole("button", { name: "יצירת ההרגל" }).click();
+    const name = dialog.getByRole("textbox", { name: "שם ההרגל" });
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await name.fill(title);
+    await expect(dialog.getByRole("combobox", { name: "חזרה" })).toHaveValue("daily");
+    await dialog.getByRole("combobox", { name: "פריט (לא חובה)" }).selectOption({ label: item });
+    await dialog.getByRole("button", { name: "יצירת ההרגל" }).click();
+    await expect(dialog).toBeHidden();
+    const card = page.getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: title, level: 2 }),
+    });
+    await expect(card).toContainText(item);
+    await expect(card.getByTestId("habit-streak")).toHaveText("0 פעמים ברצף");
+  } finally {
+    await page.goto(itemUrl);
+    await deleteOpenItem(page);
+  }
+});

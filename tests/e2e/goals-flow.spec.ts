@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } from "./helpers";
 
 /*
  * Stage 8a: a measurable goal with a progress bar, and task due dates marked
@@ -16,6 +16,7 @@ test("goal progress and overdue tasks", async ({ page }, info) => {
   const itemUrl = page.url();
 
   // goal: 10 customers by a date, then progress 4 → 40%
+  await openTab(page, "פרטים ומטרה");
   await page.getByRole("button", { name: "הוספת מטרה" }).click();
   await page.getByRole("textbox", { name: "המטרה" }).fill("10 לקוחות משלמים");
   await page.getByRole("textbox", { name: "יעד מספרי (לא חובה)" }).fill("10");
@@ -32,6 +33,7 @@ test("goal progress and overdue tasks", async ({ page }, info) => {
   await expect(page.getByText(/עדכון התקדמות במטרה: מ־0 ל־4/)).toBeVisible();
 
   // a task due yesterday is overdue
+  await openTab(page, "משימות");
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill(task);
   await page.getByText("עוד אפשרויות").click();
   await page.getByLabel("תאריך יעד (לא חובה)").fill("2020-01-01");

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openSection } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } from "./helpers";
 
 /*
  * Stage 3 against a real Supabase project (acceptance tests 1 and 2, the parts
@@ -32,6 +32,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await page.getByRole("combobox", { name: "בחירת צעד הבא" }).selectOption({ label: first });
   await openSection(page);
   await expect(page.getByText(`בחירת הצעד הבא: "${first}"`)).toBeVisible();
+  await openTab(page, "משימות");
   await page.getByRole("button", { name: "הוסף להיום" }).click();
   await expect(page.getByText("נמצאת ברשימת היום")).toBeVisible();
 
@@ -63,8 +64,16 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(openList.getByText(first)).toBeVisible();
   await expect(doneList.getByText(first)).toHaveCount(0);
 
-  // remove from today: gone from the list, still on the item
-  await page.getByRole("button", { name: `הוצאה מ"היום": "${second}"` }).click();
+  // 17ב: a click on the row opens the task for editing
+  await openList.getByRole("button", { name: `עריכה: "${second}"` }).click();
+  const edit = page.getByRole("dialog", { name: "עריכת משימה" });
+  await expect(edit.getByRole("textbox", { name: "שם המשימה" })).toHaveValue(second);
+  await edit.getByRole("button", { name: "ביטול" }).click();
+  await expect(edit).toBeHidden();
+  await expect(openList.getByRole("link", { name: /^פוקוס: / }).first()).toBeVisible();
+
+  // postpone to tomorrow: gone from the list, planned for tomorrow on the item
+  await page.getByRole("button", { name: `דחייה למחר: "${second}"` }).click();
   await expect(openList.getByText(second)).toHaveCount(0);
 
   // complete again, then check the item page and its history
@@ -74,11 +83,15 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(page.getByText("הצעד הבא הושלם!")).toBeVisible();
   await expect(page.getByText("1 מתוך 2 הושלמו")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: `סימון "${second}" כהושלמה` })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: second }).getByText("מחר").first(),
+  ).toBeVisible();
   await expect(page.getByText(/הושלמה ע"י את\/ה/)).toBeVisible();
   await openSection(page);
   for (const line of [`השלמת משימה: "${first}"`, `ביטול השלמה: "${first}"`]) {
     await expect(page.getByRole("listitem").getByText(line).first()).toBeVisible();
   }
+  await openTab(page, "משימות");
 
   // rename and delete a task
   await page.getByRole("button", { name: `עריכה: "${second}"` }).click();

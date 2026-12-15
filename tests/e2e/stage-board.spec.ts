@@ -49,7 +49,7 @@ test("stage board: move an item with the buttons and by dragging", async ({ page
 
     // the item page shows the new stage
     await page.goto(itemUrl);
-    await expect(page.getByRole("combobox", { name: "שלב" })).toHaveValue("building");
+    await expect(page.getByText("שלב: בהקמה").first()).toBeVisible();
   } finally {
     await page.goto(itemUrl);
     await deleteOpenItem(page);

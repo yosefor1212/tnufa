@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { deleteOpenItem, hasAccount, login } from "./helpers";
+import { deleteOpenItem, hasAccount, login, openTab } from "./helpers";
 
 /* 12ה: a new item from a built-in template; save an item as my template and use it. Needs 0028. */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -33,12 +33,13 @@ test("templates: built-in, save as mine, use and delete it", async ({ page }, in
   const landing = page.getByRole("listitem").filter({ has: task(page, "דף נחיתה") });
   await expect(landing).toContainText("דחוף");
   await expect(landing.getByText("0 מתוך 4 תת־משימות הושלמו")).toBeAttached();
-  await expect(page.getByRole("list", { name: "תגיות" }).first()).toContainText("השקה");
 
   // add my own task, then save the item as a template
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill("משימה שלי");
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await expect(task(page, "משימה שלי")).toBeVisible();
+  await openTab(page, "פרטים ומטרה");
+  await expect(page.getByRole("list", { name: "תגיות" }).first()).toContainText("השקה");
   await page.getByRole("button", { name: "יצירת תבנית מהפריט" }).click();
   const nameField = page.getByRole("textbox", { name: "שם התבנית" });
   await nameField.fill("");

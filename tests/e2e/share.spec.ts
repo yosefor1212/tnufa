@@ -7,6 +7,7 @@ import {
   hasAccount,
   login,
   password,
+  openTab,
 } from "./helpers";
 
 /* 15ב: PWA Share Target. Other apps open /share?title=&text=&url= (manifest share_target). */
@@ -45,6 +46,7 @@ test("share: a link from another app becomes a new idea; signed out, it survives
   await page.getByRole("button", { name: "שמירה" }).click();
   await page.waitForURL(/\/items\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  await openTab(page, "פרטים ומטרה");
   await expect(page.getByRole("link", { name: "https://example.com/shared" })).toBeVisible();
   await deleteOpenItem(page);
 });
