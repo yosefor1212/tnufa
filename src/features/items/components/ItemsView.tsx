@@ -38,9 +38,14 @@ export function ItemsView({
   const archiveToggle = (
     <div className="flex flex-wrap gap-2">
       {filters.archive ? null : (
-        <Link href="/ranking" className={buttonClasses("secondary")}>
-          {he.ranking.link}
-        </Link>
+        <>
+          <Link href="/items/board" className={buttonClasses("secondary")}>
+            {he.board.link}
+          </Link>
+          <Link href="/ranking" className={buttonClasses("secondary")}>
+            {he.ranking.link}
+          </Link>
+        </>
       )}
       <Link
         href={filters.archive ? "/items" : "/items?view=archive"}

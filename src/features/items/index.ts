@@ -10,3 +10,4 @@ export { RankingView } from "./components/RankingView";
 export { goalStatus, type GoalStatus } from "./goals";
 export { isActiveItem } from "./parking";
 export { getMySavedFilters, type SavedFilter } from "./saved-filters";
+export { StageBoard } from "./components/StageBoard";

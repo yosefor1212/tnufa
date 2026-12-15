@@ -2,6 +2,7 @@ import { heBilling } from "./he-billing";
 import { heCalendar } from "./he-calendar";
 import { heTemplates } from "./he-templates";
 import { heSchedule } from "./he-schedule";
+import { heBoard } from "./he-board";
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
 
@@ -939,6 +940,7 @@ export const he = {
   calendarFeed: heCalendar,
   templates: heTemplates,
   schedule: heSchedule,
+  board: heBoard,
   legal: heLegal,
   planning: hePlanning,
 } as const;

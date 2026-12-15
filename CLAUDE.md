@@ -50,6 +50,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   items/parking.ts  חניה: מתי אפשר להפעיל פריט חדש (parkingStatus), מה נחשב פעיל (isActiveItem)
   items/tags.ts     תגיות לפריט (12ג, items.tags) וסינון ?tag=. מסננים שמורים: saved_filters (אישי, עד 20),
                     saved-filters.ts / saved-filter-actions.ts, SavedFilters. filtersToQuery = אותם שמות כמו parseItemFilters
+  items/board.ts    לוח שלבים (13ב): /items/board, עמודה לכל שלב (StageBoard, BoardCard). גרירה במצביע + כפתורי
+                    "השלב הקודם/הבא" בכל כרטיס (החלופה הנגישה). השינוי דרך setItemStage, כמו בדף הפריט
   items/scorecard.ts  כרטיס ציון: 7 שאלות, ציון כולל, חוזקות/חולשות, מיון. מסך /ranking (RankingView)
   review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל
   onboarding/       מסך פתיחה (פופאפ), סיור מודרך (data-tour על התפריטים), דף /help. ?welcome=1 / ?tour=1 פותחים
@@ -159,4 +161,5 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
 - [x] שלב 10: תוכניות (חינם, פרו, משפחתי, מייסד), הסכמה לדיוור וחודש חינם, מגבלות בשרת, מחירים ומנוי,
       תשתית תשלומים (PayPlus/Max, כבויה)
 - [x] שלב 11: משימות חוזרות, סוג משימה, קישור יומן אישי (ICS), תשתית סנכרון Google Calendar (כבויה)
+- [x] שלב 13: יומן יום/שבוע עם גרירה (13א), לוח שלבים (13ב)
 - [x] שלב 12: הוספה מהירה בטקסט חופשי, תת־משימות, תגיות ומסננים שמורים, מצב כהה, תבניות
