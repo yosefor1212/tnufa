@@ -16,6 +16,5 @@ create or replace function auth.jwt() returns jsonb language sql stable as $$
 $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid(), auth.role(), auth.jwt() to anon, authenticated, service_role;
--- service_role reads everything (cron jobs), like on Supabase
-grant all on all tables in schema public to service_role;
-alter default privileges in schema public grant all on tables to service_role;
+-- No automatic table grants for service_role: like a new Supabase project, they come from
+-- migration 0016_service_role_grants (it was missing in production and the cron routes failed).

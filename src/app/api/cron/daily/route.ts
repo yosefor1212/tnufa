@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isCronAuthorized, sendWeeklyEmails } from "@/features/cron";
+import { cronFailure, isCronAuthorized, sendWeeklyEmails } from "@/features/cron";
 import { sendDailyPushes } from "@/features/push";
 
 /**
@@ -19,7 +19,11 @@ export async function GET(request: Request) {
 
   const now = new Date();
   const force = new URL(request.url).searchParams.get("force");
-  const weekly = await sendWeeklyEmails(admin, now, force === "weekly");
-  const push = await sendDailyPushes(admin, now);
-  return Response.json({ ok: true, weekly, push });
+  try {
+    const weekly = await sendWeeklyEmails(admin, now, force === "weekly");
+    const push = await sendDailyPushes(admin, now);
+    return Response.json({ ok: true, weekly, push });
+  } catch (error) {
+    return cronFailure("daily", error);
+  }
 }

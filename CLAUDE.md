@@ -76,6 +76,7 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
   זמן השלמה נקבע בשרת, היסטוריה נכתבת רק ע"י טריגרים). הממשק רק מסתיר, לא מגן.
 - **הרשאות טבלה מפורשות:** בפרויקטי Supabase חדשים אין הרשאות אוטומטיות ל־`authenticated`. כל טבלה
   חדשה צריכה `grant` מפורש ב־migration (ראה `0005_table_grants`), בנוסף ל־RLS. ה־stub בבדיקות מתנהג אותו דבר.
+  גם `service_role` (המפתח הסודי של ה־cron) לא מקבל הרשאות לבד: `0016_service_role_grants` נותן גם לטבלאות עתידיות.
 - שינוי בבסיס הנתונים: רק migration חדש ב־`supabase/migrations/`, ואז לעדכן את `src/types/database.ts`
   ולהוסיף בדיקה ב־`tests/db/`.
 - commit קטן ומוסבר בסוף כל שלב. hook של husky מריץ lint-staged (ESLint + Prettier) לפני כל commit.

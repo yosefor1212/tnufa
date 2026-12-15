@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMissingColumn } from "@/lib/supabase/missing-column";
-import { isCronAuthorized } from "@/features/cron";
+import { cronFailure, isCronAuthorized } from "@/features/cron";
 import { sendTaskReminders } from "@/features/reminders";
 
 /**
@@ -22,6 +22,6 @@ export async function GET(request: Request) {
     if (isMissingColumn(error as { code?: string })) {
       return Response.json({ ok: true, reminders: null, note: "migration 0014 not run" });
     }
-    throw error;
+    return cronFailure("reminders", error);
   }
 }
