@@ -1,4 +1,4 @@
-import type { TaskRow } from "@/types/database";
+import type { TaskRow, TaskUrgency } from "@/types/database";
 
 export type TodayEntry = {
   task: TaskRow;
@@ -18,6 +18,8 @@ export type PickerTask = {
   assigneeId: string | null;
   /** YYYY-MM-DD */
   dueOn: string | null;
+  urgency: TaskUrgency | null;
+  durationMin: number | null;
 };
 
 export type TodayData = {

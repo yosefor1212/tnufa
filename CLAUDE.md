@@ -51,12 +51,13 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין), admin.ts (מפתח סודי, רק ל־cron)
-src/lib/dates/      כל חישובי התאריכים ואזורי הזמן. רק כאן
+src/lib/dates/      כל חישובי התאריכים ואזורי הזמן (שעות ביום: time.ts). רק כאן
+src/lib/planning/   תכנון משימה: דחיפות, יום ושעה, משך, מיון ברירת מחדל, קריאת השדות מטופס. טהור
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
-src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן (המסמכים המשפטיים ב־he-legal.ts, טיוטות)
+src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן (המסמכים המשפטיים ב־he-legal.ts, שלב 9 ב־he-planning.ts)
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
 supabase/migrations/  כל שינוי בבסיס הנתונים, כקובץ ממוספר חדש
 tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)

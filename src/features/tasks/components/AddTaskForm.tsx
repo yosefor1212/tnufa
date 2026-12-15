@@ -1,14 +1,30 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { FormMessage, SubmitButton } from "@/components/ui";
 import { addTask } from "../actions";
+import { TaskPlanFields } from "./TaskPlanFields";
 
-export function AddTaskForm({ itemId }: { itemId: string }) {
+export function AddTaskForm({
+  itemId,
+  today,
+  weekStart,
+}: {
+  itemId: string;
+  today: string;
+  weekStart: number;
+}) {
   const [state, action] = useActionState(addTask.bind(null, itemId), undefined);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Remounts the planning fields after a save, so they start empty again.
+  const [round, setRound] = useState(0);
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (state?.success) setRound(round + 1);
+  }
 
   // After a successful add: clear the field and keep focus there for the next task.
   useEffect(() => {
@@ -35,14 +51,22 @@ export function AddTaskForm({ itemId }: { itemId: string }) {
         />
         <SubmitButton>{he.tasks.add}</SubmitButton>
       </div>
-      <label className="text-muted flex items-center gap-2 text-sm">
-        <span>{he.tasks.dueOptional}</span>
-        <input
-          type="date"
-          name="due_on"
-          className="border-line min-h-10 rounded-lg border bg-white px-2 text-base"
-        />
-      </label>
+      <details className="group">
+        <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
+          {he.planning.moreOptions}
+        </summary>
+        <div className="space-y-4 pt-2">
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">{he.tasks.dueOptional}</span>
+            <input
+              type="date"
+              name="due_on"
+              className="border-line block min-h-11 rounded-xl border bg-white px-3 text-base"
+            />
+          </label>
+          <TaskPlanFields key={round} today={today} weekStart={weekStart} />
+        </div>
+      </details>
       <FormMessage message={state?.error} />
     </form>
   );

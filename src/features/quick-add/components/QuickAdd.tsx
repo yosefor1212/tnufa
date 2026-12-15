@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, Dialog, FormMessage, cn } from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
-import { listEditableItems, quickAddIdea, quickAddTask } from "../actions";
+import { TaskPlanFields } from "@/features/tasks";
+import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
 
 type Mode = "idea" | "task";
 type Saved = { text: string; itemId: string } | null;
@@ -24,7 +25,8 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const [mode, setMode] = useState<Mode>("idea");
   const [text, setText] = useState("");
   const [itemId, setItemId] = useState("");
-  const [items, setItems] = useState<{ id: string; name: string }[] | null>(null);
+  const [target, setTarget] = useState<TaskTarget | null>(null);
+  const items = target?.items ?? null;
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState<Saved>(null);
   const [pending, startTransition] = useTransition();
@@ -43,14 +45,14 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const switchMode = (next: Mode) => {
     setMode(next);
     setError(undefined);
-    if (next === "task" && items === null) {
-      startTransition(async () => setItems(await listEditableItems()));
+    if (next === "task" && target === null) {
+      startTransition(async () => setTarget(await listEditableItems()));
     }
     requestAnimationFrame(() => inputRef.current?.focus());
   };
-  const submit = () =>
+  const submit = (fd: FormData) =>
     startTransition(async () => {
-      const r = mode === "idea" ? await quickAddIdea(text) : await quickAddTask(itemId, text);
+      const r = mode === "idea" ? await quickAddIdea(text) : await quickAddTask(itemId, fd);
       if (r.error || !r.itemId) return setError(r.error ?? he.common.genericError);
       setSaved({ text: mode === "idea" ? q.ideaSaved : q.taskSaved, itemId: r.itemId });
       setText("");
@@ -83,7 +85,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
           className="space-y-4 pb-2"
           onSubmit={(e) => {
             e.preventDefault();
-            submit();
+            submit(new FormData(e.currentTarget));
           }}
           aria-busy={pending}
         >
@@ -134,6 +136,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             </span>
             <input
               ref={inputRef}
+              name="title"
               autoFocus
               value={text}
               onChange={(e) => setText(e.currentTarget.value)}
@@ -144,6 +147,16 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
               className={field}
             />
           </label>
+          {mode === "task" && target?.items.length ? (
+            <details>
+              <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
+                {he.planning.moreOptions}
+              </summary>
+              <div className="pt-2">
+                <TaskPlanFields today={target.today} weekStart={target.weekStart} />
+              </div>
+            </details>
+          ) : null}
           <FormMessage message={error} />
           <Button type="submit" className="w-full" disabled={pending || !text.trim()}>
             {pending ? he.common.saving : q.save}

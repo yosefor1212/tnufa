@@ -4,7 +4,13 @@ import { canDo } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import { isActiveItem, isInTheWorks, isStuck, lastCompletionByItem } from "@/features/items";
-import { buildOverdueTasks, buildPickerTasks, buildTodayList, type ItemLite } from "./logic";
+import {
+  buildOverdueTasks,
+  buildPickerTasks,
+  buildTodayList,
+  withPlannedTasks,
+  type ItemLite,
+} from "./logic";
 import type { MemberRole } from "@/types/database";
 import {
   ALERT_SNOOZE_DAYS,
@@ -71,12 +77,9 @@ export async function getTodayData(): Promise<TodayData> {
     : { data: [] };
   const names = Object.fromEntries((profiles ?? []).map((p) => [p.id, p.display_name || p.email]));
 
-  const list = buildTodayList(selections, tasks ?? [], itemLites, names, today, profile.timezone);
-  const picker = buildPickerTasks(
-    tasks ?? [],
-    itemLites,
-    new Set(selections.map((s) => s.task_id)),
-  );
+  const onList = withPlannedTasks(selections, tasks ?? [], itemLites, profile.id, today);
+  const list = buildTodayList(onList, tasks ?? [], itemLites, names, today, profile.timezone);
+  const picker = buildPickerTasks(tasks ?? [], itemLites, new Set(onList.map((s) => s.task_id)));
 
   // In-app alerts (spec §7), only for items I work on (owner/editor).
   const { data: dismissed } = await supabase.from("dismissed_alerts").select("kind, dismissed_at");

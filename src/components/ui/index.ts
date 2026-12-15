@@ -8,7 +8,7 @@ export { PageHeader } from "./PageHeader";
 export { cn } from "./cn";
 export { PageSkeleton } from "./PageSkeleton";
 export { AppError } from "./AppError";
-export { CheckButton } from "./CheckButton";
+export { CheckButton, type CheckTone } from "./CheckButton";
 export { Dialog } from "./Dialog";
 export { LogoMark } from "./Logo";
 export { ProgressBar } from "./ProgressBar";

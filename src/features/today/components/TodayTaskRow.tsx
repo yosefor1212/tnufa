@@ -5,7 +5,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { formatDate, formatShortDate, isOverdue } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Button, CheckButton, FormMessage, cn } from "@/components/ui";
-import { removeFromToday, setTaskDone } from "@/features/tasks";
+import { TaskMeta, URGENCY_TONE, removeFromToday, setTaskDone } from "@/features/tasks";
 import type { TodayEntry } from "../types";
 
 type Result = { error?: string } | undefined;
@@ -25,6 +25,7 @@ export function TodayTaskRow({ entry, today }: { entry: TodayEntry; today: strin
       <CheckButton
         checked={done}
         label={done ? he.tasks.reopen(task.title) : he.tasks.complete(task.title)}
+        tone={task.urgency ? URGENCY_TONE[task.urgency] : null}
         onClick={() =>
           startTransition(async () => {
             setDoneOptimistic(!done);
@@ -34,6 +35,7 @@ export function TodayTaskRow({ entry, today }: { entry: TodayEntry; today: strin
       />
       <div className="min-w-0 flex-1 py-2">
         <p className={cn("break-words", done && "text-muted line-through")}>{task.title}</p>
+        {!done ? <TaskMeta task={task} today={today} /> : null}
         <p className="text-muted flex flex-wrap gap-x-3 text-sm">
           <Link
             href={`/items/${entry.itemId}`}

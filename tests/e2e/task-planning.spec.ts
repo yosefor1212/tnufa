@@ -1,0 +1,68 @@
+import { expect, test, type Locator } from "@playwright/test";
+import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
+
+/*
+ * Stage 9a: optional task fields (urgency with a word and a symbol, day and hour,
+ * duration), urgency-first order, and planned-for-today tasks showing on Today.
+ */
+/** The visible chip of a radio (the radio itself is visually hidden). */
+const chip = (group: Locator, name: string) =>
+  group.locator("label").filter({ has: group.page().getByRole("radio", { name, exact: true }) });
+
+test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
+
+test("urgency, day, hour and duration", async ({ page }, info) => {
+  const stamp = `${info.project.name} ${Date.now()}`;
+  const name = `תכנון ${stamp}`;
+  const plain = `רגילה ${stamp}`;
+  const urgent = `דחופה ${stamp}`;
+  await login(page);
+  await createIdea(page, name);
+  const itemUrl = page.url();
+
+  // a plain task first
+  await page.getByRole("textbox", { name: "הוספת משימה" }).fill(plain);
+  await page.getByRole("button", { name: "הוספה", exact: true }).click();
+  const list = page.getByRole("list", { name: "משימות" });
+  await expect(list.getByText(plain)).toBeVisible();
+
+  // then an urgent one for today at 09:30, 30 minutes
+  await page.getByRole("textbox", { name: "הוספת משימה" }).fill(urgent);
+  await page.getByText("עוד אפשרויות").click();
+  const urgency = page.getByRole("group", { name: "דחיפות" });
+  await chip(urgency, "דחוף").click();
+  await expect(urgency.getByRole("radio", { name: "דחוף" })).toBeChecked();
+  await page.getByRole("group", { name: "מתי לבצע" }).getByText("היום", { exact: true }).click();
+  await page.getByLabel("שעה (לא חובה)").fill("09:30");
+  await page.getByRole("group", { name: "כמה זמן זה ייקח" }).getByText("30 דק'").click();
+  await page.getByRole("button", { name: "הוספה", exact: true }).click();
+
+  // urgent comes first, with the word, the hour and the duration
+  const rows = list.getByRole("listitem");
+  await expect(rows.first()).toContainText(urgent);
+  await expect(rows.first()).toContainText("● דחוף");
+  await expect(rows.first()).toContainText("לביצוע היום · בשעה 09:30");
+  await expect(rows.first()).toContainText("30 דק'");
+
+  // Today shows it without picking it
+  await page.goto("/today");
+  const today = page.getByRole("list", { name: "לעבוד עליהן היום" });
+  await expect(today.getByText(urgent)).toBeVisible();
+  await expect(today.getByText(plain)).toHaveCount(0);
+
+  // edit: change to "general", no day
+  await page.goto(itemUrl);
+  await page.getByRole("button", { name: `עריכה: "${urgent}"` }).click();
+  await chip(page.getByRole("group", { name: "דחיפות" }), "כללי").click();
+  await page.getByRole("group", { name: "מתי לבצע" }).getByText("לא נקבע").click();
+  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await expect(rows.last()).toContainText(urgent);
+  await expect(rows.last()).toContainText("■ כללי");
+  await expect(rows.last()).not.toContainText("לביצוע");
+
+  // one tap on the circle completes it
+  await page.getByRole("checkbox", { name: `סימון "${urgent}" כהושלמה` }).click();
+  await expect(page.getByRole("list", { name: "הושלמו" }).getByText(urgent)).toBeVisible();
+
+  await deleteOpenItem(page);
+});

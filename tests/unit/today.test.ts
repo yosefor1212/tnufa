@@ -4,6 +4,7 @@ import {
   buildPickerTasks,
   buildTodayList,
   isMineOrUnassigned,
+  withPlannedTasks,
 } from "@/features/today/logic";
 import type { TaskRow } from "@/types/database";
 
@@ -20,6 +21,10 @@ function task(id: string, over: Partial<TaskRow> = {}): TaskRow {
     completed_by: null,
     created_by: "u1",
     due_on: null,
+    urgency: null,
+    scheduled_on: null,
+    scheduled_at: null,
+    duration_min: null,
     created_at: "2026-12-01T08:00:00Z",
     ...over,
   };
@@ -104,7 +109,15 @@ describe("buildPickerTasks", () => {
   });
 
   it("default filter: mine or unassigned", () => {
-    const base = { id: "x", title: "", itemId: "i1", itemName: "", dueOn: null };
+    const base = {
+      id: "x",
+      title: "",
+      itemId: "i1",
+      itemName: "",
+      dueOn: null,
+      urgency: null,
+      durationMin: null,
+    };
     expect(isMineOrUnassigned({ ...base, assigneeId: null }, "u1")).toBe(true);
     expect(isMineOrUnassigned({ ...base, assigneeId: "u1" }, "u1")).toBe(true);
     expect(isMineOrUnassigned({ ...base, assigneeId: "u2" }, "u1")).toBe(false);
@@ -126,5 +139,49 @@ describe("buildOverdueTasks", () => {
     );
     const overdue = buildOverdueTasks(picker, "u1", "2026-12-14");
     expect(overdue.map((t) => t.id)).toEqual(["late", "later"]);
+  });
+});
+
+describe("planned tasks and order (stage 9a)", () => {
+  const today = "2026-12-16";
+  it("tasks planned for today or earlier join the list; not someone else's, not future", () => {
+    const tasks = [
+      task("mine", { scheduled_on: today }),
+      task("late", { scheduled_on: "2026-12-14" }),
+      task("future", { scheduled_on: "2026-12-17" }),
+      task("other", { scheduled_on: today, assignee_id: "u2" }),
+      task("viewer", { scheduled_on: today, item_id: "i4" }),
+      task("picked", { scheduled_on: today }),
+    ];
+    const sel = withPlannedTasks(
+      [{ task_id: "picked", selected_on: "2026-12-10" }],
+      tasks,
+      items,
+      "u1",
+      today,
+    );
+    expect(sel.map((s) => s.task_id).sort()).toEqual(["late", "mine", "picked"]);
+    expect(sel.find((s) => s.task_id === "late")?.selected_on).toBe("2026-12-14");
+  });
+
+  it("orders by urgency, then the hour", () => {
+    const tasks = [
+      task("general", { urgency: "general" }),
+      task("none-late", { scheduled_on: today, scheduled_at: "16:00:00" }),
+      task("urgent-noon", { urgency: "urgent", scheduled_on: today, scheduled_at: "12:00:00" }),
+      task("urgent-morning", { urgency: "urgent", scheduled_on: today, scheduled_at: "08:30:00" }),
+      task("medium", { urgency: "medium" }),
+      task("none-early", { scheduled_on: today, scheduled_at: "09:00:00" }),
+    ];
+    const sel = tasks.map((t) => ({ task_id: t.id, selected_on: today }));
+    const { open } = buildTodayList(sel, tasks, items, {}, today, TZ);
+    expect(open.map((e) => e.task.id)).toEqual([
+      "urgent-morning",
+      "urgent-noon",
+      "medium",
+      "none-early",
+      "none-late",
+      "general",
+    ]);
   });
 });

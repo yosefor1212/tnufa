@@ -5,15 +5,11 @@ import { formatDate, formatDateTime, isOverdue, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Button, CheckButton, FormMessage, cn } from "@/components/ui";
 import type { TaskRow } from "@/types/database";
-import {
-  deleteTask,
-  renameTask,
-  setNextTask,
-  setTaskAssignee,
-  setTaskDone,
-  setTaskDue,
-} from "../actions";
+import { deleteTask, setNextTask, setTaskAssignee, setTaskDone, updateTask } from "../actions";
 import type { TaskActionResult } from "../types";
+import { TaskMeta } from "./TaskMeta";
+import { TaskPlanFields } from "./TaskPlanFields";
+import { URGENCY_TONE } from "./UrgencyChip";
 
 type Props = {
   task: TaskRow;
@@ -22,6 +18,8 @@ type Props = {
   /** "Completed by …" line, already formatted. */
   doneBy?: string;
   timeZone: string;
+  today: string;
+  weekStart: number;
   /** Shown only in shared items. */
   assigneeName?: string;
   /** Assignable participants (shared items only). */
@@ -35,6 +33,8 @@ export function TaskItem({
   canEdit,
   doneBy,
   timeZone,
+  today,
+  weekStart,
   assigneeName,
   members,
 }: Props) {
@@ -42,7 +42,6 @@ export function TaskItem({
   const [done, setDoneOptimistic] = useOptimistic(task.status === "done");
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [title, setTitle] = useState(task.title);
   const [due, setDue] = useState(task.due_on ?? "");
   const [result, setResult] = useState<TaskActionResult>();
 
@@ -67,6 +66,7 @@ export function TaskItem({
           label={done ? he.tasks.reopen(task.title) : he.tasks.complete(task.title)}
           onClick={toggle}
           disabled={!canEdit}
+          tone={task.urgency ? URGENCY_TONE[task.urgency] : null}
         />
         <div className="min-w-0 flex-1 py-2">
           <p className={cn("break-words", done && "text-muted line-through")}>
@@ -77,6 +77,7 @@ export function TaskItem({
               </span>
             ) : null}
           </p>
+          {!done ? <TaskMeta task={task} today={today} /> : null}
           {task.due_on && !done ? <DueLine dueOn={task.due_on} timeZone={timeZone} /> : null}
           {assigneeName && !done ? (
             <p className="text-muted text-sm">{he.members.assigneeShort(assigneeName)}</p>
@@ -107,15 +108,9 @@ export function TaskItem({
           aria-busy={pending}
           onSubmit={(e) => {
             e.preventDefault();
+            const fd = new FormData(e.currentTarget);
             run(
-              async () => {
-                if (title.trim() !== task.title) {
-                  const r = await renameTask(task.id, title);
-                  if (r?.error) return r;
-                }
-                if (due !== (task.due_on ?? "")) return setTaskDue(task.id, due || null);
-                return undefined;
-              },
+              () => updateTask(task.id, fd),
               () => setEditing(false),
             );
           }}
@@ -123,8 +118,8 @@ export function TaskItem({
           <label className="block space-y-1">
             <span className="text-sm font-medium">{he.tasks.titleLabel}</span>
             <input
-              value={title}
-              onChange={(e) => setTitle(e.currentTarget.value)}
+              name="title"
+              defaultValue={task.title}
               maxLength={200}
               required
               autoFocus
@@ -138,6 +133,7 @@ export function TaskItem({
             <span className="flex gap-2">
               <input
                 id={`due-${task.id}`}
+                name="due_on"
                 type="date"
                 value={due}
                 onChange={(e) => setDue(e.currentTarget.value)}
@@ -150,6 +146,7 @@ export function TaskItem({
               ) : null}
             </span>
           </div>
+          <TaskPlanFields initial={task} today={today} weekStart={weekStart} />
           {members ? (
             <label className="block space-y-1">
               <span className="text-sm font-medium">{he.members.assignee}</span>
@@ -180,7 +177,6 @@ export function TaskItem({
               onClick={() => {
                 setEditing(false);
                 setConfirmDelete(false);
-                setTitle(task.title);
                 setDue(task.due_on ?? "");
                 setResult(undefined);
               }}

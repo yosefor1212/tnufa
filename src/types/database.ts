@@ -12,6 +12,7 @@ export type ItemType = "idea" | "business";
 export type ItemStage = "idea" | "validating" | "building" | "active";
 export type MemberRole = "owner" | "editor" | "viewer";
 export type TaskStatus = "open" | "done";
+export type TaskUrgency = "urgent" | "medium" | "general";
 export type ItemEventKind =
   | "create"
   | "stage"
@@ -134,6 +135,12 @@ export type TaskRow = {
   created_by: string | null;
   /** YYYY-MM-DD, optional due date */
   due_on: string | null;
+  urgency: TaskUrgency | null;
+  /** YYYY-MM-DD: the day I plan to do it (separate from the due date). */
+  scheduled_on: string | null;
+  /** HH:MM[:SS] local time on scheduled_on. */
+  scheduled_at: string | null;
+  duration_min: number | null;
   created_at: Timestamp;
 };
 

@@ -1,4 +1,5 @@
 import { he } from "@/lib/i18n/he";
+import { compareTasks } from "@/lib/planning";
 import type { ItemTasks } from "../types";
 import { AddTaskForm } from "./AddTaskForm";
 import { NextStepPanel } from "./NextStepPanel";
@@ -7,7 +8,7 @@ import { TaskItem } from "./TaskItem";
 /** Tasks block of the item page. Data comes ready from the item query. */
 export function TaskSection({ data }: { data: ItemTasks }) {
   const { tasks, canEdit, names, currentUserId, timeZone } = data;
-  const open = tasks.filter((t) => t.status === "open");
+  const open = tasks.filter((t) => t.status === "open").sort(compareTasks);
   const done = tasks
     .filter((t) => t.status === "done")
     .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
@@ -37,17 +38,21 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         <p className="text-muted">{he.tasks.empty}</p>
       )}
 
-      {canEdit ? <AddTaskForm itemId={data.itemId} /> : null}
+      {canEdit ? (
+        <AddTaskForm itemId={data.itemId} today={data.today} weekStart={data.weekStart} />
+      ) : null}
 
       {open.length ? (
         <ul aria-label={he.tasks.section}>
           {open.map((t) => (
             <TaskItem
-              key={`${t.id}-${t.status}-${t.title}-${t.assignee_id}`}
+              key={taskKey(t)}
               task={t}
               isNext={t.id === data.nextTaskId}
               canEdit={canEdit}
               timeZone={timeZone}
+              today={data.today}
+              weekStart={data.weekStart}
               assigneeName={assigneeName(t.assignee_id)}
               members={shared ? data.members : null}
             />
@@ -61,12 +66,14 @@ export function TaskSection({ data }: { data: ItemTasks }) {
           <ul aria-label={he.tasks.done}>
             {done.map((t) => (
               <TaskItem
-                key={`${t.id}-${t.status}-${t.title}-${t.assignee_id}`}
+                key={taskKey(t)}
                 task={t}
                 isNext={false}
                 canEdit={canEdit}
                 doneBy={whoDid(t.completed_by)}
                 timeZone={timeZone}
+                today={data.today}
+                weekStart={data.weekStart}
                 assigneeName={assigneeName(t.assignee_id)}
                 members={shared ? data.members : null}
               />
@@ -76,4 +83,19 @@ export function TaskSection({ data }: { data: ItemTasks }) {
       ) : null}
     </div>
   );
+}
+
+/** Remount a row when the server data changes, so its edit form starts from the saved values. */
+function taskKey(t: ItemTasks["tasks"][number]) {
+  return [
+    t.id,
+    t.status,
+    t.title,
+    t.assignee_id,
+    t.due_on,
+    t.urgency,
+    t.scheduled_on,
+    t.scheduled_at,
+    t.duration_min,
+  ].join("|");
 }

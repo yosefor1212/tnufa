@@ -1,4 +1,5 @@
 import { isOverdue, toLocalDate } from "@/lib/dates";
+import { urgencyRank } from "@/lib/planning";
 import type { TaskRow } from "@/types/database";
 import type { PickerTask, Tip, TipState, TodayEntry } from "./types";
 
@@ -47,13 +48,42 @@ export function buildTodayList(
       done.push(entry);
   }
 
+  // Urgency first, then the hour planned (tasks without an hour after), then the oldest pick.
   open.sort(
     (a, b) =>
+      urgencyRank(a.task.urgency) - urgencyRank(b.task.urgency) ||
+      (a.task.scheduled_at ?? "99").localeCompare(b.task.scheduled_at ?? "99") ||
       a.selectedOn.localeCompare(b.selectedOn) ||
       a.task.created_at.localeCompare(b.task.created_at),
   );
   done.sort((a, b) => (a.task.completed_at ?? "").localeCompare(b.task.completed_at ?? ""));
   return { open, done };
+}
+
+/**
+ * Tasks planned for today or an earlier day (scheduled_on) join my today list without picking them:
+ * open ones, or done today. Only mine or unassigned, in items I can edit, and not already picked.
+ */
+export function withPlannedTasks(
+  selections: SelectionLite[],
+  tasks: TaskRow[],
+  items: ItemLite[],
+  userId: string,
+  today: string,
+): SelectionLite[] {
+  const picked = new Set(selections.map((s) => s.task_id));
+  const canPick = new Set(items.filter((i) => i.canPick && !i.archived_at).map((i) => i.id));
+  const planned = tasks
+    .filter(
+      (t) =>
+        t.scheduled_on !== null &&
+        t.scheduled_on <= today &&
+        !picked.has(t.id) &&
+        canPick.has(t.item_id) &&
+        (t.assignee_id === null || t.assignee_id === userId),
+    )
+    .map((t) => ({ task_id: t.id, selected_on: t.scheduled_on as string }));
+  return [...selections, ...planned];
 }
 
 /** Open tasks I can still add: item not archived and editable by me, task not already on my list. */
@@ -76,6 +106,8 @@ export function buildPickerTasks(
           itemName: item.name,
           assigneeId: t.assignee_id,
           dueOn: t.due_on,
+          urgency: t.urgency,
+          durationMin: t.duration_min,
         },
       ];
     })

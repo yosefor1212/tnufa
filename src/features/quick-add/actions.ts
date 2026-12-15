@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
+import { parsePlanFields } from "@/lib/planning";
 import { canDo } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
@@ -29,14 +31,19 @@ export async function quickAddIdea(rawName: string): Promise<Result> {
   return { itemId: data.id };
 }
 
-export async function quickAddTask(itemId: string, rawTitle: string): Promise<Result> {
-  const title = rawTitle.trim().slice(0, 200);
+/** A task with the optional planning fields of the sheet (urgency, day, hour, duration). */
+export async function quickAddTask(itemId: string, fd: FormData): Promise<Result> {
+  const title = String(fd.get("title") ?? "")
+    .trim()
+    .slice(0, 200);
   if (!title) return { error: he.tasks.errors.titleRequired };
   if (!/^[0-9a-f-]{36}$/i.test(itemId)) return { error: he.common.genericError };
+  const plan = parsePlanFields(fd);
+  if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
-    .insert({ item_id: itemId, title })
+    .insert({ item_id: itemId, title, ...plan.fields })
     .select("id");
   if (error || !data?.length) {
     return {
@@ -48,8 +55,15 @@ export async function quickAddTask(itemId: string, rawTitle: string): Promise<Re
   return { itemId };
 }
 
+export type TaskTarget = {
+  items: { id: string; name: string }[];
+  /** For the "when" quick choices, in my time zone. */
+  today: string;
+  weekStart: number;
+};
+
 /** Items I can add tasks to (owner/editor, not archived), for the task tab. */
-export async function listEditableItems(): Promise<{ id: string; name: string }[]> {
+export async function listEditableItems(): Promise<TaskTarget> {
   const profile = await requireProfile();
   const supabase = await createClient();
   const [{ data: items }, { data: roles }] = await Promise.all([
@@ -63,5 +77,9 @@ export async function listEditableItems(): Promise<{ id: string; name: string }[
   const editable = new Set(
     (roles ?? []).filter((r) => canDo(r.role, "editContent")).map((r) => r.item_id),
   );
-  return (items ?? []).filter((i) => editable.has(i.id));
+  return {
+    items: (items ?? []).filter((i) => editable.has(i.id)),
+    today: todayIn(profile.timezone),
+    weekStart: profile.week_start,
+  };
 }

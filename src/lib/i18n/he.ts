@@ -1,4 +1,5 @@
 import { heLegal } from "./he-legal";
+import { hePlanning } from "./he-planning";
 
 /**
  * Every user-facing text in the app. Components import from here only.
@@ -823,6 +824,7 @@ export const he = {
     relogin: "כניסה מחדש",
   },
   legal: heLegal,
+  planning: hePlanning,
 } as const;
 
 export type Texts = typeof he;

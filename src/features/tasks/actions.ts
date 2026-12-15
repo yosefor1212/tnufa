@@ -5,6 +5,7 @@ import { isLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
+import { parsePlanFields } from "@/lib/planning";
 import type { TaskActionResult } from "./types";
 
 const MAX_TITLE = 200;
@@ -36,10 +37,12 @@ export async function addTask(
   if (!title) return { error: he.tasks.errors.titleRequired };
   const due = String(fd.get("due_on") ?? "").trim();
   if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
+  const plan = parsePlanFields(fd);
+  if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
-    .insert({ item_id: itemId, title, due_on: due || null })
+    .insert({ item_id: itemId, title, due_on: due || null, ...plan.fields })
     .select("id");
   const failed = outcome(error, data);
   if (failed) return failed;
@@ -47,34 +50,26 @@ export async function addTask(
   return { success: he.common.saved };
 }
 
-/** Sets or clears (null) a task's due date. */
-export async function setTaskDue(taskId: string, dueOn: string | null): Promise<TaskActionResult> {
-  if (dueOn !== null && !isLocalDate(dueOn)) return { error: he.tasks.errors.invalidDate };
+/** The edit form: title, due date and the optional planning fields, in one update. */
+export async function updateTask(taskId: string, fd: FormData): Promise<TaskActionResult> {
+  const title = String(fd.get("title") ?? "")
+    .trim()
+    .slice(0, MAX_TITLE);
+  if (!title) return { error: he.tasks.errors.titleRequired };
+  const due = String(fd.get("due_on") ?? "").trim();
+  if (due && !isLocalDate(due)) return { error: he.tasks.errors.invalidDate };
+  const plan = parsePlanFields(fd);
+  if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tasks")
-    .update({ due_on: dueOn })
+    .update({ title, due_on: due || null, ...plan.fields })
     .eq("id", taskId)
     .select("item_id");
   const failed = outcome(error, data);
   if (failed) return failed;
   refresh(data?.[0]?.item_id);
   revalidatePath("/reports");
-  return { success: he.common.saved };
-}
-
-export async function renameTask(taskId: string, rawTitle: string): Promise<TaskActionResult> {
-  const title = rawTitle.trim().slice(0, MAX_TITLE);
-  if (!title) return { error: he.tasks.errors.titleRequired };
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("tasks")
-    .update({ title })
-    .eq("id", taskId)
-    .select("item_id");
-  const failed = outcome(error, data);
-  if (failed) return failed;
-  refresh(data?.[0]?.item_id);
   return { success: he.common.saved };
 }
 
@@ -181,6 +176,12 @@ export async function removeFromToday(taskId: string): Promise<TaskActionResult>
     .eq("task_id", taskId)
     .is("removed_at", null);
   if (error) return { error: he.common.genericError };
+  // A task planned for today (or earlier) is on the list by its day: taking it off clears the plan.
+  await supabase
+    .from("tasks")
+    .update({ scheduled_on: null, scheduled_at: null })
+    .eq("id", taskId)
+    .lte("scheduled_on", todayIn(profile.timezone));
   revalidatePath("/today");
   revalidatePath("/items/[id]", "page");
   return undefined;

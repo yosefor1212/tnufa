@@ -32,6 +32,7 @@ test("goal progress and overdue tasks", async ({ page }, info) => {
 
   // a task due yesterday is overdue
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill(task);
+  await page.getByText("עוד אפשרויות").click();
   await page.getByLabel("תאריך יעד (לא חובה)").fill("2020-01-01");
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await expect(page.getByText("באיחור · היעד היה 1.1.2020")).toBeVisible();

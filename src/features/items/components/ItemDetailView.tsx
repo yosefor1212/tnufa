@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
 import { Card } from "@/components/ui";
@@ -117,6 +118,8 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
             names,
             currentUserId: detail.currentUserId,
             timeZone: detail.profile.timezone,
+            today: todayIn(detail.profile.timezone),
+            weekStart: detail.profile.week_start,
             canEdit,
             members: members.map((m) => ({
               userId: m.userId,

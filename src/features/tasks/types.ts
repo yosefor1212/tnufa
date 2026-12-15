@@ -13,6 +13,9 @@ export type ItemTasks = {
   names: Record<string, string>;
   currentUserId: string;
   timeZone: string;
+  /** Today in my time zone (YYYY-MM-DD) and my first day of the week, for the "when" choices. */
+  today: string;
+  weekStart: number;
   canEdit: boolean;
   /** Participants who can be assigned. Assignees are shown only when there is more than one. */
   members: { userId: string; name: string }[];
