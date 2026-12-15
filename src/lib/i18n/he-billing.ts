@@ -77,6 +77,11 @@ export const heBilling = {
       "כשהתשלום ייפתח, אפשר יהיה לבטל כאן בכל רגע, בלי לנמק. אחרי ביטול החשבון חוזר לחינם, וכל הנתונים נשארים.",
     paymentsSection: "תשלומים וחשבוניות",
     noPayments: "אין עדיין תשלומים.",
+    paymentStatus: { succeeded: "שולם", failed: "נכשל", refunded: "הוחזר" } as Record<
+      string,
+      string
+    >,
+    invoice: "חשבונית",
     settingsLink: "המנוי שלי",
     settingsSection: "מנוי",
     settingsIntro: "התוכנית שלך, השימוש, תשלומים וביטול.",

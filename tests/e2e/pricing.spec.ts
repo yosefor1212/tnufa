@@ -39,3 +39,10 @@ test("my subscription: plan, usage, cancelling explained", async ({ page }) => {
   // logged in: a way back to "my subscription" (founders have no public plan to highlight)
   await expect(page.getByRole("link", { name: "המנוי שלי" })).toBeVisible();
 });
+
+test("payment webhook is off until payments open", async ({ request }) => {
+  const res = await request.post("/api/billing/webhook/payplus", {
+    data: { transaction: { uid: "x" } },
+  });
+  expect(res.status()).toBe(503);
+});

@@ -7,6 +7,8 @@ import {
   sendWeeklyEmails,
 } from "@/features/cron";
 import { sendDailyPushes } from "@/features/push";
+import { expireSubscriptions } from "@/features/billing";
+import { billingEnabled } from "@/lib/billing/flag";
 
 /**
  * Daily scheduled job (vercel.json → crons): morning phone notifications every day,
@@ -28,7 +30,9 @@ export async function GET(request: Request) {
     const weekly = await sendWeeklyEmails(admin, now, force === "weekly");
     const push = await sendDailyPushes(admin, now);
     const trial = await sendTrialReminders(admin, now);
-    return Response.json({ ok: true, weekly, push, trial });
+    // paid periods that ended go back to Free (only once payments are on)
+    const expired = billingEnabled() ? await expireSubscriptions(admin, now) : 0;
+    return Response.json({ ok: true, weekly, push, trial, expired });
   } catch (error) {
     return cronFailure("daily", error);
   }

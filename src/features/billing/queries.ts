@@ -9,7 +9,7 @@ import {
 import { isMissingTable } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
-import type { PlanRow } from "@/types/database";
+import type { PaymentRow, PlanRow } from "@/types/database";
 
 /** Prices when the plans table can't be read yet (same as migration 0019). */
 const FALLBACK_PLANS: PlanRow[] = [
@@ -103,4 +103,17 @@ export async function getCurrentPlanId(): Promise<string | null> {
   if (!claims?.claims?.sub) return null;
   const billing = await getMyBilling();
   return billing.plan;
+}
+
+/** My payments, newest first (10e). Empty before migration 0021 runs. */
+export async function getMyPayments(): Promise<PaymentRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("payments")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(24);
+  if (isMissingTable(error)) return [];
+  if (error) throw error;
+  return data ?? [];
 }

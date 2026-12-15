@@ -73,3 +73,49 @@ describe("plans (0019)", () => {
     expect(rows).toEqual([{ plan: "founder" }]);
   });
 });
+
+describe("subscriptions and payments (0021)", () => {
+  it("users read only their own, and can't write", async () => {
+    const other = await createUser(db, "plan-other@example.com");
+    await db.query(
+      "insert into subscriptions (user_id, plan_id, period, status, provider, provider_ref) values ($1, 'pro', 'monthly', 'active', 'payplus', 'sub-1')",
+      [other],
+    );
+    await db.query(
+      "insert into payments (user_id, amount_agorot, status, provider, provider_ref) values ($1, 1490, 'succeeded', 'payplus', 'pay-1')",
+      [other],
+    );
+    const mine = await asUser(db, user, () => db.query("select id from subscriptions"));
+    expect(mine.rowCount).toBe(0);
+    const theirs = await asUser(db, other, () => db.query("select amount_agorot from payments"));
+    expect(theirs.rows).toEqual([{ amount_agorot: 1490 }]);
+    await expect(
+      asUser(db, user, () =>
+        db.query(
+          "insert into subscriptions (user_id, plan_id, period, provider) values ($1, 'pro', 'monthly', 'payplus')",
+          [user],
+        ),
+      ),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      asUser(db, other, () => db.query("update payments set amount_agorot = 0")),
+    ).rejects.toThrow(/permission denied/);
+    await expect(asUser(db, user, () => db.query("select * from billing_events"))).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
+  it("the same provider payment is stored once", async () => {
+    const u = await createUser(db, "plan-dup@example.com");
+    await db.query(
+      "insert into payments (user_id, amount_agorot, status, provider, provider_ref) values ($1, 100, 'succeeded', 'max', 'p-dup')",
+      [u],
+    );
+    await expect(
+      db.query(
+        "insert into payments (user_id, amount_agorot, status, provider, provider_ref) values ($1, 100, 'succeeded', 'max', 'p-dup')",
+        [u],
+      ),
+    ).rejects.toThrow(/duplicate key/);
+  });
+});

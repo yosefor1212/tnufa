@@ -4,3 +4,4 @@ export { UnsubscribeForm } from "./components/UnsubscribeForm";
 export { PricingView } from "./components/PricingView";
 export { SubscriptionView } from "./components/SubscriptionView";
 export { getCurrentPlanId } from "./queries";
+export { applyBillingEvent, expireSubscriptions } from "./webhook";

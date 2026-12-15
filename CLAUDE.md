@@ -53,6 +53,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   accessibility/    כפתור ותפריט הנגישות (9ו): classes על <html>, EARLY_SCRIPT ב־head, שמירה במכשיר ובפרופיל
   billing/          תוכניות (getMyBilling), הסכמה לדיוור והסרה (/unsubscribe), חודש חינם. מתג BILLING_ENABLED ב־lib/billing
                     נוסח ההסכמה ב־he-billing.ts; שינוי נוסח = CONSENT_VERSION חדש ב־lib/billing/consent.ts
+                    /pricing (ציבורי), /subscription, webhook.ts (אירועי סליקה, פג תוקף מנוי)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
@@ -60,6 +61,8 @@ src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפנ
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן (שעות ביום: time.ts). רק כאן
 src/lib/planning/   תכנון משימה: דחיפות, יום ושעה, משך, מיון ברירת מחדל, קריאת השדות מטופס. טהור
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
+src/lib/billing/    flag.ts (BILLING_ENABLED), consent.ts, price.ts, provider.ts (PaymentProvider), providers/ (PayPlus, Max: ריקים),
+                    signature.ts (HMAC), invoices.ts (InvoiceIssuer). webhook: /api/billing/webhook/[provider], 503 כשכבוי
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)

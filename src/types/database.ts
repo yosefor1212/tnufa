@@ -118,6 +118,45 @@ export type PlanRow = {
   updated_at: Timestamp;
 };
 
+/** 10e: subscriptions, payments and webhook events. Written only by the server (secret key). */
+export type SubscriptionRow = {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  period: "monthly" | "yearly";
+  status: "pending" | "active" | "past_due" | "canceled" | "expired";
+  provider: "payplus" | "max";
+  provider_ref: string | null;
+  current_period_end: Timestamp | null;
+  cancel_at_period_end: boolean;
+  canceled_at: Timestamp | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+};
+
+export type PaymentRow = {
+  id: string;
+  user_id: string;
+  subscription_id: string | null;
+  amount_agorot: number;
+  currency: "ILS";
+  status: "succeeded" | "failed" | "refunded";
+  provider: "payplus" | "max";
+  provider_ref: string;
+  invoice_number: string | null;
+  invoice_url: string | null;
+  paid_at: Timestamp | null;
+  created_at: Timestamp;
+};
+
+export type BillingEventRow = {
+  provider: string;
+  event_id: string;
+  kind: string;
+  payload: Json;
+  received_at: Timestamp;
+};
+
 export type ItemRow = {
   id: string;
   owner_id: string;
@@ -258,6 +297,12 @@ export type Database = {
       weekly_focus: Table<WeeklyFocusRow, "week_of" | "item_id" | "position">;
       push_subscriptions: Table<PushSubscriptionRow, "endpoint" | "p256dh" | "auth">;
       plans: Table<PlanRow, "id" | "name">;
+      subscriptions: Table<SubscriptionRow, "user_id" | "plan_id" | "period" | "provider">;
+      payments: Table<
+        PaymentRow,
+        "user_id" | "amount_agorot" | "status" | "provider" | "provider_ref"
+      >;
+      billing_events: Table<BillingEventRow, "provider" | "event_id" | "kind">;
       marketing_consents: Table<
         MarketingConsentRow,
         "user_id" | "action" | "channels" | "wording" | "version" | "source"
