@@ -10,7 +10,7 @@ import { TaskSection } from "@/features/tasks";
 import { SaveAsTemplate } from "@/features/templates";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
-import { ItemHeader, ItemReportLink } from "./ItemHeader";
+import { HEADER_LINK, ItemHeader, ItemReportLink } from "./ItemHeader";
 import { MAX_TOTAL, scorecard } from "../scorecard";
 import { GoalSection } from "./GoalSection";
 import { ItemDetailsSection } from "./ItemDetailsSection";
@@ -54,10 +54,7 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       <ItemHeader item={item}>
         <ItemReportLink itemId={item.id} />
         {item.archived_at ? null : (
-          <Link
-            href={`/focus?item=${item.id}`}
-            className="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-2 print:hidden"
-          >
+          <Link href={`/focus?item=${item.id}`} className={HEADER_LINK}>
             {he.focus.itemLink}
           </Link>
         )}

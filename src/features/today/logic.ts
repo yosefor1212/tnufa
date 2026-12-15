@@ -86,6 +86,23 @@ export function withPlannedTasks(
   return [...selections, ...planned];
 }
 
+/**
+ * The tasks on my "today" list, exactly as the Today screen builds it (17א): the calendar shows
+ * them in today's column too, so "בלי שעה" means the same in both places.
+ */
+export function todayListTasks(
+  selections: SelectionLite[],
+  tasks: TaskRow[],
+  items: ItemLite[],
+  userId: string,
+  today: string,
+  timeZone: string,
+): TaskRow[] {
+  const onList = withPlannedTasks(selections, tasks, items, userId, today);
+  const { open, done } = buildTodayList(onList, tasks, items, {}, today, timeZone);
+  return [...open, ...done].map((e) => e.task);
+}
+
 /** Open tasks I can still add: item not archived and editable by me, task not already on my list. */
 export function buildPickerTasks(
   tasks: TaskRow[],

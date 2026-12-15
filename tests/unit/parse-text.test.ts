@@ -100,4 +100,28 @@ describe("parseTaskText", () => {
   it("keeps the whole text when nothing else is left", () => {
     expect(parse("מחר").title).toBe("מחר");
   });
+
+  it("a bare hour after ב, with a hyphen, a maqaf or nothing (17א)", () => {
+    for (const [text, at] of [
+      ["מחר ב-10 לשלוח הצעה", "10:00"],
+      ["מחר ב־10 לשלוח הצעה", "10:00"],
+      ["מחר ב10 לשלוח הצעה", "10:00"],
+      ["מחר ב-17:30 לשלוח הצעה", "17:30"],
+      ["מחר ב־5 בערב לשלוח הצעה", "17:00"],
+    ] as const) {
+      const r = parse(text);
+      expect(r.scheduled_at, text).toBe(at);
+      expect(r.scheduled_on, text).toBe("2026-12-16");
+      expect(r.title, text).toBe("לשלוח הצעה");
+    }
+  });
+
+  it("a bare number that isn't an hour stays", () => {
+    expect(parse("ב-15.12 לשלוח").scheduled_on).toBe("2026-12-15");
+    expect(parse("ב-15.12 לשלוח").scheduled_at).toBeNull();
+    expect(parse("לרוץ ב-10 דקות").scheduled_at).toBeNull();
+    expect(parse("לחזור ב-3 ימים").scheduled_at).toBeNull();
+    expect(parse("פגישה ב-30").scheduled_at).toBeNull();
+    expect(parse("ב-24 לסגור").scheduled_at).toBe("00:00");
+  });
 });

@@ -119,6 +119,14 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
 }
 
 /** Everything the item page needs, or null when it doesn't exist / no access. */
+/** The item's name, for the browser tab (17א). Null when it's not mine to see. */
+export async function getItemName(itemId: string): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(itemId)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("name").eq("id", itemId).maybeSingle();
+  return data?.name ?? null;
+}
+
 export async function getItemDetail(itemId: string): Promise<ItemDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(itemId)) return null;
   const profile = await requireProfile();

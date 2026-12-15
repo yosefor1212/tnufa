@@ -4,8 +4,6 @@ import { addDays, formatShortDate, weekdayOf } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { hasParsedFields, type ParsedText } from "@/lib/planning";
 
-const DAYS = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
-
 /**
  * What the quick add understood from free text (12א), updated as the user types.
  * A polite live region, so a screen reader hears it without losing the field.
@@ -21,18 +19,22 @@ export function FreeTextPreview({
 }) {
   const q = he.quickAdd;
   const p = he.planning;
-  const day = (d: string) =>
-    d === today
-      ? p.when.today
-      : d === addDays(today, 1)
-        ? p.when.tomorrow
-        : `יום ${DAYS[weekdayOf(d)]} ${formatShortDate(d)}`;
+  // Always the full date (17א): "מחר, רביעי 16.12".
+  const day = (d: string) => {
+    const near = d === today ? p.when.today : d === addDays(today, 1) ? p.when.tomorrow : null;
+    return (
+      <>
+        {near ? `${near}, ` : null}
+        {he.weekdays[weekdayOf(d)]} <bdi dir="ltr">{formatShortDate(d)}</bdi>
+      </>
+    );
+  };
   const rows: [string, React.ReactNode][] = [];
   if (hasParsedFields(parsed)) {
     rows.push([q.parsed.title, parsed.title]);
     if (itemName) rows.push([q.parsed.item, itemName]);
     if (parsed.scheduled_on)
-      rows.push([q.parsed.day, <bdi key="d">{day(parsed.scheduled_on)}</bdi>]);
+      rows.push([q.parsed.day, <span key="d">{day(parsed.scheduled_on)}</span>]);
     if (parsed.scheduled_at) {
       rows.push([
         q.parsed.time,

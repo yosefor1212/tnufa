@@ -11,6 +11,7 @@ import {
 } from "@/lib/planning";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
+import { todayListTasks } from "@/features/today";
 import type { TaskRow } from "@/types/database";
 import type { ScheduleData, ScheduleTask } from "./types";
 
@@ -65,7 +66,17 @@ export async function getScheduleData(search: Params): Promise<ScheduleData> {
     canEdit: editable.has(t.item_id),
   });
   const tasks = (planned ?? []).map(toTask);
+  // Today's column also holds my Today list (17א): tasks I picked without a day, and open ones
+  // carried over from earlier days. Shown on today, where the Today screen shows them.
+  const onToday = days.includes(today) && ids.length ? await todayExtras(ids) : [];
+  const shownIds = new Set(tasks.map((t) => t.id));
+  for (const t of onToday) {
+    if (shownIds.has(t.id) || t.scheduled_on === today) continue;
+    shownIds.add(t.id);
+    tasks.push({ ...toTask(t), date: today });
+  }
   const unplanned = (open ?? [])
+    .filter((t) => !shownIds.has(t.id))
     .filter((t) => editable.has(t.item_id) && (!t.assignee_id || t.assignee_id === profile.id))
     .sort((a, b) => urgencyRank(a.urgency) - urgencyRank(b.urgency))
     .slice(0, 30)
@@ -76,4 +87,34 @@ export async function getScheduleData(search: Params): Promise<ScheduleData> {
     tasks.flatMap((t) => (t.at ? [{ at: t.at, durationMin: t.durationMin }] : [])),
   );
   return { params, today, days, gridStart: hours.start, gridEnd: hours.end, tasks, unplanned };
+
+  async function todayExtras(itemIds: string[]): Promise<TaskRow[]> {
+    const { data: selections } = await supabase
+      .from("today_selections")
+      .select("task_id, selected_on")
+      .eq("user_id", profile.id)
+      .is("removed_at", null);
+    const picked = (selections ?? []).map((x) => x.task_id).slice(0, 300);
+    const [{ data: pickedTasks }, { data: earlier }] = await Promise.all([
+      picked.length
+        ? supabase.from("tasks").select("*").in("id", picked)
+        : Promise.resolve({ data: [] as TaskRow[] }),
+      supabase
+        .from("tasks")
+        .select("*")
+        .in("item_id", itemIds)
+        .eq("status", "open")
+        .lt("scheduled_on", today)
+        .limit(300),
+    ]);
+    const lites = (items ?? []).map((i) => ({
+      id: i.id,
+      name: i.name,
+      archived_at: null,
+      shared: false,
+      canPick: editable.has(i.id),
+    }));
+    const all = [...(pickedTasks ?? []), ...(earlier ?? [])];
+    return todayListTasks(selections ?? [], all, lites, profile.id, today, profile.timezone);
+  }
 }

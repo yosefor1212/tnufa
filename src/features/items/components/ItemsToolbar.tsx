@@ -10,7 +10,7 @@ import { ITEM_STAGES, ITEM_TYPES } from "../filters";
 import type { ItemFilters } from "../types";
 
 const control =
-  "min-h-11 rounded-xl border border-line bg-white px-3 text-base text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
+  "min-h-11 min-w-0 rounded-xl border border-line bg-white px-3 text-base text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
 
 /** Search + filters, kept in the URL so they survive refresh and can be shared. */
 export function ItemsToolbar({
@@ -44,7 +44,8 @@ export function ItemsToolbar({
           className={`${control} w-full pr-10`}
         />
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      {/* Three across on most screens, six only where each still fits its whole label (17א) */}
+      <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6">
         <select
           name="type"
           defaultValue={filters.type ?? ""}

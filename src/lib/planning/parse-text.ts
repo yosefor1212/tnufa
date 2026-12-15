@@ -157,6 +157,19 @@ const RULES: Rule[] = [
       return setDay(out, addDays(today, ahead));
     },
   },
+  // A bare hour (17א): "ב־10", "ב-10", "ב10", "ב־5 בערב". After the dates, so "ב־15.12" stays a date;
+  // not before a unit ("ב־10 דקות", "ב־3 ימים").
+  {
+    re: new RegExp(
+      `${START}ב${HYPHEN}(\\d{1,2})(?![./:]\\d)(?!\\s*(?:דקות|דק'|דק׳|דק|שעות|ימים|שבועות|חודשים)${END})${EVENING}${END}`,
+      "u",
+    ),
+    apply: (m, out) => {
+      const h = Number(m[1]);
+      if (h < 1 || h > 24) return false;
+      return setTime(out, h === 24 ? 0 : h, 0, m[2]);
+    },
+  },
 ];
 
 function setTime(out: ParsedText, h: number, m: number, part: string | undefined): boolean {

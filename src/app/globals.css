@@ -26,6 +26,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The page doesn't shift sideways between short and long screens (17א) */
+  scrollbar-gutter: stable;
 }
 
 body {
