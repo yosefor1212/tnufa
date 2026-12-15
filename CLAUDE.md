@@ -89,6 +89,8 @@ src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תו�
 src/lib/billing/    flag.ts (BILLING_ENABLED), consent.ts, price.ts, provider.ts (PaymentProvider), providers/ (PayPlus, Max: ריקים),
                     signature.ts (HMAC), invoices.ts (InvoiceIssuer). webhook: /api/billing/webhook/[provider], 503 כשכבוי
 src/lib/calendar-sync/  סנכרון Google Calendar (11ד, כבוי): מתג, המרה משימה↔אירוע, לקוח API, הצפנת טוקן. docs/calendar-sync.md
+src/lib/inbound-email/  משימות מהמייל (15ג, כבוי): flag.ts (INBOUND_EMAIL_*), parse.ts (טהור). webhook: /api/inbound/email,
+                    חתום ב־HMAC. היצירה עצמה: create_task_from_email (migration 0030, רק service_role). docs/email-to-task.md
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
@@ -170,5 +172,6 @@ SKIP_BUILD=1 bash scripts/local-stack/e2e.sh goals-flow   # בלי build מחד�
       תשתית תשלומים (PayPlus/Max, כבויה)
 - [x] שלב 11: משימות חוזרות, סוג משימה, קישור יומן אישי (ICS), תשתית סנכרון Google Calendar (כבויה)
 - [x] שלב 13: יומן יום/שבוע עם גרירה (13א), לוח שלבים (13ב)
+- [x] שלב 15: קלט קולי (15א), שיתוף לתוך האפליקציה (15ב), תשתית משימות מהמייל, כבויה (15ג)
 - [x] שלב 14: טיימר פוקוס עם זמן לפי פריט (14א), הרגלים עם רצף ומפת שנה (14ב)
 - [x] שלב 12: הוספה מהירה בטקסט חופשי, תת־משימות, תגיות ומסננים שמורים, מצב כהה, תבניות

@@ -222,6 +222,23 @@ export type FocusSessionRow = {
   created_at: Timestamp;
 };
 
+export type EmailInboxRow = {
+  user_id: string;
+  token: string;
+  item_id: string | null;
+  created_at: Timestamp;
+};
+
+export type InboundEmailRow = {
+  message_id: string;
+  user_id: string | null;
+  task_id: string | null;
+  received_at: Timestamp;
+};
+
+/** create_task_from_email (15ג). */
+export type InboundEmailResult = "created" | "duplicate" | "unknown" | "no_item" | "not_editor";
+
 export type SavedFilterRow = {
   id: string;
   user_id: string;
@@ -355,6 +372,8 @@ export type Database = {
       saved_filters: Table<SavedFilterRow, "name" | "query">;
       item_templates: Table<ItemTemplateRow, "name" | "payload">;
       focus_sessions: Table<FocusSessionRow, "started_at" | "minutes">;
+      email_inboxes: Table<EmailInboxRow, "user_id">;
+      inbound_emails: Table<InboundEmailRow, "message_id">;
       marketing_consents: Table<
         MarketingConsentRow,
         "user_id" | "action" | "channels" | "wording" | "version" | "source"
@@ -383,6 +402,19 @@ export type Database = {
         }[];
       };
       renew_calendar_feed: { Args: Record<string, never>; Returns: string };
+      renew_email_inbox: { Args: Record<string, never>; Returns: string };
+      set_email_inbox_item: { Args: { p_item: string | null }; Returns: undefined };
+      create_task_from_email: {
+        Args: {
+          p_token: string;
+          p_message_id: string;
+          p_title: string;
+          p_scheduled_on?: string | null;
+          p_scheduled_at?: string | null;
+          p_urgency?: string | null;
+        };
+        Returns: InboundEmailResult;
+      };
       revoke_calendar_feed: { Args: Record<string, never>; Returns: undefined };
       unsubscribe_marketing: {
         Args: { p_token: string; p_channel: MarketingChannel };

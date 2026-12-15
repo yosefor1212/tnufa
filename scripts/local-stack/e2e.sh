@@ -9,6 +9,7 @@ export NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY"
 export SUPABASE_SECRET_KEY="$SERVICE_KEY"
 export CRON_SECRET=local-cron-secret-for-tests
+export INBOUND_EMAIL_ENABLED=true INBOUND_EMAIL_DOMAIN=in.local.test INBOUND_EMAIL_SECRET=local-inbound-secret-for-tests
 export NEXT_PUBLIC_SITE_URL=http://localhost:3100
 export E2E_EMAIL=a@local.test E2E_EMAIL2=b@local.test E2E_PASSWORD=local-pass-123
 for who in "$E2E_EMAIL:בודק א" "$E2E_EMAIL2:בודק ב"; do
