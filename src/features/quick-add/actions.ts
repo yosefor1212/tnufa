@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { todayIn } from "@/lib/dates";
 import { fieldErrors, type FormResult } from "@/lib/forms";
 import { he } from "@/lib/i18n/he";
-import { parsePlanFields, withoutRemind } from "@/lib/planning";
+import { parsePlanFields, parseTaskText, withoutRemind } from "@/lib/planning";
 import { canDo } from "@/lib/permissions";
 import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
@@ -35,9 +35,11 @@ export async function quickAddIdea(rawName: string): Promise<Result> {
 
 /** A task with the optional planning fields of the sheet (urgency, day, hour, duration). */
 export async function quickAddTask(itemId: string, fd: FormData): Promise<Result> {
-  const title = String(fd.get("title") ?? "")
-    .trim()
-    .slice(0, 200);
+  let title = String(fd.get("title") ?? "").trim();
+  // 12א: "מחר ב־17:00 ... דחוף" fills the planning fields the user left empty.
+  const free = fd.get("smart") === "1" ? await applyFreeText(fd, title) : null;
+  if (free) title = free.title;
+  title = title.slice(0, 200);
   const missing = fieldErrors({
     "quick-item": /^[0-9a-f-]{36}$/i.test(itemId) ? null : he.forms.required(he.quickAdd.itemLabel),
     "quick-title": title ? null : he.forms.required(he.quickAdd.taskLabel),
@@ -66,9 +68,28 @@ export async function quickAddTask(itemId: string, fd: FormData): Promise<Result
       error: error?.code === "42501" ? he.tasks.errors.noPermission : he.common.genericError,
     };
   }
+  if (free?.kind && free.kind !== "task") {
+    // Before migration 0023 the column is missing and the update fails quietly.
+    await supabase.from("tasks").update({ kind: free.kind }).eq("id", data[0].id);
+  }
   refresh();
   revalidatePath(`/items/${itemId}`);
   return { itemId };
+}
+
+/** Fills empty plan fields from the text; explicit choices in the form win. */
+async function applyFreeText(fd: FormData, raw: string) {
+  const profile = await requireProfile();
+  const parsed = parseTaskText(raw, { today: todayIn(profile.timezone) });
+  const fill = (name: string, value: string | number | null) => {
+    if (value !== null && !String(fd.get(name) ?? "").trim()) fd.set(name, String(value));
+  };
+  fill("urgency", parsed.urgency);
+  fill("scheduled_on", parsed.scheduled_on);
+  // An hour typed in the text only fits the day typed in the text (or no chosen day).
+  if (fd.get("scheduled_on") === parsed.scheduled_on) fill("scheduled_at", parsed.scheduled_at);
+  fill("duration_min", parsed.duration_min);
+  return { title: parsed.title, kind: parsed.kind };
 }
 
 export type TaskTarget = {

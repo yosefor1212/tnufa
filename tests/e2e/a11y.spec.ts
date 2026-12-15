@@ -162,6 +162,12 @@ test.describe("signed in", () => {
       await page.getByRole("button", { name: "הוספה מהירה" }).first().click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectAccessible(page, "quick add");
+      // The task tab with the free-text preview (12א).
+      const quick = page.getByRole("dialog");
+      await quick.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+      await quick.getByRole("textbox", { name: "משימה" }).fill("מחר ב-17:00 לשלוח הצעה דחוף");
+      await expect(quick.getByText("זיהיתי:")).toBeVisible();
+      await expectAccessible(page, "quick add, task with preview");
       await page.keyboard.press("Escape");
     } finally {
       await page.goto(itemUrl);

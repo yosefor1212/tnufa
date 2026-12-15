@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import {
   Button,
@@ -15,6 +15,8 @@ import {
 import type { FormResult } from "@/lib/forms";
 import { PlusIcon } from "@/components/ui/icons";
 import { TaskPlanFields } from "@/features/tasks";
+import { parseTaskText } from "@/lib/planning";
+import { FreeTextPreview } from "./FreeTextPreview";
 import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
 
 type Mode = "idea" | "task";
@@ -33,6 +35,16 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const [itemId, setItemId] = useState("");
   const [target, setTarget] = useState<TaskTarget | null>(null);
   const items = target?.items ?? null;
+  const [smart, setSmart] = useState(true);
+  const parsed = useMemo(
+    () =>
+      mode === "task" && smart && target
+        ? parseTaskText(text, { today: target.today, items: target.items })
+        : null,
+    [mode, smart, target, text],
+  );
+  // A name typed in the text picks the item, unless one was chosen in the list.
+  const chosenItem = itemId || parsed?.itemId || "";
   const [result, setResult] = useState<FormResult>();
   const formRef = useRef<HTMLFormElement>(null);
   const errors = result?.fieldErrors ?? {};
@@ -64,7 +76,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   };
   const submit = (fd: FormData) =>
     startTransition(async () => {
-      const r = mode === "idea" ? await quickAddIdea(text) : await quickAddTask(itemId, fd);
+      const r = mode === "idea" ? await quickAddIdea(text) : await quickAddTask(chosenItem, fd);
       if (r.error || r.fieldErrors || !r.itemId) {
         return setResult(r.error || r.fieldErrors ? r : { error: he.common.genericError });
       }
@@ -133,7 +145,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
                 </label>
                 <select
                   id="quick-item"
-                  value={itemId}
+                  value={chosenItem}
                   onChange={(e) => setItemId(e.currentTarget.value)}
                   required
                   aria-invalid={errors["quick-item"] ? true : undefined}
@@ -161,11 +173,15 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
               id="quick-title"
               name="title"
               aria-invalid={errors["quick-title"] ? true : undefined}
-              aria-describedby={describedBy("quick-title", undefined, errors["quick-title"])}
+              aria-describedby={describedBy(
+                "quick-title",
+                parsed ? "hint" : undefined,
+                errors["quick-title"],
+              )}
               autoFocus
               value={text}
               onChange={(e) => setText(e.currentTarget.value)}
-              placeholder={mode === "idea" ? q.ideaPlaceholder : ""}
+              placeholder={mode === "idea" ? q.ideaPlaceholder : q.taskPlaceholder}
               maxLength={mode === "idea" ? 120 : 200}
               enterKeyHint="done"
               required
@@ -173,6 +189,32 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             />
             <FieldError id="quick-title" error={errors["quick-title"]} />
           </div>
+          {mode === "task" && target?.items.length ? (
+            <div className="space-y-2">
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="smart"
+                  value="1"
+                  checked={smart}
+                  onChange={(e) => setSmart(e.currentTarget.checked)}
+                  className="size-5"
+                />
+                {q.smart}
+              </label>
+              {parsed ? (
+                <FreeTextPreview
+                  parsed={parsed}
+                  today={target.today}
+                  itemName={
+                    !itemId && parsed.itemId
+                      ? (target.items.find((i) => i.id === parsed.itemId)?.name ?? null)
+                      : null
+                  }
+                />
+              ) : null}
+            </div>
+          ) : null}
           {mode === "task" && target?.items.length ? (
             <details>
               <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
