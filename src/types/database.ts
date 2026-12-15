@@ -212,6 +212,16 @@ export type ItemTemplateRow = {
   created_at: Timestamp;
 };
 
+export type FocusSessionRow = {
+  id: string;
+  user_id: string;
+  item_id: string | null;
+  task_id: string | null;
+  started_at: Timestamp;
+  minutes: number;
+  created_at: Timestamp;
+};
+
 export type SavedFilterRow = {
   id: string;
   user_id: string;
@@ -344,6 +354,7 @@ export type Database = {
       billing_events: Table<BillingEventRow, "provider" | "event_id" | "kind">;
       saved_filters: Table<SavedFilterRow, "name" | "query">;
       item_templates: Table<ItemTemplateRow, "name" | "payload">;
+      focus_sessions: Table<FocusSessionRow, "started_at" | "minutes">;
       marketing_consents: Table<
         MarketingConsentRow,
         "user_id" | "action" | "channels" | "wording" | "version" | "source"

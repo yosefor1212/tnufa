@@ -76,6 +76,7 @@ test.describe("signed in", () => {
         "/calendar",
         "/calendar?view=week",
         "/items/board",
+        "/focus",
         "/items",
         "/ranking",
         "/review",

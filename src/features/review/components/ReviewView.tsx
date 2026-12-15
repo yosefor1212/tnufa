@@ -82,6 +82,23 @@ export function ReviewView({ data }: { data: ReviewData & { weeklyEmail: boolean
         </ul>
       </Block>
 
+      {data.focus?.total ? (
+        <Block
+          id="review-focus"
+          title={he.focus.section}
+          hint={he.focus.total(data.focus.total)}
+          empty={null}
+        >
+          <ul className="space-y-1" aria-label={he.focus.section}>
+            {data.focus.byItem.map((l) => (
+              <li key={l.id ?? "none"}>
+                {he.focus.line(l.name ?? he.focus.noItemName, l.minutes)}
+              </li>
+            ))}
+          </ul>
+        </Block>
+      ) : null}
+
       <Block
         id="review-stuck"
         title={r.stuck}

@@ -53,6 +53,14 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       </Link>
       <ItemHeader item={item}>
         <ItemReportLink itemId={item.id} />
+        {item.archived_at ? null : (
+          <Link
+            href={`/focus?item=${item.id}`}
+            className="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-2 print:hidden"
+          >
+            {he.focus.itemLink}
+          </Link>
+        )}
       </ItemHeader>
       <ItemBadges
         item={item}

@@ -3,6 +3,7 @@ import { heCalendar } from "./he-calendar";
 import { heTemplates } from "./he-templates";
 import { heSchedule } from "./he-schedule";
 import { heBoard } from "./he-board";
+import { heFocus } from "./he-focus";
 import { heLegal } from "./he-legal";
 import { hePlanning } from "./he-planning";
 
@@ -941,6 +942,7 @@ export const he = {
   templates: heTemplates,
   schedule: heSchedule,
   board: heBoard,
+  focus: heFocus,
   legal: heLegal,
   planning: hePlanning,
 } as const;

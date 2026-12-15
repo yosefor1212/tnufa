@@ -38,4 +38,9 @@ export type ReviewData = {
   focusIds: string[];
   /** Items that can be picked as focus (not archived, not paused). */
   candidates: (ItemRef & { parked: boolean })[];
+  /** My focus-timer minutes in the reviewed 7 days (14א). Null before migration 0029. */
+  focus?: {
+    total: number;
+    byItem: { id: string | null; name: string | null; minutes: number }[];
+  } | null;
 };

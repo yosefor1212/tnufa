@@ -3,6 +3,7 @@ import { periodInstants, periodRange, toLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
+import { getMyFocusTotals } from "@/features/focus";
 import { countByItem, countByMember } from "./logic";
 import { parseReportParams } from "./params";
 import type { CompletedTask, ReportData, ReportItem } from "./types";
@@ -66,6 +67,7 @@ export async function getReport(search: Search): Promise<ReportData> {
       events: [],
       names: {},
       overdue: [],
+      focus: null,
     };
   }
 
@@ -116,6 +118,7 @@ export async function getReport(search: Search): Promise<ReportData> {
     { data: events, error: eventsError },
     members,
     { data: overdueRows },
+    focus,
   ] = await Promise.all([
     tasksQuery,
     eventsQuery,
@@ -123,6 +126,7 @@ export async function getReport(search: Search): Promise<ReportData> {
       ? supabase.from("item_members").select("user_id").eq("item_id", itemId)
       : Promise.resolve({ data: null }),
     overdueQuery,
+    getMyFocusTotals(from, to, itemId),
   ]);
   if (tasksError) throw tasksError;
   if (eventsError) throw eventsError;
@@ -169,5 +173,6 @@ export async function getReport(search: Search): Promise<ReportData> {
       itemId: t.item_id,
       dueOn: t.due_on ?? "",
     })),
+    focus,
   };
 }

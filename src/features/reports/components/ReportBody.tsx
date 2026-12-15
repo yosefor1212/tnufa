@@ -80,10 +80,29 @@ export function ReportBody({ data }: { data: ReportData }) {
     </Section>
   ) : null;
 
+  const f = he.focus;
+  const focus = data.focus?.total ? (
+    <Section title={f.section} hint={f.sectionHint}>
+      <p className="font-medium" data-testid="report-focus">
+        {f.total(data.focus.total)}
+      </p>
+      {params.itemId ? null : (
+        <ul className="mt-2 space-y-1" aria-label={f.section}>
+          {data.focus.byItem.map((l) => (
+            <li key={l.id ?? "none"}>
+              {f.line((l.id && itemName.get(l.id)) || f.noItemName, l.minutes)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  ) : null;
+
   if (!tasks.length) {
     return (
       <div className="space-y-5">
         <EmptyState title={r.emptyTitle} body={r.emptyBody} />
+        {focus}
         {overdue}
         {events.length ? changes : null}
       </div>
@@ -101,6 +120,8 @@ export function ReportBody({ data }: { data: ReportData }) {
           {r.total(tasks.length)} {when}
         </p>
       </Card>
+
+      {focus}
 
       {params.itemId ? null : (
         <Section title={r.byItem}>

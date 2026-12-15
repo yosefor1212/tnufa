@@ -71,6 +71,9 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     מסנן הכול), apply.ts מוסיף משימות לפריט חדש (createItem, שדה template), SaveAsTemplate, MyTemplates בהגדרות
   schedule/         יומן (13א): /calendar?view=day|week&date=&mode=list. גרירה במצביע (CalendarGrid) + חלופה נגישה:
                     כפתור "העברה" (MoveDialog, תאריך ושעה) ותצוגת רשימה. moveTask ב־actions.ts, החישובים ב־lib/planning/calendar.ts
+  focus/            טיימר פוקוס (14א): /focus, 25/50 דקות. הטיימר הרץ שמור במכשיר (store.ts, localStorage) ושומר את עצמו
+                    בסוף. focus_sessions (אישי, item_id אופציונלי). השרת לא מקבל יותר דקות ממה שעבר באמת (validSession).
+                    סיכומים: getMyFocusTotals בדוחות, focus ב־loadReview (הסיכום השבועי)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell

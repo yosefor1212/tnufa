@@ -62,6 +62,9 @@ export function TodayView({
             <Link href="/calendar" className={buttonClasses("secondary")}>
               {he.schedule.nav}
             </Link>
+            <Link href="/focus" className={buttonClasses("secondary")}>
+              {he.focus.link}
+            </Link>
             {nothingSelected ? null : addButton}
           </>
         }

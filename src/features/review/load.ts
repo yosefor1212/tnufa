@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDays, periodRange, startOfDayInstant, todayIn } from "@/lib/dates";
 import { goalStatus, isActiveItem, isStuck, lastCompletionByItem } from "@/features/items";
+import { sumByItem } from "@/features/focus";
+import { isMissingTable } from "@/lib/supabase/missing-column";
 import type { Database, ProfileRow } from "@/types/database";
 import { buildReview } from "./logic";
 import type { ReviewData, ReviewItem } from "./types";
@@ -21,13 +23,19 @@ export async function loadReview(
   const from = startOfDayInstant(addDays(today, -6), profile.timezone).toISOString();
   const thisWeek = periodRange("week", today, profile.week_start).start;
 
-  const [{ data: memberships, error }, { data: focus }] = await Promise.all([
+  const [{ data: memberships, error }, { data: focus }, focusRows] = await Promise.all([
     supabase.from("item_members").select("item_id, role").eq("user_id", profile.id),
     supabase
       .from("weekly_focus")
       .select("week_of, item_id, position")
       .eq("user_id", profile.id)
       .gte("week_of", thisWeek),
+    supabase
+      .from("focus_sessions")
+      .select("item_id, minutes")
+      .eq("user_id", profile.id)
+      .gte("started_at", from)
+      .limit(2000),
   ]);
   if (error) throw error;
   const roleOf = new Map((memberships ?? []).map((m) => [m.item_id, m.role]));
@@ -69,5 +77,16 @@ export async function loadReview(
     weekStart: profile.week_start,
     focus: focus ?? [],
   });
+  const names = new Map((items ?? []).map((i) => [i.id, i.name]));
+  const sessions = focusRows.data ?? [];
+  review.focus = isMissingTable(focusRows.error)
+    ? null
+    : {
+        total: sessions.reduce((s, r) => s + r.minutes, 0),
+        byItem: sumByItem(sessions).map((l) => ({
+          ...l,
+          name: l.id ? (names.get(l.id) ?? null) : null,
+        })),
+      };
   return { review };
 }

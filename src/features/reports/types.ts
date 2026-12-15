@@ -46,4 +46,8 @@ export type ReportData = {
   events: ItemEventRow[];
   names: Record<string, string>;
   overdue: OverdueTask[];
+  /** My focus-timer minutes in the period (14א). Null before migration 0029. */
+  focus: FocusSummary | null;
 };
+
+export type FocusSummary = { total: number; byItem: { id: string | null; minutes: number }[] };
