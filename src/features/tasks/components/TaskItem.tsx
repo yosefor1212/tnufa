@@ -18,6 +18,8 @@ import { deleteTask, setNextTask, setTaskAssignee, setTaskDone, updateTask } fro
 import type { TaskActionResult } from "../types";
 import { DueLine } from "./DueLine";
 import { TaskMeta } from "./TaskMeta";
+import { parseRecurrence } from "@/lib/planning";
+import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskPlanFields } from "./TaskPlanFields";
 import { URGENCY_TONE } from "./UrgencyChip";
 
@@ -166,6 +168,11 @@ export function TaskItem({
             <FieldError id={`due-${task.id}`} error={result?.fieldErrors?.[`due-${task.id}`]} />
           </div>
           <TaskPlanFields initial={task} today={today} weekStart={weekStart} />
+          <RecurrenceFields
+            suffix={task.id}
+            initial={parseRecurrence(task.recurrence)}
+            errors={result?.fieldErrors}
+          />
           {members ? (
             <label className="block space-y-1">
               <span className="text-sm font-medium">{he.members.assignee}</span>

@@ -6,7 +6,9 @@ import { he } from "@/lib/i18n/he";
 import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
-import { parsePlanFields, withoutRemind } from "@/lib/planning";
+import { parsePlanFields, parseRecurrence, withoutRemind } from "@/lib/planning";
+import { isMissingColumn } from "@/lib/supabase/missing-column";
+import { createNextOccurrence, removeNextOccurrence, repeatFields } from "./recurring";
 import type { TaskActionResult } from "./types";
 
 const MAX_TITLE = 200;
@@ -42,8 +44,23 @@ export async function addTask(
   }
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
+  const profile = await requireProfile();
+  const repeat = repeatFields(fd, "new", title, plan.fields, todayIn(profile.timezone));
+  if ("error" in repeat) return { fieldErrors: { [repeat.field]: repeat.error } };
   const supabase = await createClient();
   const base = { item_id: itemId, title, due_on: due || null };
+  if (repeat.rule) {
+    // A repeating task must keep its rule: no silent fallback without it.
+    const { data, error } = await supabase
+      .from("tasks")
+      .insert({ ...base, ...plan.fields, ...repeat.columns })
+      .select("id");
+    if (isMissingColumn(error)) return { error: he.planning.recurrence.notReady };
+    const failed = outcome(error, data);
+    if (failed) return failed;
+    refresh(itemId);
+    return { success: he.common.saved };
+  }
   // Before migrations 0014 / 0013 run: save without the reminder, then without planning.
   const { data, error } = await withColumnFallback([
     () =>
@@ -79,7 +96,21 @@ export async function updateTask(taskId: string, fd: FormData): Promise<TaskActi
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
-  const base = { title, due_on: due || null };
+  const base: Record<string, unknown> = { title, due_on: due || null };
+  // Repeat (11a): "only this" leaves the rule; "this and all that follow" (or a new rule) replaces it.
+  const { data: current } = await supabase.from("tasks").select("*").eq("id", taskId).maybeSingle();
+  const existing = parseRecurrence(current?.recurrence);
+  const following = !existing || fd.get("repeat_scope") === "following";
+  if (following && (existing || fd.get("repeat"))) {
+    const profile = await requireProfile();
+    const repeat = repeatFields(fd, taskId, title, plan.fields, todayIn(profile.timezone));
+    if ("error" in repeat) return { fieldErrors: { [repeat.field]: repeat.error } };
+    if (repeat.rule) {
+      Object.assign(base, plan.fields, repeat.columns, {
+        series_id: current?.series_id ?? repeat.columns.series_id,
+      });
+    } else Object.assign(base, { recurrence: null, series_id: null });
+  }
   const update = (values: object) =>
     supabase.from("tasks").update(values).eq("id", taskId).select("item_id");
   const { data, error } = await withColumnFallback([
@@ -101,10 +132,15 @@ export async function setTaskDone(taskId: string, done: boolean): Promise<TaskAc
     .from("tasks")
     .update({ status: done ? "done" : "open" })
     .eq("id", taskId)
-    .select("item_id");
+    .select("*");
   const failed = outcome(error, data);
   if (failed) return failed;
-  refresh(data?.[0]?.item_id);
+  const task = data?.[0];
+  if (task?.recurrence) {
+    if (done) await createNextOccurrence(supabase, task, (await requireProfile()).timezone);
+    else await removeNextOccurrence(supabase, taskId);
+  }
+  refresh(task?.item_id);
   return undefined;
 }
 

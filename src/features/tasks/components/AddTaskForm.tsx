@@ -11,6 +11,7 @@ import {
   useFormAction,
 } from "@/components/ui";
 import { addTask } from "../actions";
+import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskPlanFields } from "./TaskPlanFields";
 
 export function AddTaskForm({
@@ -62,7 +63,10 @@ export function AddTaskForm({
         <SubmitButton pending={pending}>{he.tasks.add}</SubmitButton>
       </div>
       <FieldError id="new-task" error={errors["new-task"]} />
-      <details className="group" open={errors["new-task-due"] ? true : undefined}>
+      <details
+        className="group"
+        open={Object.keys(errors).some((k) => k !== "new-task") ? true : undefined}
+      >
         <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
           {he.planning.moreOptions}
         </summary>
@@ -82,6 +86,7 @@ export function AddTaskForm({
             <FieldError id="new-task-due" error={errors["new-task-due"]} />
           </div>
           <TaskPlanFields key={round} today={today} weekStart={weekStart} />
+          <RecurrenceFields key={`r${round}`} suffix="new" errors={errors} />
         </div>
       </details>
     </form>

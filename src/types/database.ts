@@ -232,6 +232,11 @@ export type TaskRow = {
   remind_user_id: string | null;
   /** Set by the reminders job only. */
   reminded_at: Timestamp | null;
+  /** Recurring tasks (11a, migration 0022): the rule and template (parseRecurrence), the series, and
+   *  the occurrence this one was created from. Missing before the migration runs. */
+  recurrence?: Json | null;
+  series_id?: string | null;
+  prev_task_id?: string | null;
   created_at: Timestamp;
 };
 

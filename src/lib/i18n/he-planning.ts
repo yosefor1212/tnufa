@@ -117,4 +117,72 @@ export const hePlanning = {
     title: "משימה חדשה",
     open: "הוספה",
   },
+  recurrence: {
+    legend: "חזרה",
+    none: "לא חוזרת",
+    freq: { daily: "יומי", weekly: "שבועי", monthly: "חודשי", yearly: "שנתי" } as Record<
+      string,
+      string
+    >,
+    every: "כל כמה",
+    unit: { daily: "ימים", weekly: "שבועות", monthly: "חודשים", yearly: "שנים" } as Record<
+      string,
+      string
+    >,
+    days: "באילו ימים",
+    dayShort: ["א", "ב", "ג", "ד", "ה", "ו", "ש"] as readonly string[],
+    monthDay: "באיזה יום בחודש",
+    times: "כמה פעמים ביום: שעות (לא חובה)",
+    timesHint: "למשל 08:00, 14:00, 20:00. ריק = פעם ביום, בשעה של המשימה.",
+    startsToday: "בלי יום ביצוע, החזרה מתחילה היום.",
+    scopeLegend: "לשנות את",
+    scopeThis: "רק הפעם",
+    scopeFollowing: "זו וכל הבאות",
+    stop: "להפסיק את החזרה",
+    badge: "חוזרת",
+    notReady: "משימות חוזרות יהיו זמינות בקרוב.",
+    errors: {
+      every: "כל כמה: מספר שלם בין 1 ל־365.",
+      monthDay: "יום בחודש: מספר שלם בין 1 ל־31.",
+      times: "השעות לא ברורות. כתבו שעות בפורמט 08:00, מופרדות בפסיק.",
+      days: "בחרו לפחות יום אחד בשבוע.",
+    },
+    /** "כל יום", "כל 3 ימים", "כל שבוע בימים א, ג", "כל חודש ב־15", "כל שנה ב־15.12", "· 3 פעמים ביום" */
+    label: (p: {
+      freq: string;
+      every: number;
+      weekdays: number[];
+      monthDay: number;
+      yearDate: string;
+      times: string[];
+    }) => {
+      const one = {
+        daily: "כל יום",
+        weekly: "כל שבוע",
+        monthly: "כל חודש",
+        yearly: "כל שנה",
+      } as Record<string, string>;
+      const two = {
+        daily: "כל יומיים",
+        weekly: "כל שבועיים",
+        monthly: "כל חודשיים",
+        yearly: "כל שנתיים",
+      } as Record<string, string>;
+      const many = { daily: "ימים", weekly: "שבועות", monthly: "חודשים", yearly: "שנים" } as Record<
+        string,
+        string
+      >;
+      let text =
+        p.every === 1 ? one[p.freq] : p.every === 2 ? two[p.freq] : `כל ${p.every} ${many[p.freq]}`;
+      const days = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
+      if (p.freq === "weekly") text += ` בימים ${p.weekdays.map((d) => days[d]).join(", ")}`;
+      if (p.freq === "monthly") text += ` ב־${p.monthDay} בחודש`;
+      if (p.freq === "yearly") {
+        const [m, d] = p.yearDate.split("-");
+        text += ` ב־${Number(d)}.${Number(m)}`;
+      }
+      if (p.times.length > 1) text += ` · ${p.times.length} פעמים ביום`;
+      return text;
+    },
+  },
 };
