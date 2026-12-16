@@ -1,8 +1,15 @@
 /** 14א: the focus timer's rules. Pure, no browser or database. */
 
-export const FOCUS_LENGTHS = [25, 50] as const;
+/** 17ז: quick choices; any other length from 5 to 180 ("זמן אחר"). The database allows 1..180. */
+export const FOCUS_LENGTHS = [10, 15, 25, 45, 60, 90] as const;
+export const MIN_FOCUS_MINUTES = 5;
 export const MAX_FOCUS_MINUTES = 180;
+export const BREAK_MINUTES = 5;
+export const EXTEND_MINUTES = 5;
+export const DEFAULT_FOCUS_MINUTES = 25;
 export const STORAGE_KEY = "tnufa-focus";
+/** The last length chosen on this device. */
+export const LAST_KEY = "tnufa-focus-last";
 
 /** A running timer, kept on the device so it survives navigation and reloads. */
 export type RunningFocus = {
@@ -10,6 +17,8 @@ export type RunningFocus = {
   minutes: number;
   itemId: string | null;
   itemName: string | null;
+  /** 17ז: a break is timed the same way but never saved. */
+  kind: "focus" | "break";
 };
 
 export function parseRunning(raw: string | null): RunningFocus | null {
@@ -24,6 +33,7 @@ export function parseRunning(raw: string | null): RunningFocus | null {
       minutes: Math.round(v.minutes),
       itemId: typeof v.itemId === "string" ? v.itemId : null,
       itemName: typeof v.itemName === "string" ? v.itemName : null,
+      kind: v.kind === "break" ? "break" : "focus",
     };
   } catch {
     return null;
@@ -70,4 +80,21 @@ export function validSession(
   if (startedAt > now + 60_000 || startedAt < now - 24 * 3_600_000) return null;
   if (minutes > Math.ceil((now - startedAt) / 60_000) + 1) return null;
   return { startedAt: new Date(startedAt), minutes };
+}
+
+/** A length typed in "זמן אחר", or the saved last choice: whole minutes, 5..180, else null. */
+export function validLength(value: unknown): number | null {
+  const n = typeof value === "string" ? Number(value.trim()) : value;
+  if (typeof n !== "number" || !Number.isFinite(n)) return null;
+  const m = Math.round(n);
+  return m >= MIN_FOCUS_MINUTES && m <= MAX_FOCUS_MINUTES ? m : null;
+}
+
+/** "+5 דקות" inside a running session, never past the maximum. */
+export function extendFocus(r: RunningFocus): RunningFocus {
+  return { ...r, minutes: Math.min(MAX_FOCUS_MINUTES, r.minutes + EXTEND_MINUTES) };
+}
+
+export function canExtend(r: RunningFocus): boolean {
+  return r.kind === "focus" && r.minutes + EXTEND_MINUTES <= MAX_FOCUS_MINUTES;
 }

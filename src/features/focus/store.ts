@@ -1,6 +1,6 @@
 "use client";
 
-import { STORAGE_KEY, type RunningFocus } from "./logic";
+import { LAST_KEY, STORAGE_KEY, validLength, type RunningFocus } from "./logic";
 
 const EVENT = "tnufa-focus";
 
@@ -29,4 +29,22 @@ export function onRunningChange(fn: () => void) {
     window.removeEventListener(EVENT, fn);
     window.removeEventListener("storage", fn);
   };
+}
+
+/** 17ז: the last length chosen on this device (null when none or unreadable). */
+export function readLast(): number | null {
+  try {
+    return validLength(localStorage.getItem(LAST_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function saveLast(minutes: number) {
+  try {
+    localStorage.setItem(LAST_KEY, String(minutes));
+  } catch {
+    // private mode: nothing to remember
+  }
+  window.dispatchEvent(new CustomEvent(EVENT));
 }

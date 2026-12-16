@@ -81,7 +81,7 @@ test.describe("signed in", () => {
     // "עוד": every other screen, and the accessibility menu
     const more = page.getByRole("dialog", { name: "עוד מסכים" });
     for (const [name, url] of [
-      ["פוקוס", /\/focus/],
+      ["טיימר ריכוז", /\/focus/],
       ["הרגלים", /\/habits/],
       ["דוחות", /\/reports/],
       ["סיכום שבועי", /\/review/],
