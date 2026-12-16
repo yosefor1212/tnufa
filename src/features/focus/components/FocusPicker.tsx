@@ -47,7 +47,7 @@ export function FocusPicker({
                 setInvalid(false);
               }}
               className={cn(
-                "focus-visible:outline-brand-600 inline-flex min-h-11 flex-col items-center justify-center rounded-xl border px-4 text-base leading-tight focus-visible:outline-2 focus-visible:outline-offset-2",
+                "focus-visible:outline-brand-600 inline-flex min-h-11 flex-col items-center justify-center rounded-xl border px-2 text-base leading-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2",
                 chosen === m
                   ? "border-brand-700 bg-brand-100 text-brand-900 ring-brand-700 font-semibold ring-2"
                   : "border-line text-ink hover:bg-surface bg-white font-medium",
