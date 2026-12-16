@@ -18,6 +18,8 @@ import {
   undoPostpone,
 } from "@/features/tasks";
 import type { TodayEntry } from "../types";
+import { lateMinutes } from "../next-up";
+import { LateBadge } from "./LateBadge";
 import { SwipeRow } from "./SwipeRow";
 import { TaskActionSheet } from "./TaskActionSheet";
 
@@ -35,12 +37,16 @@ export function TodayTaskRow({
   entry,
   today,
   weekStart,
+  nowMinutes,
 }: {
   entry: TodayEntry;
   today: string;
   weekStart: number;
+  /** 17ט: minutes since midnight now, for "באיחור". */
+  nowMinutes: number;
 }) {
   const { task } = entry;
+  const lateBy = lateMinutes(task, today, nowMinutes);
   const [pending, startTransition] = useTransition();
   const [done, setDoneOptimistic] = useOptimistic(task.status === "done");
   const [result, setResult] = useState<Result>();
@@ -111,6 +117,7 @@ export function TodayTaskRow({
             >
               {entry.itemName}
             </Link>
+            {!done && lateBy !== null ? <LateBadge minutes={lateBy} /> : null}
             {entry.assigneeName ? <span>{t.assignee(entry.assigneeName)}</span> : null}
             {!done && task.due_on ? (
               isOverdue(task.due_on, today) ? (

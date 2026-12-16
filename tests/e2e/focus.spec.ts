@@ -23,6 +23,7 @@ test("focus timer: 25 minutes +5 on an item, saved, a break, shown in the report
       .getByRole("group", { name: "כמה זמן?" })
       .getByRole("button", { name: "25 דקות" })
       .click();
+    await page.getByRole("button", { name: "התחלה · 25 דקות" }).click();
     await expect(page.getByRole("timer")).toHaveText(/^2[45]:\d\d$/);
     await page.getByRole("button", { name: "+5 דקות" }).click();
     await expect(page.getByRole("timer")).toHaveText(/^(29|30):\d\d$/);
@@ -62,10 +63,11 @@ test("focus timer: another length, cancel saves nothing", async ({ page }) => {
   await page.goto("/focus");
   const other = page.getByRole("spinbutton", { name: /זמן אחר/ });
   await other.fill("3");
-  await page.getByRole("button", { name: "התחלה" }).click();
+  await page.getByRole("button", { name: "התחלה", exact: true }).click();
   await expect(page.getByText("אפשר לבחור בין 5 ל־180 דקות.")).toBeVisible();
   await other.fill("40");
-  await page.getByRole("button", { name: "התחלה" }).click();
+  // 17ט: the field only picks the length; the one big button starts
+  await page.getByRole("button", { name: "התחלה · 40 דקות" }).click();
   await expect(page.getByRole("timer")).toHaveText(/^(39|40):\d\d$/);
   await expect(page.getByRole("timer")).toBeVisible();
   await page.getByRole("button", { name: "ביטול בלי שמירה" }).click();

@@ -97,6 +97,7 @@ src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptySta
                     Explain ("?" ליד מושג, הטקסטים ב־he.explain), TimeChips, ScreenTourButton
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MoreSheet ("עוד") + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין), admin.ts (מפתח סודי, רק ל־cron)
+src/lib/legacy-redirects.ts, tour-placement.ts  כתובות ישנות שמופנות למסך הנכון (בדיקת קישורים: tests/unit/links.test.ts, tests/e2e/links.spec.ts), והצבת בועת הסיור ליד האלמנט (טהור)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן (שעות ביום: time.ts). רק כאן
 src/lib/planning/   תכנון משימה: דחיפות, יום ושעה, משך, מיון ברירת מחדל, קריאת השדות מטופס. טהור
 src/lib/permissions/ roles.ts (טבלת הרשאות), plan.ts (בדיקת תוכנית). רק כאן
@@ -156,6 +157,16 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
   (שורה קצרה ואייקון). מסך חדש מקבל סיור ונכנס ל־`tests/e2e/screen-tours.spec.ts`, שבודק שכל צעד מוצא את האלמנט שלו.
   כפתור "איך זה עובד?" (`ScreenTourButton`) כבר נמצא ב־`PageHeader`.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
+
+## כללי עבודה קבועים (מיוסף)
+
+1. **בדיקות:** בסוף כל שינוי רק הבדיקות שקשורות לשינוי. בדיקה מלאה של כל המערכת (כל ה־e2e, קישורים שבורים,
+   נייד, נגישות) פעם אחת בסוף כל יום עבודה, לא אחרי כל שלב.
+2. **פקודות:** כל פקודה עם `timeout` של 5 דקות לכל היותר. המתנה לפריסה או לאתר החי: בדיקה קצרה כל דקה, לא פקודה
+   אחת ארוכה. אם משהו עובר 5 דקות, לעצור ולנסות אחרת.
+3. **יוסף בודק פעם ביום או כשהוא מבקש.** לא מחכים לו: migration שצריך להריץ נרשם ב־`docs/pending-migrations.md`
+   (מספר, מה הוא עושה, מה עובד בלעדיו) והעבודה ממשיכה. הקוד חייב לעבוד לפני שה־migration רץ.
+4. **דיווח:** הערות ועדכונים מרוכזים בהודעה אחת קצרה בסוף כל שלב.
 
 ## פקודות
 

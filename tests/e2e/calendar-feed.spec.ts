@@ -28,7 +28,7 @@ test("calendar link: tasks with a day, filters, renewing", async ({ page, reques
   }
 
   const itemUrl = page.url();
-  await page.goto("/settings");
+  await page.goto("/settings?section=calendar");
   const card = page
     .locator("section, div")
     .filter({ has: page.getByRole("heading", { name: "יומן", exact: true }) })

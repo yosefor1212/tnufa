@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button } from "@/components/ui";
+import { placeTourCard, type Placement } from "@/lib/tour-placement";
 
 const t = he.tour;
 
@@ -30,38 +31,6 @@ function visibleAnchor(name: string): HTMLElement | null {
   return null;
 }
 
-const CARD_WIDTH = 384; // max-w-sm
-const GAP = 16;
-
-/**
- * Where the card goes: beside the element when there's room on its left (the side menu on
- * desktop), otherwise below it or above it (mobile); centered when there's no element.
- */
-function placeCard(rect: Rect | null): React.CSSProperties {
-  // no element yet (also while rendering on the server, where there is no window)
-  if (!rect) {
-    return { insetInline: GAP, marginInline: "auto", top: "50%", transform: "translateY(-50%)" };
-  }
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  if (rect.left > CARD_WIDTH + GAP * 2) {
-    return {
-      right: vw - rect.left + GAP,
-      top: Math.max(GAP, Math.min(rect.top - GAP, vh - 260)),
-      width: CARD_WIDTH,
-    };
-  }
-  // below it, above it, or (a tall element, e.g. the calendar) at the bottom of the screen,
-  // above the mobile bottom bar
-  const vertical =
-    rect.top + rect.height + 240 < vh
-      ? { top: rect.top + rect.height + 12 }
-      : rect.top - 240 > GAP
-        ? { bottom: vh - rect.top + 12 }
-        : { bottom: vw < 768 ? 96 : GAP };
-  return { insetInline: GAP, marginInline: "auto", ...vertical };
-}
-
 /**
  * A short guided tour over the app's navigation. Non-blocking card with a highlight;
  * Esc or "סיום הסיור" ends it. Focus moves to the card on every step.
@@ -79,15 +48,29 @@ export function Tour({
   const STEPS = steps;
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
+  const [place, setPlace] = useState<Placement | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const step = STEPS[index];
   const last = index === STEPS.length - 1;
 
   const measure = useCallback(() => {
     const el = visibleAnchor(step.anchor);
-    if (!el) return setRect(null);
-    const r = el.getBoundingClientRect();
-    setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+    const r = el?.getBoundingClientRect();
+    const box = r ? { top: r.top, left: r.left, width: r.width, height: r.height } : null;
+    setRect(box);
+    // 17ט: next to the element, with an arrow; on a phone above the bottom bar
+    const bar = document.querySelector<HTMLElement>("[data-bottom-nav]")?.getBoundingClientRect();
+    setPlace(
+      placeTourCard(
+        box,
+        { height: card.current?.offsetHeight ?? 240 },
+        {
+          width: window.innerWidth,
+          height: window.innerHeight,
+          bottomBar: bar && bar.height > 0 ? window.innerHeight - bar.top : 0,
+        },
+      ),
+    );
   }, [step.anchor]);
 
   useEffect(() => {
@@ -95,6 +78,14 @@ export function Tour({
     const frame = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(frame);
   }, [measure, step.anchor]);
+
+  // 17ט: the card's height changes with each step's text: place it again when it does
+  useEffect(() => {
+    if (!card.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, [measure]);
 
   useEffect(() => {
     window.addEventListener("resize", measure);
@@ -118,7 +109,10 @@ export function Tour({
   }, [onClose]);
 
   const pad = 6;
-  const cardStyle = placeCard(rect);
+  const cardStyle: React.CSSProperties = place
+    ? { top: place.top, left: place.left, width: place.width }
+    : // before the first measure (and on the server): centered
+      { insetInline: 16, marginInline: "auto", top: "50%", transform: "translateY(-50%)" };
 
   return (
     <div
@@ -130,6 +124,7 @@ export function Tour({
       {rect ? (
         <div
           aria-hidden="true"
+          data-testid="tour-highlight"
           className="pointer-events-none fixed rounded-xl ring-4 ring-amber-400"
           style={{
             top: rect.top - pad,
@@ -149,9 +144,11 @@ export function Tour({
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
         tabIndex={-1}
+        data-side={place?.side ?? "none"}
         className="text-ink fixed max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
         style={cardStyle}
       >
+        {place && place.side !== "none" ? <Arrow side={place.side} at={place.arrow} /> : null}
         <p className="text-muted text-sm">
           {label} · {t.progress(index + 1, STEPS.length)}
         </p>
@@ -178,5 +175,25 @@ export function Tour({
         </div>
       </div>
     </div>
+  );
+}
+
+/** 17ט: the arrow on the card's edge, pointing at the highlighted element. */
+function Arrow({ side, at }: { side: Exclude<Placement["side"], "none">; at: number }) {
+  const edge: React.CSSProperties =
+    side === "below"
+      ? { top: -7, left: at - 7 }
+      : side === "above"
+        ? { bottom: -7, left: at - 7 }
+        : side === "left"
+          ? { right: -7, top: at - 7 }
+          : { left: -7, top: at - 7 };
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="tour-arrow"
+      className="absolute size-3.5 rotate-45 bg-white"
+      style={edge}
+    />
   );
 }

@@ -6,14 +6,24 @@ import { shortTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { Button, FormMessage, buttonClasses } from "@/components/ui";
 import { ClockIcon, FocusIcon } from "@/components/ui/icons";
-import { UrgencyChip, setTaskDone } from "@/features/tasks";
+import { TaskEditDialog, UrgencyChip, setTaskDone } from "@/features/tasks";
 import type { NextUp } from "../next-up";
+import { LateBadge } from "./LateBadge";
 
 /**
  * "הבא בתור" (17ג), at the top of Today: the next task, when it starts, its item and length,
  * with "start focus" and "mark done" right there.
  */
-export function NextUpCard({ next }: { next: NextUp }) {
+export function NextUpCard({
+  next,
+  today,
+  weekStart,
+}: {
+  next: NextUp;
+  today: string;
+  weekStart: number;
+}) {
+  const [editing, setEditing] = useState(false);
   const n = he.today.design.nextUp;
   const { task, itemId, itemName } = next.entry;
   const [pending, startTransition] = useTransition();
@@ -35,6 +45,7 @@ export function NextUpCard({ next }: { next: NextUp }) {
       </h2>
       <p className="text-ink mt-1 text-lg font-bold break-words">{task.title}</p>
       <p className="text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        {next.lateBy !== null ? <LateBadge minutes={next.lateBy} /> : null}
         {when ? (
           <span className="text-ink inline-flex items-center gap-1 font-medium">
             <ClockIcon className="size-4" />
@@ -69,8 +80,35 @@ export function NextUpCard({ next }: { next: NextUp }) {
         >
           ✓ {n.done}
         </Button>
+        {next.lateBy !== null ? (
+          <Button
+            variant="secondary"
+            aria-label={he.today.rescheduleLabel(task.title)}
+            onClick={() => {
+              setEditing(true);
+              // straight to the hour field (the title takes the focus first)
+              setTimeout(
+                () =>
+                  document
+                    .querySelector<HTMLInputElement>('dialog[open] input[name="scheduled_at"]')
+                    ?.focus(),
+                60,
+              );
+            }}
+          >
+            <ClockIcon className="size-5" />
+            {he.today.reschedule}
+          </Button>
+        ) : null}
       </div>
       <FormMessage message={error} />
+      <TaskEditDialog
+        task={task}
+        today={today}
+        weekStart={weekStart}
+        open={editing}
+        onClose={() => setEditing(false)}
+      />
     </section>
   );
 }

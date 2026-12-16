@@ -67,6 +67,47 @@ test("urgency, day, hour and duration", async ({ page }, info) => {
   await deleteOpenItem(page);
 });
 
+test("17ט: a task whose hour has passed says how late it is, and gets a new hour", async ({
+  page,
+}, info) => {
+  const name = `איחור ${info.project.name} ${Date.now()}`;
+  const late = `לבנות אתר ${info.project.name} ${Date.now()}`;
+  await login(page);
+  await createIdea(page, name);
+  try {
+    await page.getByRole("textbox", { name: "הוספת משימה" }).fill(late);
+    await page.getByText("עוד אפשרויות").click();
+    await page.getByRole("group", { name: "מתי לבצע" }).getByText("היום", { exact: true }).click();
+    await page.getByLabel("שעה (לא חובה)").fill("00:00");
+    await page.getByRole("button", { name: "הוספה", exact: true }).click();
+    await expect(page.getByRole("list", { name: "משימות" }).getByText(late)).toBeVisible();
+
+    await page.goto("/today");
+    const row = page
+      .getByRole("list", { name: "לעבוד עליהן היום" })
+      .getByRole("listitem")
+      .filter({ hasText: late })
+      .last();
+    await expect(row.getByTestId("late-badge")).toHaveText(/^באיחור של /);
+
+    // "הבא בתור" (when it shows this task: other tests share the account)
+    const next = page.getByRole("region", { name: "הבא בתור" });
+    if (await next.getByText(late).isVisible()) {
+      await expect(next.getByTestId("late-badge")).toBeVisible();
+      await next.getByRole("button", { name: `לקבוע שעה חדשה: "${late}"` }).click();
+      const dialog = page.getByRole("dialog", { name: "עריכת משימה" });
+      await expect(dialog.locator('input[name="scheduled_at"]')).toBeFocused();
+      await dialog.locator('input[name="scheduled_at"]').fill("23:55");
+      await dialog.getByRole("button", { name: "שמירה", exact: true }).click();
+      await expect(row.getByTestId("late-badge")).toHaveCount(0);
+    }
+  } finally {
+    await page.goto("/items");
+    await page.getByRole("link", { name }).first().click();
+    await deleteOpenItem(page);
+  }
+});
+
 test("a task can be a meeting or a reminder (11b)", async ({ page }, info) => {
   const stamp = `${info.project.name} ${Date.now()}`;
   const title = `מפגש ${stamp}`;

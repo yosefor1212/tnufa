@@ -12,6 +12,8 @@ export const heFocus = {
   other: "זמן אחר",
   otherLabel: "דקות (5 עד 180)",
   otherStart: "התחלה",
+  /** 17ט: the one start button, with the chosen length. */
+  startWith: (min: number) => `התחלה · ${min} דקות`,
   otherInvalid: "אפשר לבחור בין 5 ל־180 דקות.",
   extend: "+5 דקות",
   extendLabel: "הוספת 5 דקות לטיימר",

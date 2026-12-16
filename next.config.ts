@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/lib/legacy-redirects";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -22,6 +23,14 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+  },
+  /** 17ט: old or guessed addresses go to the right screen (tests/e2e/links.spec.ts walks these). */
+  async redirects() {
+    return LEGACY_REDIRECTS.map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    }));
   },
   partialPrefetching: true,
   turbopack: {

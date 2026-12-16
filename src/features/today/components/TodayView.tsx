@@ -43,7 +43,7 @@ export function TodayView({
   const d = he.today.design;
   const nothingSelected = !open.length && !done.length;
   const tip = pickTip({ ...data.tips, hasFocus: focus.length > 0 });
-  const next = nextUp(open, data.nowMinutes);
+  const next = nextUp(open, data.nowMinutes, today);
   const addButton = picker.length ? (
     <AddToTodayPicker tasks={picker} userId={data.currentUserId} />
   ) : null;
@@ -86,7 +86,9 @@ export function TodayView({
       <p className="text-muted hidden text-sm print:block">
         {he.app.name} · {he.export.printedOn(formatDate(today))}
       </p>
-      {next ? <NextUpCard key={next.entry.task.id} next={next} /> : null}
+      {next ? (
+        <NextUpCard key={next.entry.task.id} next={next} today={today} weekStart={data.weekStart} />
+      ) : null}
       {planned !== null ? (
         <p
           role="status"
@@ -141,6 +143,7 @@ export function TodayView({
                               entry={e}
                               today={today}
                               weekStart={data.weekStart}
+                              nowMinutes={data.nowMinutes}
                             />
                           ))}
                         </ul>
@@ -173,6 +176,7 @@ export function TodayView({
                       entry={e}
                       today={today}
                       weekStart={data.weekStart}
+                      nowMinutes={data.nowMinutes}
                     />
                   ))}
                 </ul>

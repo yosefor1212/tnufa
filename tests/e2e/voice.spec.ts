@@ -70,9 +70,13 @@ test("voice: no button where the browser can't listen", async ({ page }) => {
   });
   await login(page);
   await page.goto("/today");
-  await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
   const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
-  await dialog.getByRole("tab", { name: "רעיון חדש" }).click();
+  await expect(async () => {
+    if (!(await dialog.isVisible())) {
+      await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
+    }
+    await dialog.getByRole("tab", { name: "רעיון חדש" }).click({ timeout: 3000 });
+  }).toPass({ timeout: 15_000 });
   await expect(dialog.getByRole("textbox", { name: "מה הרעיון?" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "הקלטה קולית" })).toHaveCount(0);
 });

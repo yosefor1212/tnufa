@@ -7,7 +7,8 @@ import { FOCUS_LENGTHS, MAX_FOCUS_MINUTES, MIN_FOCUS_MINUTES, validLength } from
 
 /**
  * 17ז: how long to focus. Quick choices (10…90) and "זמן אחר" (5–180, a number field with the
- * numeric keypad on a phone). The last choice on this device is marked and comes first in color.
+ * numeric keypad on a phone). 17ט: a choice (or the field) only picks the length; one big
+ * button below everything starts: "התחלה · 25 דקות", updated with the choice.
  */
 export function FocusPicker({
   last,
@@ -17,38 +18,44 @@ export function FocusPicker({
   onStart: (minutes: number) => void;
 }) {
   const f = he.focus;
-  const [other, setOther] = useState(
-    last !== null && !(FOCUS_LENGTHS as readonly number[]).includes(last) ? String(last) : "",
-  );
+  const lastIsOther = last !== null && !(FOCUS_LENGTHS as readonly number[]).includes(last);
+  const [other, setOther] = useState(lastIsOther ? String(last) : "");
+  const [chosen, setChosen] = useState<number | "other">(lastIsOther ? "other" : (last ?? 25));
   const [invalid, setInvalid] = useState(false);
-  const preferred = last ?? 25;
+  const minutes = chosen === "other" ? validLength(other) : chosen;
 
   return (
-    <fieldset className="space-y-3">
-      <legend className="mb-1 font-medium">{f.lengthLegend}</legend>
-      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-        {FOCUS_LENGTHS.map((m) => (
-          <Button
-            key={m}
-            variant={m === preferred ? "primary" : "secondary"}
-            onClick={() => onStart(m)}
-            className="flex-col gap-0 leading-tight"
-          >
-            {f.start(m)}
-            {m === last ? <span className="text-xs font-normal">{f.last}</span> : null}
-          </Button>
-        ))}
-      </div>
-      <form
-        noValidate
-        className="flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const m = validLength(other);
-          setInvalid(m === null);
-          if (m !== null) onStart(m);
-        }}
-      >
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setInvalid(minutes === null);
+        if (minutes !== null) onStart(minutes);
+      }}
+    >
+      <fieldset className="space-y-3">
+        <legend className="mb-1 font-medium">{f.lengthLegend}</legend>
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+          {FOCUS_LENGTHS.map((m) => (
+            <Button
+              key={m}
+              variant="secondary"
+              aria-pressed={chosen === m}
+              onClick={() => {
+                setChosen(m);
+                setInvalid(false);
+              }}
+              className={cn(
+                "flex-col gap-0 leading-tight",
+                chosen === m && "border-brand-700 bg-brand-50 text-brand-900 ring-brand-700 ring-2",
+              )}
+            >
+              {f.start(m)}
+              {m === last ? <span className="text-xs font-normal">{f.last}</span> : null}
+            </Button>
+          ))}
+        </div>
         <div>
           <label htmlFor="focus-other" className="mb-1 block text-sm font-medium">
             {f.other}: {f.otherLabel}
@@ -61,27 +68,30 @@ export function FocusPicker({
             max={MAX_FOCUS_MINUTES}
             step={1}
             value={other}
-            onChange={(e) => setOther(e.target.value)}
+            onFocus={() => setChosen("other")}
+            onChange={(e) => {
+              setOther(e.target.value);
+              setChosen("other");
+              setInvalid(false);
+            }}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? "focus-other-error" : undefined}
             className={cn(
               "border-line focus:border-brand-600 focus:ring-brand-600/20 min-h-11 w-32 rounded-xl border bg-white px-3 text-base focus:ring-2 focus:outline-none",
+              chosen === "other" && "border-brand-700",
               invalid && "border-red-600",
             )}
           />
+          {invalid ? (
+            <p id="focus-other-error" role="alert" className="mt-1 text-sm text-red-700">
+              {f.otherInvalid}
+            </p>
+          ) : null}
         </div>
-        <Button
-          type="submit"
-          variant={last !== null && other === String(last) ? "primary" : "secondary"}
-        >
-          {f.otherStart}
-        </Button>
-        {invalid ? (
-          <p id="focus-other-error" role="alert" className="w-full text-sm text-red-700">
-            {f.otherInvalid}
-          </p>
-        ) : null}
-      </form>
-    </fieldset>
+      </fieldset>
+      <Button type="submit" className="min-h-14 w-full text-lg sm:w-auto sm:min-w-72">
+        {minutes !== null ? f.startWith(minutes) : f.otherStart}
+      </Button>
+    </form>
   );
 }

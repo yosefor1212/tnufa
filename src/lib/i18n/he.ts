@@ -202,6 +202,16 @@ export const he = {
     more: { title: "עוד", label: "עוד: הדפסה, ייצוא ומסכים נוספים" },
     postpone: "דחייה למחר",
     postponeShort: "מחר",
+    /** 17ט: a task whose hour has passed. 155 → "באיחור של 2:35 שעות". */
+    late: (minutes: number) => {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      if (h === 0) return `באיחור של ${m} דק'`;
+      if (m === 0) return h === 1 ? "באיחור של שעה" : `באיחור של ${h} שעות`;
+      return `באיחור של ${h}:${String(m).padStart(2, "0")} שעות`;
+    },
+    reschedule: "לקבוע שעה חדשה",
+    rescheduleLabel: (task: string) => `לקבוע שעה חדשה: "${task}"`,
     swipe: {
       done: "בוצע",
       tomorrow: "מחר",
