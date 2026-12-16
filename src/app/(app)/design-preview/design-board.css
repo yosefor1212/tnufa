@@ -1,0 +1,250 @@
+/* לוח עיצוב (שלב 0), הצעה בלבד. כל המשתנים תחת .db, לא נוגע באפליקציה. למחוק עם הדף אחרי ההחלטה. */
+.db {
+  --db-bg: #f5f5f2;
+  --db-surface: #ffffff;
+  --db-ink: #1d2420;
+  --db-muted: #5b635e;
+  --db-line: #e2e3de;
+  --db-brand: #15803d;
+  --db-brand-dark: #166534;
+  --db-brand-soft: #e8f4ec;
+  --db-idea: #5b4fcf;
+  --db-business: #0b6a85;
+  --db-task: #3f4a45;
+  --db-habit: #a3275f;
+  --db-late: #b91c1c;
+  --db-wait: #92400e;
+  --db-done: #15803d;
+  background: var(--db-bg);
+  color: var(--db-ink);
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 16px;
+  border-radius: 24px;
+  display: grid;
+  gap: 24px;
+}
+.db h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.db h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.db h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.db-muted {
+  color: var(--db-muted);
+  font-size: 14px;
+}
+.db-card {
+  background: var(--db-surface);
+  border: 1px solid var(--db-line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.db-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.db-swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.db-swatch i {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--db-line);
+  flex: none;
+}
+.db-swatch bdi {
+  color: var(--db-muted);
+  font-size: 12px;
+}
+.db-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 12px;
+  min-height: 28px;
+  font-size: 14px;
+  background: #eeeeea;
+  color: var(--db-ink);
+}
+.db-chip::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c, var(--db-muted));
+}
+.db-chip.is-plain::before {
+  display: none;
+}
+.db-chip.is-status {
+  background: transparent;
+  border: 1px solid var(--c);
+  color: var(--c);
+  font-weight: 600;
+}
+.db-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    transform 0.08s;
+}
+.db-btn:active,
+.db-btn.is-pressed {
+  transform: scale(0.97);
+}
+.db-btn:focus-visible,
+.db-btn.is-focus {
+  outline: 3px solid var(--db-ink);
+  outline-offset: 2px;
+}
+.db-primary {
+  background: var(--db-brand);
+  color: #fff;
+}
+.db-primary:hover {
+  background: var(--db-brand-dark);
+}
+.db-primary:active,
+.db-primary.is-pressed {
+  background: #14532d;
+}
+.db-secondary {
+  background: var(--db-surface);
+  color: var(--db-ink);
+  border-color: #8b928d;
+}
+.db-secondary:active,
+.db-secondary.is-pressed {
+  background: #e9eae5;
+}
+.db-text {
+  background: transparent;
+  color: var(--db-brand-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.db-text:active,
+.db-text.is-pressed {
+  background: var(--db-brand-soft);
+}
+.db-btn:disabled {
+  background: #ecece8;
+  color: #6b726d;
+  border-color: var(--db-line);
+  cursor: not-allowed;
+  transform: none;
+  text-decoration: none;
+}
+.db-two {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 48rem) {
+  .db {
+    padding: 32px;
+  }
+  .db-two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.db-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e6e7e2;
+  overflow: hidden;
+}
+.db-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--db-brand);
+}
+.db-task {
+  border-inline-start: 4px solid var(--db-task);
+}
+.db-business {
+  border-inline-start: 4px solid var(--db-business);
+}
+/* "לפני": ערבוב צבעים כמו היום */
+.db-old {
+  background: #fffbeb;
+  border: 2px solid #fcd34d;
+  border-radius: 24px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+.db-old .a {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.db-old .b {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.db-old .c {
+  background: #ede9fe;
+  color: #6d28d9;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.db-old .d {
+  background: #ffedd5;
+  color: #c2410c;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.db-old button {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid #a5b4fc;
+  background: #eef2ff;
+  color: #4338ca;
+}
+.db-space {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.db-space span {
+  background: var(--db-brand-soft);
+  border: 1px solid var(--db-brand);
+  display: block;
+}

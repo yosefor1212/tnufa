@@ -110,6 +110,8 @@ src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם 
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
 src/lib/accessibility-config.ts  רכז הנגישות (שם וטלפון) להצהרת הנגישות ולתפריט
+src/app/(app)/design-preview/  לוח עיצוב לאישור (שלב 18, הצעה בלבד, לא מוחל על האפליקציה; CSS ו־he-design-board.ts משלו). נמחק אחרי ההחלטה
+docs/roadmap.md  תוכנית שלבים 0–4 (הכלל: לבדוק מה קיים ולהרחיב, לא לבנות מחדש ולא למחוק יכולות). docs/pending-migrations.md: מה יוסף צריך להריץ
 src/app/not-found.tsx  דף 404 בעברית
 src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן (המסמכים המשפטיים ב־he-legal.ts, שלב 9 ב־he-planning.ts)
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration

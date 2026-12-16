@@ -7,6 +7,7 @@ import { heBoard } from "./he-board";
 import { heFocus } from "./he-focus";
 import { heHabits } from "./he-habits";
 import { heTours } from "./he-tours";
+import { heDesignBoard } from "./he-design-board";
 import { heShareApp } from "./he-share-app";
 import { heA11y } from "./he-a11y";
 import { heShare } from "./he-share";
@@ -1302,6 +1303,7 @@ export const he = {
   focus: heFocus,
   habits: heHabits,
   tours: heTours,
+  designBoard: heDesignBoard,
   shareApp: heShareApp,
   share: heShare,
   legal: heLegal,

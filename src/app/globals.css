@@ -315,3 +315,18 @@ html.a11y-no-motion .tnufa-confetti {
     outline-color: #fbbf24 !important;
   }
 }
+
+/* 18 (stage 0): every button gives a visible response while pressed (not only on hover). */
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active,
+summary:active {
+  transform: scale(0.97);
+  filter: brightness(0.93);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  summary:active {
+    transform: none;
+  }
+}

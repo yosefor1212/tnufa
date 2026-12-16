@@ -179,6 +179,11 @@ export type ItemRow = {
   parked: boolean;
   /** 17ב: the personal "כללי" item (one per owner). Missing before migration 0031. */
   is_general?: boolean;
+  /** 18 (migration 0032): manual importance order, focus now (+ optional end), not relevant. Missing before it runs. */
+  importance_rank?: number | null;
+  focus_now?: boolean;
+  focus_until?: string | null;
+  not_relevant_at?: Timestamp | null;
   description: string | null;
   notes: string | null;
   next_task_id: string | null;
@@ -269,6 +274,18 @@ export type InvitationRow = {
   created_at: Timestamp;
 };
 
+/** 18 (migration 0032): a project inside an item; every item has a default "כללי" one. */
+export type ProjectRow = {
+  id: string;
+  item_id: string;
+  name: string;
+  is_default: boolean;
+  position: number;
+  archived_at: Timestamp | null;
+  created_by: string | null;
+  created_at: Timestamp;
+};
+
 export type TaskRow = {
   id: string;
   item_id: string;
@@ -294,6 +311,8 @@ export type TaskRow = {
   /** Recurring tasks (11a, migration 0022): the rule and template (parseRecurrence), the series, and
    *  the occurrence this one was created from. Missing before the migration runs. */
   recurrence?: Json | null;
+  /** Missing before migration 0032. */
+  project_id?: string | null;
   series_id?: string | null;
   prev_task_id?: string | null;
   kind?: TaskKind;
@@ -358,6 +377,7 @@ export type Database = {
       item_members: Table<ItemMemberRow, "item_id" | "user_id" | "role">;
       invitations: Table<InvitationRow, "item_id" | "email" | "role">;
       tasks: Table<TaskRow, "item_id" | "title">;
+      projects: Table<ProjectRow, "item_id" | "name">;
       today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;
       item_events: Table<ItemEventRow, "item_id" | "kind">;
       dismissed_alerts: Table<DismissedAlertRow, "kind">;
