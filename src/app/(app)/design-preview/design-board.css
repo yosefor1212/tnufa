@@ -1,20 +1,13 @@
 /* לוח עיצוב (שלב 0), הצעה בלבד. כל המשתנים תחת .db, לא נוגע באפליקציה. למחוק עם הדף אחרי ההחלטה. */
 .db {
-  --db-bg: #f5f5f2;
+  --db-bg: #f6f6f4;
   --db-surface: #ffffff;
-  --db-ink: #1d2420;
-  --db-muted: #5b635e;
-  --db-line: #e2e3de;
+  --db-ink: #1f2421;
+  --db-muted: #5c625e;
+  --db-line: #e3e4e0;
   --db-brand: #15803d;
   --db-brand-dark: #166534;
-  --db-brand-soft: #e8f4ec;
-  --db-idea: #5b4fcf;
-  --db-business: #0b6a85;
-  --db-task: #3f4a45;
-  --db-habit: #a3275f;
   --db-late: #b91c1c;
-  --db-wait: #92400e;
-  --db-done: #15803d;
   background: var(--db-bg);
   color: var(--db-ink);
   font-size: 16px;
@@ -77,6 +70,13 @@
   gap: 8px;
   align-items: center;
 }
+.db-ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--db-muted);
+}
+/* תגית: תמיד אפורה. רק "איחור" אדום. */
 .db-chip {
   display: inline-flex;
   align-items: center;
@@ -85,24 +85,24 @@
   padding: 2px 12px;
   min-height: 28px;
   font-size: 14px;
-  background: #eeeeea;
+  background: #eeeeeb;
   color: var(--db-ink);
 }
-.db-chip::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--c, var(--db-muted));
+.db-chip .db-ic {
+  width: 16px;
+  height: 16px;
 }
-.db-chip.is-plain::before {
-  display: none;
-}
-.db-chip.is-status {
+.db-chip.is-late {
   background: transparent;
-  border: 1px solid var(--c);
-  color: var(--c);
+  border: 1px solid var(--db-late);
+  color: var(--db-late);
   font-weight: 600;
+}
+.db-chip.is-late .db-ic {
+  color: var(--db-late);
+}
+.db-chip.is-done {
+  text-decoration: line-through;
 }
 .db-btn {
   min-height: 44px;
@@ -144,21 +144,21 @@
 }
 .db-secondary:active,
 .db-secondary.is-pressed {
-  background: #e9eae5;
+  background: #e9eae6;
 }
 .db-text {
   background: transparent;
-  color: var(--db-brand-dark);
+  color: var(--db-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .db-text:active,
 .db-text.is-pressed {
-  background: var(--db-brand-soft);
+  background: #ecece9;
 }
 .db-btn:disabled {
-  background: #ecece8;
-  color: #6b726d;
+  background: #ecece9;
+  color: #6b716d;
   border-color: var(--db-line);
   cursor: not-allowed;
   transform: none;
@@ -179,19 +179,13 @@
 .db-bar {
   height: 8px;
   border-radius: 999px;
-  background: #e6e7e2;
+  background: #e6e7e3;
   overflow: hidden;
 }
 .db-bar > span {
   display: block;
   height: 100%;
   background: var(--db-brand);
-}
-.db-task {
-  border-inline-start: 4px solid var(--db-task);
-}
-.db-business {
-  border-inline-start: 4px solid var(--db-business);
 }
 /* "לפני": ערבוב צבעים כמו היום */
 .db-old {
@@ -202,38 +196,29 @@
   display: grid;
   gap: 8px;
 }
-.db-old .a {
-  background: #fee2e2;
-  color: #b91c1c;
+.db-old span,
+.db-old button {
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 12px;
+}
+.db-old .a {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 .db-old .b {
   background: #e0f2fe;
   color: #0369a1;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
 }
 .db-old .c {
   background: #ede9fe;
   color: #6d28d9;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
 }
 .db-old .d {
   background: #ffedd5;
   color: #c2410c;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
 }
 .db-old button {
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12px;
   border: 1px solid #a5b4fc;
   background: #eef2ff;
   color: #4338ca;
@@ -244,7 +229,69 @@
   gap: 8px;
 }
 .db-space span {
-  background: var(--db-brand-soft);
-  border: 1px solid var(--db-brand);
+  background: #ecece9;
+  border: 1px solid var(--db-muted);
   display: block;
+}
+/* מסך היום */
+.db-list {
+  display: grid;
+  gap: 8px;
+}
+.db-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--db-surface);
+  border: 1px solid var(--db-line);
+  border-radius: 16px;
+  padding: 12px;
+  min-height: 64px;
+}
+.db-item.is-late {
+  border-color: var(--db-late);
+  border-width: 2px;
+}
+.db-item .db-grow {
+  flex: 1;
+  min-width: 0;
+}
+.db-item.is-done .db-title {
+  text-decoration: line-through;
+  color: var(--db-muted);
+}
+.db-title {
+  font-weight: 600;
+}
+.db-meta {
+  font-size: 14px;
+  color: var(--db-muted);
+}
+.db-meta.is-late {
+  color: var(--db-late);
+  font-weight: 600;
+}
+.db-check {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid #8b928d;
+  background: var(--db-surface);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--db-ink);
+  cursor: pointer;
+}
+.db-check.is-on {
+  background: #ecece9;
+  border-color: #8b928d;
+}
+.db-hero {
+  display: grid;
+  gap: 8px;
+  background: var(--db-surface);
+  border: 1px solid var(--db-line);
+  border-radius: 16px;
+  padding: 16px;
 }
