@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { hasAccount, login } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { createIdea, deleteOpenItem, hasAccount, login } from "./helpers";
 
 /*
  * 18 (stage 0): one primary (green) button per screen on a phone. Counts the visible buttons and
@@ -41,23 +41,50 @@ for (const path of SCREENS) {
     await login(page);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    const found = await page.evaluate(() => {
-      const green = "rgb(21, 128, 61)";
-      const out: string[] = [];
-      for (const el of document.querySelectorAll<HTMLElement>("button, a[href], [role='button']")) {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) continue;
-        if (getComputedStyle(el).backgroundColor !== green) continue;
-        if (
-          el.closest("nav, [data-bottom-nav], [data-tour-card], [data-a11y-panel], [role='dialog']")
-        )
-          continue;
-        if (el.closest("details:not([open])") || el.matches("a[href^='#']")) continue;
-        if (el.classList.contains("a11y-fab") || el.closest(".a11y-fab")) continue;
-        out.push((el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30));
-      }
-      return out;
-    });
+    const found = await primaries(page);
     expect(found.length, `${path}: ${found.join(" | ")}`).toBeLessThanOrEqual(1);
   });
 }
+
+async function primaries(page: Page) {
+  return page.evaluate(() => {
+    const green = "rgb(21, 128, 61)";
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>("button, a[href], [role='button']")) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (getComputedStyle(el).backgroundColor !== green) continue;
+      if (
+        el.closest("nav, [data-bottom-nav], [data-tour-card], [data-a11y-panel], [role='dialog']")
+      )
+        continue;
+      if (el.closest("details:not([open])") || el.matches("a[href^='#']")) continue;
+      if (el.classList.contains("a11y-fab") || el.closest(".a11y-fab")) continue;
+      out.push((el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30));
+    }
+    return out;
+  });
+}
+
+test("one primary button on Today and the item page with a task", async ({ page }, info) => {
+  const name = `ראשי ${info.project.name} ${Date.now()}`;
+  await login(page);
+  await createIdea(page, name);
+  try {
+    await page.getByRole("textbox", { name: "הוספת משימה" }).fill("משימה להיום");
+    await page.getByText("עוד אפשרויות").click();
+    await page.getByRole("group", { name: "מתי לבצע" }).getByText("היום", { exact: true }).click();
+    await page.getByRole("button", { name: "הוספה", exact: true }).click();
+    await expect(page.getByRole("list", { name: "משימות" }).getByText("משימה להיום")).toBeVisible();
+    for (const path of ["/today"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const found = await primaries(page);
+      expect(found.length, `${path}: ${found.join(" | ")}`).toBeLessThanOrEqual(1);
+    }
+  } finally {
+    await page.goto("/items");
+    await page.getByText(name).first().click();
+    await deleteOpenItem(page);
+  }
+});

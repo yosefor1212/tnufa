@@ -49,7 +49,7 @@ export function TodayView({
   ) : null;
   const planButton =
     open.length || picker.length ? (
-      <Link href="/today/plan" className={buttonClasses("primary")}>
+      <Link href="/today/plan" className={buttonClasses("secondary")}>
         {he.planning.planner.open}
       </Link>
     ) : null;

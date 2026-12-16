@@ -48,7 +48,7 @@ export function AddToTodayPicker({ tasks, userId }: { tasks: PickerTask[]; userI
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         <PlusIcon width={20} height={20} />
         {he.today.add}
       </Button>
