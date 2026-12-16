@@ -28,7 +28,7 @@ test("pricing: monthly / yearly prices incl. VAT, pay button says soon", async (
 test("my subscription: plan, usage, cancelling explained", async ({ page }) => {
   test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD");
   await login(page);
-  await page.goto("/settings");
+  await page.goto("/settings?section=subscription");
   await page.getByRole("link", { name: "המנוי שלי" }).click();
   await expect(page.getByRole("heading", { name: "המנוי שלי", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "המצב שלי" })).toBeVisible();

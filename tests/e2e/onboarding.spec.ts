@@ -64,7 +64,7 @@ test("the whole tour, from the help page", async ({ page }) => {
 
 test("settings link to help, welcome and tour", async ({ page }) => {
   await login(page);
-  await page.goto("/settings");
+  await page.goto("/settings?section=help");
   await expect(page.getByRole("link", { name: 'לדף "איך משתמשים"' })).toBeVisible();
   await page.getByRole("link", { name: "הצגת מסך הפתיחה" }).click();
   await expect(page.getByRole("dialog", { name: "ברוכים הבאים לתנופה" })).toBeVisible();

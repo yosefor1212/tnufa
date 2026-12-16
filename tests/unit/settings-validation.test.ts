@@ -16,6 +16,10 @@ const valid = {
   parking_days: "7",
   active_limit: "3",
   parking_score_unlock: "on",
+  parking_shown: "1",
+  weekly_email_shown: "1",
+  work_start: "09:00",
+  work_end: "18:00",
 };
 
 describe("settings form", () => {
@@ -64,6 +68,22 @@ describe("settings form", () => {
     });
     expect(errorsFor({ parking_days: "91", active_limit: "0" })).toHaveProperty("active_limit");
     expect(Object.keys(errorsFor({ parking_days: "91", active_limit: "0" }) ?? {})).toHaveLength(2);
+  });
+
+  it("17ז: a group's form saves only its own fields; one limit sets both columns", () => {
+    expect(parseProfileForm(form({ active_limit: "4", stuck_days: "10" })).input).toEqual({
+      active_limit: 4,
+      focus_limit: 4,
+      stuck_days: 10,
+    });
+    expect(parseProfileForm(form({ display_name: "דנה" })).input).toEqual({
+      display_name: "דנה",
+    });
+    // a checkbox without its marker is left as it is; with it, unticked = off
+    expect(parseProfileForm(form({ weekly_email_shown: "1" })).input).toEqual({
+      weekly_email: false,
+    });
+    expect(parseProfileForm(form({})).input).toEqual({});
   });
 
   it("parking: 0 days is allowed, and an unticked box turns the score rule off", () => {

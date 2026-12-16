@@ -152,6 +152,12 @@ test.describe("signed in", () => {
         "/reports",
         "/help",
         "/settings",
+        "/settings?section=account",
+        "/settings?section=notifications",
+        "/settings?section=calendar",
+        "/settings?section=accessibility",
+        "/settings?section=data",
+        "/settings?section=help",
         "/subscription",
       ]) {
         await page.goto(path);

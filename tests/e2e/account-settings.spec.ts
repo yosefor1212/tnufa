@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } from "./helpers";
 
 /*
@@ -6,6 +6,13 @@ import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } f
  * change settings would overwrite each other if they ran in parallel: they live here,
  * run one after another, on one project only.
  */
+/** 17ז: the "how I work" form (the account group has two forms, each with its own save). */
+const saveWork = (page: Page) =>
+  page
+    .locator("form", { has: page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" }) })
+    .getByRole("button", { name: "שמירה", exact: true })
+    .click();
+
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
 test.describe.configure({ mode: "serial" });
 test.beforeEach(({}, info) => {
@@ -14,33 +21,33 @@ test.beforeEach(({}, info) => {
 
 test("settings are saved", async ({ page }) => {
   await login(page);
-  await page.goto("/settings");
+  await page.goto("/settings?section=account");
   await page.getByLabel("אחרי כמה ימים בלי התקדמות להזכיר").fill("15");
-  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await saveWork(page);
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("אחרי כמה ימים בלי התקדמות להזכיר")).toHaveValue("15");
   await page.getByLabel("אחרי כמה ימים בלי התקדמות להזכיר").fill("14");
-  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await saveWork(page);
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
 });
 
 test("parking settings are saved", async ({ page }) => {
   await login(page);
-  await page.goto("/settings");
+  await page.goto("/settings?section=account");
   const days = page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" });
-  const limit = page.getByRole("textbox", { name: "כמה פריטים פעילים זה הרבה" });
+  const limit = page.getByRole("textbox", { name: "כמה פריטים בעבודה במקביל" });
   await expect(page.getByRole("checkbox", { name: /אם עושים לרעיון בדיקת כדאיות/ })).toBeVisible();
   await days.fill("3");
   await limit.fill("5");
-  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await saveWork(page);
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
   await page.reload();
   await expect(days).toHaveValue("3");
   await expect(limit).toHaveValue("5");
   await days.fill("7");
   await limit.fill("3");
-  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await saveWork(page);
   await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
 });
 
@@ -49,10 +56,10 @@ test("focus alert above the focus limit", async ({ page }) => {
   await login(page);
   // new items start parked; with 0 parking days they can be activated right away
   const setFocusLimit = async (n: string, parkingDays: string) => {
-    await page.goto("/settings");
-    await page.getByRole("textbox", { name: "כמה מיזמים בעבודה במקביל" }).fill(n);
+    await page.goto("/settings?section=account");
+    await page.getByRole("textbox", { name: "כמה פריטים בעבודה במקביל" }).fill(n);
     await page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" }).fill(parkingDays);
-    await page.getByRole("button", { name: "שמירה", exact: true }).click();
+    await saveWork(page);
     await expect(page.getByText("ההגדרות נשמרו")).toBeVisible();
   };
   const urls: string[] = [];
@@ -112,7 +119,7 @@ test("weekly review: sections, focus for next week, weekly email", async ({ page
     const email = page.getByRole("region", { name: "מייל סיכום שבועי" });
     await email.getByRole("button", { name: "הפעלת המייל השבועי" }).click();
     await expect(email.getByText("המייל השבועי הופעל")).toBeVisible();
-    await page.goto("/settings");
+    await page.goto("/settings?section=notifications");
     await expect(
       page.getByRole("checkbox", { name: "מייל סיכום שבועי בכל יום שישי בבוקר" }),
     ).toBeChecked();

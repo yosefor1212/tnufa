@@ -50,7 +50,7 @@ test("signup with consent: channels on, free month, unsubscribe per channel", as
   await expect(page).toHaveURL(/\/today/);
   await dismissWelcome(page);
 
-  await page.goto("/settings");
+  await page.goto("/settings?section=notifications");
   const section = page.locator("form", { has: page.getByRole("button", { name: "שמירת העדפות" }) });
   await expect(section.getByText(/חודש פרו חינם פעיל עד/)).toBeVisible();
   for (const name of ["במייל", "בוואטסאפ", "ב-SMS"]) {

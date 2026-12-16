@@ -100,7 +100,13 @@ test.describe("signed in", () => {
     await nav.getByRole("button", { name: "עוד" }).click();
     await more.getByRole("link", { name: "הגדרות" }).click();
     await expect(page).toHaveURL(/\/settings$/);
+    // 17ז: on a phone, settings are a list of groups; a group opens as its own screen
+    const groups = page.getByRole("navigation", { name: "קבוצות הגדרות" });
+    await groups.getByRole("link", { name: /^עזרה ומידע משפטי/ }).click();
     await expect(page.getByRole("heading", { name: "התקנה במסך הבית" })).toBeVisible();
+    await expect(groups).toBeHidden();
+    await page.getByRole("link", { name: "→ כל ההגדרות" }).click();
+    await expect(groups).toBeVisible();
     await expectNoHorizontalScroll(page);
     // the quick-add "+" sits in the middle of the bottom navigation
     await expect(nav.getByRole("button", { name: "הוספה מהירה" })).toBeVisible();

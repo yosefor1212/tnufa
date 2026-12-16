@@ -72,6 +72,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   accessibility/    כפתור ותפריט הנגישות (9ו): classes על <html>, EARLY_SCRIPT ב־head, שמירה במכשיר ובפרופיל
                     מצב כהה (12ד): theme (לפי המכשיר/בהיר/כהה) באותן העדפות, class theme-dark. הצבעים הכהים = דריסת
                     משתני הצבע ב־globals.css (גם white/red/amber...). כרטיסי "גיבור" ירוקים: class tnufa-hero
+  settings/         הגדרות בקבוצות (17ז, SettingsGroups.tsx, ?section=). כל קבוצה טופס משלה; parseProfileForm שומר רק מה שנשלח
   billing/          תוכניות (getMyBilling), הסכמה לדיוור והסרה (/unsubscribe), חודש חינם. מתג BILLING_ENABLED ב־lib/billing
                     נוסח ההסכמה ב־he-billing.ts; שינוי נוסח = CONSENT_VERSION חדש ב־lib/billing/consent.ts
                     /pricing (ציבורי), /subscription, webhook.ts (אירועי סליקה, פג תוקף מנוי)

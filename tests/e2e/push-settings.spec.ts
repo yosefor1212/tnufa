@@ -6,7 +6,7 @@ test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
 
 test("notification settings per device", async ({ page }, info) => {
   await login(page);
-  await page.goto("/settings");
+  await page.goto("/settings?section=notifications");
   await expect(page.getByRole("heading", { name: "התראות בטלפון" })).toBeVisible();
   if (info.project.name === "iphone") {
     // in Safari (not the installed app) iPhone can't get notifications: explain how

@@ -130,17 +130,20 @@ test.describe("signed in", () => {
 
   test("settings keep what was typed and offer the number", async ({ page }) => {
     await login(page);
-    await page.goto("/settings");
-    const name = page.getByRole("textbox", { name: "שם תצוגה" });
-    const original = await name.inputValue();
-    await name.fill(`${original} בדיקה`);
-    const focus = page.getByRole("textbox", { name: "כמה מיזמים בעבודה במקביל" });
+    await page.goto("/settings?section=account");
+    const stuck = page.getByRole("textbox", { name: "אחרי כמה ימים בלי התקדמות להזכיר" });
+    const original = await stuck.inputValue();
+    await stuck.fill(`${Number(original) + 1}`);
+    const focus = page.getByRole("textbox", { name: "כמה פריטים בעבודה במקביל" });
     await focus.fill("3 מיזמים");
     await expect(page.getByRole("button", { name: "להשתמש רק ב־3" })).toBeVisible();
-    await save(page);
+    await page
+      .locator("form", { has: focus })
+      .getByRole("button", { name: "שמירה", exact: true })
+      .click();
     await expect(focus).toHaveAttribute("aria-invalid", "true");
     await expect(focus).toHaveValue("3 מיזמים");
-    await expect(name).toHaveValue(`${original} בדיקה`);
+    await expect(stuck).toHaveValue(`${Number(original) + 1}`);
     await expect(page.getByText("ההגדרות נשמרו")).toHaveCount(0);
   });
 });

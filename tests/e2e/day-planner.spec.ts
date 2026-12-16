@@ -35,7 +35,7 @@ test("plan my day", async ({ page }, info) => {
   // Working hours wide enough for the test to run at any hour. The settings test saves the whole
   // form at the same time on the same account, so check on the planner and save again if needed.
   for (let attempt = 0; ; attempt++) {
-    await page.goto("/settings");
+    await page.goto("/settings?section=calendar");
     await page.getByLabel("שעת התחלה").fill("00:00");
     await page.getByLabel("שעת סיום").fill("23:45");
     await page.getByRole("button", { name: "שמירה", exact: true }).first().click();

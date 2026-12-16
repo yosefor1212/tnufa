@@ -22,7 +22,8 @@ export async function updateProfile(
   const userId = claims?.claims?.sub;
   if (!userId) redirect("/login");
 
-  const rest: Partial<typeof input> = { ...input };
+  if (!Object.keys(input).length) return { success: he.settings.savedOk };
+  const rest: typeof input = { ...input };
   delete rest.work_start;
   delete rest.work_end;
   // Before migration 0017 runs, save without the working hours.

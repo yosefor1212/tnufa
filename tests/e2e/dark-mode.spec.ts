@@ -88,6 +88,8 @@ test.describe("signed in", () => {
         "/reports",
         "/help",
         "/settings",
+        "/settings?section=account",
+        "/settings?section=data",
         "/subscription",
       ]) {
         await page.goto(path);

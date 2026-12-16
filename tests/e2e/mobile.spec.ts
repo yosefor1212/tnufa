@@ -28,6 +28,8 @@ const SCREENS = [
   "/reports",
   "/help",
   "/settings",
+  "/settings?section=account",
+  "/settings?section=notifications",
 ];
 
 type Problem = string;

@@ -57,7 +57,7 @@ test("templates: built-in, save as mine, use and delete it", async ({ page }, in
   await deleteOpenItem(page);
 
   // my templates in the settings, and delete it
-  await page.goto("/settings");
+  await page.goto("/settings?section=data");
   const remove = page.getByRole("button", { name: `מחיקה: התבנית "שלי ${stamp}"` });
   await remove.click();
   await expect(remove).toHaveCount(0);
