@@ -5,6 +5,7 @@ import { urgencyRank } from "@/lib/planning";
 import { EmptyState, buttonClasses } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
+import { InstallBanner } from "@/features/pwa";
 import type { TodayData } from "../types";
 import { isMineOrUnassigned, pickTip } from "../logic";
 import { groupByDayPart } from "../day-view";
@@ -172,6 +173,7 @@ export function TodayView({
       <div className="mt-6">
         <WeeklyFocusCard focus={focus} />
         {tip ? <TipCard tip={tip} /> : null}
+        <InstallBanner />
       </div>
     </>
   );

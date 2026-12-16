@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import {
@@ -11,19 +10,19 @@ import {
   cn,
   describedBy,
   fieldClasses,
+  showToast,
 } from "@/components/ui";
 import type { FormResult } from "@/lib/forms";
-import { PlusIcon } from "@/components/ui/icons";
 import { TaskPlanFields } from "@/features/tasks";
 import { parseTaskText } from "@/lib/planning";
 import { FreeTextPreview } from "./FreeTextPreview";
+import { QuickAddTrigger } from "./QuickAddTrigger";
 import { QuickChips } from "./QuickChips";
 import { VoiceButton } from "./VoiceButton";
 import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
 import { LAST_ITEM_KEY, defaultItemFor, modeForPath, type QuickMode } from "../defaults";
 
 type Mode = QuickMode;
-type Saved = { text: string; itemId: string } | null;
 
 function readLastItem(): string | null {
   try {
@@ -80,15 +79,8 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [result]);
-  const [saved, setSaved] = useState<Saved>(null);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!saved) return;
-    const timer = setTimeout(() => setSaved(null), 5000);
-    return () => clearTimeout(timer);
-  }, [saved]);
 
   const close = () => {
     setOpen(false);
@@ -122,35 +114,17 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
         return setResult(r.error || r.fieldErrors ? r : { error: he.common.genericError });
       }
       if (mode === "task") saveLastItem(r.itemId);
-      setSaved({ text: mode === "idea" ? q.ideaSaved : q.taskSaved, itemId: r.itemId });
+      showToast(mode === "idea" ? q.ideaSaved : q.taskSaved, {
+        label: q.openIt,
+        href: `/items/${r.itemId}`,
+      });
       setText("");
       close();
     });
 
-  const trigger =
-    variant === "fab" ? (
-      <button
-        type="button"
-        onClick={openDialog}
-        aria-label={q.open}
-        data-tour="quick-add"
-        className="group text-brand-800 -mt-5 flex flex-col items-center gap-0.5 text-xs font-semibold print:hidden"
-      >
-        <span className="bg-brand-900 group-hover:bg-brand-800 flex size-13 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white">
-          <PlusIcon width={28} height={28} />
-        </span>
-        <span>{q.fabLabel}</span>
-      </button>
-    ) : (
-      <Button className="w-full" onClick={openDialog}>
-        <PlusIcon width={20} height={20} />
-        {q.open}
-      </Button>
-    );
-
   return (
     <>
-      {trigger}
+      <QuickAddTrigger variant={variant} onOpen={openDialog} />
       <Dialog open={open} onClose={close} title={q.title} closeLabel={q.close}>
         <form
           ref={formRef}
@@ -304,22 +278,6 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
           </div>
         </form>
       </Dialog>
-
-      {saved ? (
-        <div
-          role="status"
-          className="bg-ink fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl px-4 py-3 text-white shadow-lg md:bottom-6 print:hidden"
-        >
-          <span>{saved.text}</span>
-          <Link
-            href={`/items/${saved.itemId}`}
-            onClick={() => setSaved(null)}
-            className="font-semibold underline underline-offset-2"
-          >
-            {q.openIt}
-          </Link>
-        </div>
-      ) : null}
     </>
   );
 }

@@ -20,6 +20,8 @@ export const heSchedule = {
   planDay: "סדר לי את היום",
   dragHint:
     'אפשר לגרור משימה לשעה אחרת או ליום אחר. במקלדת או בקורא מסך: הכפתור "העברה" ליד כל משימה.',
+  dragHintMobile:
+    'בטלפון: מחליקים ימינה או שמאלה כדי לעבור יום, ו"העברה" ליד משימה משנה את המועד שלה.',
   move: "העברה",
   moveLabel: (task: string) => `העברה: "${task}"`,
   moveTitle: (task: string) => `העברת "${task}"`,

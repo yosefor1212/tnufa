@@ -182,6 +182,33 @@ test("today on a phone: swipe to done and undo, long press for every action", as
   }
 });
 
+test("quick add on a phone: a bottom sheet with one-tap chips", async ({ page }, info) => {
+  test.skip(info.project.name !== "iphone", "phone");
+  await login(page);
+  await page.goto("/today");
+  await page.getByRole("button", { name: "הוספה מהירה" }).click();
+  const sheet = page.getByRole("dialog", { name: "הוספה מהירה" });
+  await expect(sheet).toBeVisible();
+  // at the bottom of the screen, with a close button in words, the text field focused
+  const box = await sheet.boundingBox();
+  const height = page.viewportSize()?.height ?? 0;
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBeGreaterThanOrEqual(height - 2);
+  await expect(sheet.getByRole("button", { name: "סגירה" })).toContainText("סגירה");
+  await sheet.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+  const field = sheet.getByRole("textbox", { name: "משימה" });
+  await field.fill("להתקשר לרואה החשבון");
+  await sheet.getByRole("button", { name: "מחר" }).click();
+  await sheet.getByRole("button", { name: "דחוף" }).click();
+  await expect(field).toHaveValue("להתקשר לרואה החשבון מחר דחוף");
+  await expect(sheet.getByText("זיהיתי:")).toBeVisible();
+  await sheet.getByRole("button", { name: "שעה…" }).click();
+  await sheet.getByRole("textbox", { name: "שעה", exact: true }).fill("17:30");
+  await expect(field).toHaveValue("להתקשר לרואה החשבון מחר דחוף ב-17:30");
+  expect.soft(await problems(page), "quick add sheet").toEqual([]);
+  await sheet.getByRole("button", { name: "סגירה" }).click();
+  await expect(sheet).toBeHidden();
+});
+
 test("every screen at phone sizes", async ({ page }, info) => {
   test.skip(info.project.name !== "iphone", "sizes are set by the test itself");
   test.setTimeout(240_000);

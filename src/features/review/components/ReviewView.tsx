@@ -36,7 +36,10 @@ function Block({
 
 function ItemLink({ item }: { item: ItemRef }) {
   return (
-    <Link href={`/items/${item.id}`} className="text-brand-700 font-medium hover:underline">
+    <Link
+      href={`/items/${item.id}`}
+      className="text-brand-700 inline-flex min-h-11 items-center font-medium hover:underline"
+    >
       {item.name}
     </Link>
   );

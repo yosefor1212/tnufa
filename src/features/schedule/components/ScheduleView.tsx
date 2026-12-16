@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { formatShortDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { FormMessage, PageHeader, buttonClasses, cn } from "@/components/ui";
@@ -22,6 +23,8 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
   const [moving, setMoving] = useState<ScheduleTask | null>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [, startTransition] = useTransition();
+  const router = useRouter();
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const [all, applyMove] = useOptimistic(
     [...data.tasks, ...data.unplanned],
     (list: ScheduleTask[], m: Move) =>
@@ -108,23 +111,42 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
           <FormMessage message={message.text} tone={message.error ? "error" : "success"} />
         ) : null}
       </div>
-      {layout === "grid" ? (
-        <>
-          <p className="text-muted mb-3 text-sm">{s.dragHint}</p>
-          <CalendarGrid
-            days={days}
-            today={today}
-            gridStart={data.gridStart}
-            gridEnd={data.gridEnd}
-            tasks={shown}
-            unplanned={unplanned}
-            onDrop={(task, target: DropTarget) => void move(task, target.date, target.time)}
-            onMoveClick={setMoving}
-          />
-        </>
-      ) : (
-        <ScheduleList days={days} tasks={shown} onMoveClick={setMoving} />
-      )}
+      <div
+        onPointerDown={(e) => {
+          if (e.pointerType === "touch") swipeStart.current = { x: e.clientX, y: e.clientY };
+        }}
+        onPointerUp={(e) => {
+          const st = swipeStart.current;
+          swipeStart.current = null;
+          if (!st) return;
+          const dx = e.clientX - st.x;
+          const dy = e.clientY - st.y;
+          // 17ו: a sideways swipe moves a day (a week). In RTL the next day is to the left, so a
+          // finger moving right brings it in.
+          if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          router.push(link(params.view, shiftCalendar(params, dx > 0 ? 1 : -1)));
+        }}
+        onPointerCancel={() => (swipeStart.current = null)}
+      >
+        {layout === "grid" ? (
+          <>
+            <p className="text-muted mb-3 hidden text-sm md:block">{s.dragHint}</p>
+            <p className="text-muted mb-3 text-sm md:hidden">{s.dragHintMobile}</p>
+            <CalendarGrid
+              days={days}
+              today={today}
+              gridStart={data.gridStart}
+              gridEnd={data.gridEnd}
+              tasks={shown}
+              unplanned={unplanned}
+              onDrop={(task, target: DropTarget) => void move(task, target.date, target.time)}
+              onMoveClick={setMoving}
+            />
+          </>
+        ) : (
+          <ScheduleList days={days} tasks={shown} onMoveClick={setMoving} />
+        )}
+      </div>
       {moving ? (
         <MoveDialog
           task={moving}

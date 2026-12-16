@@ -38,10 +38,6 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         <p className="text-muted">{he.tasks.empty}</p>
       )}
 
-      {canEdit ? (
-        <AddTaskForm itemId={data.itemId} today={data.today} weekStart={data.weekStart} />
-      ) : null}
-
       {open.length ? (
         <ul aria-label={he.tasks.section}>
           {open.map((t) => (
@@ -58,6 +54,13 @@ export function TaskSection({ data }: { data: ItemTasks }) {
             />
           ))}
         </ul>
+      ) : null}
+
+      {/* 17ו: under the open tasks; on a phone it stays at the bottom, above the bottom bar */}
+      {canEdit ? (
+        <div className="bg-surface/95 sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 -mx-4 px-4 py-2 backdrop-blur md:static md:mx-0 md:p-0 md:backdrop-blur-none">
+          <AddTaskForm itemId={data.itemId} today={data.today} weekStart={data.weekStart} />
+        </div>
       ) : null}
 
       {done.length ? (

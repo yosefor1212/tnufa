@@ -51,7 +51,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: TabSpec[] }) {
       <div
         role="tablist"
         aria-label={label}
-        className="bg-surface border-line mb-4 flex gap-1 overflow-x-auto rounded-2xl border p-1 print:hidden"
+        className="bg-surface border-line sticky top-[calc(3rem+env(safe-area-inset-top))] z-10 mb-4 flex gap-1 overflow-x-auto rounded-2xl border p-1 shadow-sm md:top-2 print:hidden"
       >
         {tabs.map((t) => {
           const selected = t.id === active;

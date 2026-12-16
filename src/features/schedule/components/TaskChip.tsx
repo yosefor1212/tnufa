@@ -39,7 +39,7 @@ export function TaskChip({
       className={cn(
         "bg-brand-50 border-line flex min-w-0 items-start gap-1 overflow-hidden rounded-lg border border-s-4 py-0.5 ps-2 pe-0.5 text-sm",
         task.urgency ? TONE[task.urgency] : "border-s-brand-700",
-        draggable && "cursor-grab touch-none select-none",
+        draggable && "cursor-grab select-none md:touch-none",
         task.done && "bg-white",
         className,
       )}

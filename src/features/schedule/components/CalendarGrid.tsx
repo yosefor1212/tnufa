@@ -57,7 +57,8 @@ export function CalendarGrid({
   const hours = Array.from({ length: (gridEnd - gridStart) / 60 }, (_, i) => gridStart + i * 60);
 
   const onPointerDown = (e: ReactPointerEvent, task: ScheduleTask) => {
-    if (e.button !== 0 || !task.canEdit || task.done) return;
+    // 17ו: dragging is for a mouse; on a phone the "העברה" button moves a task (a finger scrolls)
+    if (e.pointerType !== "mouse" || e.button !== 0 || !task.canEdit || task.done) return;
     if ((e.target as HTMLElement).closest("button, a")) return;
     start.current = { x: e.clientX, y: e.clientY, task };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
