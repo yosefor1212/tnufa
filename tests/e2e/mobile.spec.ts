@@ -140,7 +140,9 @@ test("today on a phone: swipe to done and undo, long press for every action", as
     await expect(open).toBeVisible();
     // every action on the row has a word, and the screen passes the phone checks
     const row = page.getByRole("listitem").filter({ has: open }).last();
-    await expect(row.getByRole("link", { name: `פוקוס: "${title}"` })).toContainText("פוקוס");
+    await expect(row.getByRole("link", { name: `ריכוז: טיימר ל"${title}"` })).toContainText(
+      "ריכוז",
+    );
     await expect(row.getByRole("button", { name: `מחר: לדחות את "${title}" למחר` })).toContainText(
       "מחר",
     );
@@ -172,8 +174,10 @@ test("today on a phone: swipe to done and undo, long press for every action", as
     });
     const sheet = page.getByRole("dialog", { name: "פעולות למשימה" });
     await expect(sheet).toBeVisible();
-    for (const name of ["עריכה", "דחייה למחר", "פוקוס", "העברה לפריט", "מחיקה"]) {
-      await expect(sheet.getByRole(name === "פוקוס" ? "link" : "button", { name })).toBeVisible();
+    for (const name of ["עריכה", "דחייה למחר", "טיימר ריכוז", "העברה לפריט", "מחיקה"]) {
+      await expect(
+        sheet.getByRole(name === "טיימר ריכוז" ? "link" : "button", { name }),
+      ).toBeVisible();
     }
     await sheet.getByRole("button", { name: "סגירה" }).click();
   } finally {

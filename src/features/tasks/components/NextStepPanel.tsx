@@ -1,6 +1,7 @@
 "use client";
 
 import { he } from "@/lib/i18n/he";
+import { Explain } from "@/components/ui";
 import type { TaskRow } from "@/types/database";
 import { AddToTodayButton } from "./TodayToggle";
 
@@ -34,7 +35,10 @@ export function NextStepPanel({ next, openTasks, inToday, canEdit }: Props) {
         </div>
       ) : (
         <div>
-          <p className="text-muted text-sm">{he.tasks.nextStep}</p>
+          <p className="text-muted flex items-center gap-1 text-sm">
+            {he.tasks.nextStep}
+            <Explain term="nextStep" />
+          </p>
           <p className="font-semibold break-words">
             {nextOpen ? (
               nextOpen.title

@@ -75,7 +75,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(edit.getByRole("textbox", { name: "שם המשימה" })).toHaveValue(second);
   await edit.getByRole("button", { name: "ביטול" }).click();
   await expect(edit).toBeHidden();
-  await expect(openList.getByRole("link", { name: /^פוקוס: / }).first()).toBeVisible();
+  await expect(openList.getByRole("link", { name: /^ריכוז: / }).first()).toBeVisible();
 
   // postpone to tomorrow: gone from the list, planned for tomorrow on the item
   await page.getByRole("button", { name: `מחר: לדחות את "${second}" למחר` }).click();

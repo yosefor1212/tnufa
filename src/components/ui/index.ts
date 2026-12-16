@@ -23,6 +23,7 @@ export { AppError } from "./AppError";
 export { CheckButton, type CheckTone } from "./CheckButton";
 export { Dialog } from "./Dialog";
 export { LogoMark } from "./Logo";
+export { Explain } from "./Explain";
 export { ProgressBar } from "./ProgressBar";
 export { ProgressRing } from "./ProgressRing";
 export { UpgradeLink } from "./UpgradeLink";

@@ -47,7 +47,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await expect(page.getByText("שלב: בבדיקה").first()).toBeVisible();
   // the history tab shows the count: "היסטוריה · N"
   await openSection(page);
-  await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
+  await expect(page.getByText("עבר מרעיון לבדיקה")).toBeVisible();
   await openTab(page, "פרטים ומטרה");
   await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
   await openSection(page);
@@ -55,12 +55,14 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
   await openTab(page, "פרטים ומטרה");
 
   // pause and resume back to the same stage
-  await page.getByRole("button", { name: "השהיה" }).click();
-  await expect(page.getByText('הפריט מושהה. בהחזרה הוא יחזור לשלב "בבדיקה".')).toBeVisible();
-  await page.getByRole("button", { name: "החזרה מהשהיה" }).click();
+  await page.getByRole("button", { name: "לא עכשיו (העברה להמתנה)" }).click();
+  await expect(
+    page.getByText('הפריט בהמתנה (לא עכשיו). בחזרה לעבודה הוא יחזור לשלב "בבדיקה".'),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "חזרה לעבודה" }).click();
   await expect(page.getByText("שלב: בבדיקה").first()).toBeVisible();
   await openSection(page);
-  await expect(page.getByText('החזרה מהשהיה לשלב "בבדיקה"')).toBeVisible();
+  await expect(page.getByText('חזרה לעבודה, בשלב "בבדיקה"')).toBeVisible();
   await openTab(page, "פרטים ומטרה");
 
   // notes with a link
@@ -87,7 +89,7 @@ test("idea lifecycle: create, stage, type, pause, notes, archive, history", asyn
     "יצירת הרעיון",
     "העברה לארכיון",
     "עדכון תיאור או הערות",
-    'השהיה (בשלב "בבדיקה")',
+    'העברה להמתנה (בשלב "בבדיקה")',
   ]) {
     await expect(page.getByRole("listitem").getByText(line, { exact: true })).toBeVisible();
   }

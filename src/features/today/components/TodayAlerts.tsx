@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { he } from "@/lib/i18n/he";
-import { Button } from "@/components/ui";
+import { Button, Explain } from "@/components/ui";
 import { dismissAlert } from "../actions";
 import { FOCUS_ALERT, stuckAlertKind, type TodayData } from "../types";
 
@@ -21,7 +21,10 @@ export function TodayAlerts({ alerts }: { alerts: TodayData["alerts"] }) {
           role="status"
           className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-amber-950"
         >
-          <p className="min-w-0 flex-1">{a.focus(alerts.focusCount)}</p>
+          <p className="min-w-0 flex-1">
+            {a.focus(alerts.focusCount)}
+            <Explain term="active" />
+          </p>
           <Button
             variant="ghost"
             className="text-sm"
@@ -36,7 +39,10 @@ export function TodayAlerts({ alerts }: { alerts: TodayData["alerts"] }) {
 
       {alerts.stuck.length ? (
         <section className="rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3">
-          <h2 className="font-semibold text-red-900">{a.stuckTitle(alerts.stuck.length)}</h2>
+          <div className="flex items-center gap-1">
+            <h2 className="font-semibold text-red-900">{a.stuckTitle(alerts.stuck.length)}</h2>
+            <Explain term="stuck" />
+          </div>
           <p className="text-sm text-red-900/80">{a.stuckBody(alerts.stuckDays)}</p>
           <ul className="mt-2">
             {alerts.stuck.map((item) => (

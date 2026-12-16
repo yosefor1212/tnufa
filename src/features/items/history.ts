@@ -3,6 +3,7 @@ import { he } from "@/lib/i18n/he";
 import type { ItemEventRow, ItemStage, ItemType, MemberRole } from "@/types/database";
 
 const stageLabel = (v: string | null) => he.items.stages[(v ?? "idea") as ItemStage] ?? v ?? "";
+const stageNoun = (v: string | null) => he.items.stageNouns[(v ?? "idea") as ItemStage] ?? v ?? "";
 const roleLabel = (v: string | null) => he.members.roles[(v ?? "viewer") as MemberRole] ?? v ?? "";
 const dateLabel = (v: string | null) => (v && isLocalDate(v) ? formatDate(v) : null);
 const numberLabel = (v: string | null) => (v === null ? "0" : Number(v).toLocaleString("he-IL"));
@@ -30,7 +31,7 @@ export function describeEvent(e: ItemEventRow, ctx: HistoryContext): string {
     case "create":
       return h.create(typeLabel(e.to_value));
     case "stage":
-      return h.stage(stageLabel(e.from_value), stageLabel(e.to_value));
+      return h.stage(stageNoun(e.from_value), stageNoun(e.to_value));
     case "type":
       return h.type(typeLabel(e.from_value), typeLabel(e.to_value));
     case "pause":

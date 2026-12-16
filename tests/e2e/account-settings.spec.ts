@@ -60,13 +60,13 @@ test("focus alert above the focus limit", async ({ page }) => {
     await setFocusLimit("1", "0");
     for (const n of [1, 2]) {
       await createIdea(page, `פוקוס ${n} ${stamp}`);
-      await page.getByRole("button", { name: /^(הפעלה|להפעיל בכל זאת)$/ }).click();
+      await page.getByRole("button", { name: /^(להתחיל לעבוד עליו|להתחיל בכל זאת)$/ }).click();
       await openSection(page);
-      await expect(page.getByText("הפעלה מהחניה")).toBeVisible();
+      await expect(page.getByText("יצא מההמתנה")).toBeVisible();
       await openTab(page, "פרטים ומטרה");
       await page.getByRole("combobox", { name: "שלב", exact: true }).selectOption("validating");
       await openSection(page);
-      await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
+      await expect(page.getByText("עבר מרעיון לבדיקה")).toBeVisible();
       urls.push(page.url());
     }
     await page.goto("/today");
@@ -88,18 +88,24 @@ test("weekly review: sections, focus for next week, weekly email", async ({ page
   try {
     await page.goto("/review");
     await expect(page.getByRole("heading", { name: "סיכום שבועי", level: 1 })).toBeVisible();
-    for (const title of ["מה התקדם", "מה תקוע", "מה הוזנח", "מטרות בסיכון", "פוקוס לשבוע הבא"]) {
+    for (const title of [
+      "מה התקדם",
+      "מה תקוע",
+      "מה הוזנח",
+      "מטרות בסיכון",
+      "3 החשובים של השבוע הבא",
+    ]) {
       await expect(page.getByRole("heading", { name: title, level: 2 })).toBeVisible();
     }
-    const focus = page.getByRole("region", { name: "פוקוס לשבוע הבא" });
+    const focus = page.getByRole("region", { name: "3 החשובים של השבוע הבא" });
     // clear earlier picks, then choose the new item
     for (const box of await focus.getByRole("checkbox", { checked: true }).all()) {
       await box.uncheck();
     }
     await focus.getByRole("checkbox", { name: new RegExp(name) }).check();
     await expect(focus.getByText("נבחרו 1 מתוך 3")).toBeVisible();
-    await focus.getByRole("button", { name: "שמירת הפוקוס" }).click();
-    await expect(focus.getByText("הפוקוס נשמר")).toBeVisible();
+    await focus.getByRole("button", { name: "שמירת 3 החשובים" }).click();
+    await expect(focus.getByText("נשמר", { exact: true })).toBeVisible();
     await page.reload();
     await expect(focus.getByRole("checkbox", { name: new RegExp(name) })).toBeChecked();
 

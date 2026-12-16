@@ -5,12 +5,15 @@ export function PageHeader({
   subtitle,
   actions,
   accent,
+  explain,
 }: {
   /** The area's color as a bar next to the title (9e): reports blue, ideas purple. */
   accent?: "report" | "idea";
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  /** 17ז: next to the title, e.g. a "?" explanation. */
+  explain?: ReactNode;
 }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -23,7 +26,14 @@ export function PageHeader({
               : undefined
         }
       >
-        <h1 className="text-ink text-2xl font-bold">{title}</h1>
+        {explain ? (
+          <div className="flex items-center gap-1">
+            <h1 className="text-ink text-2xl font-bold">{title}</h1>
+            {explain}
+          </div>
+        ) : (
+          <h1 className="text-ink text-2xl font-bold">{title}</h1>
+        )}
         {subtitle ? <p className="text-muted mt-1">{subtitle}</p> : null}
       </div>
       {actions}

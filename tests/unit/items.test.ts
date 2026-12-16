@@ -112,7 +112,7 @@ describe("history sentences", () => {
   it("describes stage, type and pause in Hebrew", () => {
     expect(
       describeEvent(ev({ kind: "stage", from_value: "idea", to_value: "validating" }), ctx),
-    ).toBe('שינוי שלב: מ"רעיון" ל"בבדיקה"');
+    ).toBe("עבר מרעיון לבדיקה");
     expect(
       describeEvent(ev({ kind: "type", from_value: "idea", to_value: "business" }), ctx),
     ).toContain("עסק");

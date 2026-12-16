@@ -4,11 +4,11 @@ import { useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, FormMessage, UpgradeLink, SelectField } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
-import { parkItem, setItemPaused, setItemStage, setItemType } from "../actions";
+import { setItemPaused, setItemStage, setItemType } from "../actions";
 import { ITEM_STAGES, ITEM_TYPES } from "../filters";
 import type { ActionResult } from "../types";
 
-/** Type, stage and pause. Each change is saved immediately (and logged in history). */
+/** Type, stage and "בהמתנה (לא עכשיו)" (17ז: one button; pause and park were two). Each change is saved immediately (and logged in history). */
 export function ItemStatusControls({ item }: { item: ItemRow }) {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ActionResult>();
@@ -66,16 +66,6 @@ export function ItemStatusControls({ item }: { item: ItemRow }) {
       >
         {item.is_paused ? he.items.resume : he.items.pause}
       </Button>
-      {!item.parked && !item.archived_at ? (
-        <Button
-          variant="ghost"
-          className="ms-2"
-          disabled={pending}
-          onClick={() => run(() => parkItem(item.id))}
-        >
-          {he.parking.park}
-        </Button>
-      ) : null}
       <FormMessage message={result?.error} />
       <UpgradeLink show={result?.upgrade} />
     </div>

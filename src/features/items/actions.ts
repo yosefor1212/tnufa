@@ -64,12 +64,21 @@ async function activeLimitBlocks(
   };
 }
 
+/** Whether the plan allows one more active item (always, while payments are off). */
+async function roomForActiveItem(): Promise<boolean> {
+  const billing = await getMyBilling();
+  return !billing.billingOn || canAddActiveItem(billing.limits, billing.activeCount, true);
+}
+
 export async function createItem(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const name = text(fd, "name").slice(0, 120);
   const type = ITEM_TYPES.find((t) => t === text(fd, "type")) ?? "idea";
   if (!name) return { fieldErrors: { "new-name": he.forms.required(he.items.name) } };
 
   const profile = await requireProfile();
+  // 17ז: "להתחיל לעבוד עליו עכשיו?" Yes = not parked, unless the plan has no room for another
+  // active item (then it waits, as before). The default answer is "wait" (the old behavior).
+  const startNow = text(fd, "start") === "now" && (await roomForActiveItem());
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("items")
@@ -78,6 +87,7 @@ export async function createItem(_prev: ActionResult, fd: FormData): Promise<Act
       name,
       type,
       description: optional(text(fd, "description").slice(0, 500)),
+      ...(startNow ? { parked: false } : {}),
     })
     .select("id")
     .single();

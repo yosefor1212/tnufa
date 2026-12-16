@@ -29,15 +29,17 @@ test("Free: a third item can't be activated, nothing else is locked", async ({ p
 
   for (const n of [1, 2, 3]) {
     await createIdea(page, `מגבלה ${n}`);
-    await page.getByRole("button", { name: /^(הפעלה|להפעיל בכל זאת)$/ }).click();
+    await page.getByRole("button", { name: /^(להתחיל לעבוד עליו|להתחיל בכל זאת)$/ }).click();
     if (n < 3) {
-      await expect(page.getByRole("button", { name: "העברה לחניה" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "לא עכשיו (העברה להמתנה)" })).toBeVisible();
     } else {
       await expect(page.getByText(/אפשר עד 2 פריטים פעילים/)).toBeVisible();
       await expect(page.getByRole("link", { name: "לתוכניות ומחירים" })).toBeVisible();
       // the item stays as it was: parked, still editable
       await page.reload();
-      await expect(page.getByRole("button", { name: /^(הפעלה|להפעיל בכל זאת)$/ })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: /^(להתחיל לעבוד עליו|להתחיל בכל זאת)$/ }),
+      ).toBeVisible();
     }
   }
 });

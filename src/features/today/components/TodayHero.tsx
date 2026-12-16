@@ -1,6 +1,6 @@
 import { formatLongDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { ProgressRing } from "@/components/ui";
+import { Explain, ProgressRing } from "@/components/ui";
 import type { TodayData } from "../types";
 import { progressSentence } from "../day-view";
 
@@ -49,10 +49,13 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
           </p>
         ) : null}
         {data.streak > 0 ? (
-          <p className="bg-brand-100 text-brand-900 hidden rounded-full px-3 py-1 text-sm font-semibold md:block">
-            <span aria-hidden="true">🔥 </span>
-            {d.streak(data.streak)}
-          </p>
+          <div className="hidden items-center md:flex">
+            <p className="bg-brand-100 text-brand-900 rounded-full px-3 py-1 text-sm font-semibold">
+              <span aria-hidden="true">🔥 </span>
+              {d.streak(data.streak)}
+            </p>
+            <Explain term="streak" />
+          </div>
         ) : null}
       </div>
       <section

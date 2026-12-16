@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { he } from "@/lib/i18n/he";
-import { buttonClasses, EmptyState, PageHeader } from "@/components/ui";
+import { buttonClasses, EmptyState, Explain, PageHeader } from "@/components/ui";
 import { applyItemFilters, filtersToQuery, hasActiveFilters } from "../filters";
 import type { SavedFilter } from "../saved-filters";
 import { allTags } from "../tags";
@@ -62,6 +62,7 @@ export function ItemsView({
         accent="idea"
         title={filters.archive ? `${he.items.title} · ${he.items.archiveTitle}` : he.items.title}
         actions={archiveToggle}
+        explain={<Explain term="item" />}
       />
       {!filters.archive && entries.length > 0 ? (
         <div className="mb-5">
@@ -99,9 +100,12 @@ export function ItemsView({
           ) : null}
           {parked.length > 0 ? (
             <section aria-labelledby="parking-title" className="mt-8">
-              <h2 id="parking-title" className="text-lg font-semibold">
-                {he.parking.title} ({parked.length})
-              </h2>
+              <div className="flex items-center gap-1">
+                <h2 id="parking-title" className="text-lg font-semibold">
+                  {he.parking.title} ({parked.length})
+                </h2>
+                <Explain term="waiting" />
+              </div>
               <p className="text-muted mb-3 text-sm">{he.parking.intro}</p>
               <ul className="space-y-3" aria-label={he.parking.title}>
                 {parked.map((entry) => (

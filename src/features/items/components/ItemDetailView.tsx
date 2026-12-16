@@ -2,7 +2,7 @@ import Link from "next/link";
 import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
-import { Card, Disclosure, Tabs } from "@/components/ui";
+import { Card, Disclosure, Explain, Tabs } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { MembersSection } from "@/features/members";
@@ -20,10 +20,22 @@ import { ItemStatusControls } from "./ItemStatusControls";
 import { ParkingNotice } from "./ParkingNotice";
 import { ScorecardSection } from "./ScorecardSection";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  explain,
+  children,
+}: {
+  title: string;
+  /** 17ז: a "?" with a short explanation next to the title. */
+  explain?: React.ComponentProps<typeof Explain>["term"];
+  children: React.ReactNode;
+}) {
   return (
     <Card>
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      <div className="mb-4 flex items-center gap-1">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {explain ? <Explain term={explain} /> : null}
+      </div>
       {children}
     </Card>
   );
@@ -69,14 +81,14 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
   const details = (
     <>
       {canEdit ? (
-        <Section title={he.items.statusSection}>
+        <Section title={he.items.statusSection} explain="stage">
           <ItemStatusControls
             key={`${item.type}-${item.stage}-${item.is_paused}-${item.parked}`}
             item={item}
           />
         </Section>
       ) : null}
-      <Section title={he.goals.section}>
+      <Section title={he.goals.section} explain="goal">
         <GoalSection
           key={item.updated_at}
           item={item}

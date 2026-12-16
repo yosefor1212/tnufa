@@ -112,6 +112,7 @@ test.describe("signed in", () => {
   });
 
   test("every screen, and the open dialogs", async ({ page }, info) => {
+    test.setTimeout(120_000); // every screen, at three sizes: longer than the default
     await login(page);
     await createIdea(page, `נגישות ${info.project.name} ${Date.now()}`);
     const itemUrl = page.url();

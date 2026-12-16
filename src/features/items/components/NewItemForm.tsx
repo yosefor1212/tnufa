@@ -84,6 +84,26 @@ export function NewItemForm({
             )}
           </SelectField>
         ) : null}
+        <fieldset aria-describedby="new-start-hint">
+          <legend className="mb-1 font-medium">{he.items.startNow.legend}</legend>
+          <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
+            {(["wait", "now"] as const).map((v) => (
+              <label key={v} className="flex min-h-11 items-center gap-2">
+                <input
+                  type="radio"
+                  name="start"
+                  value={v}
+                  defaultChecked={v === "wait"}
+                  className="accent-brand-700 size-5"
+                />
+                {v === "now" ? he.items.startNow.yes : he.items.startNow.wait}
+              </label>
+            ))}
+          </div>
+          <p id="new-start-hint" className="text-muted text-sm">
+            {he.items.startNow.hint}
+          </p>
+        </fieldset>
         <TextField
           id="new-description"
           name="description"

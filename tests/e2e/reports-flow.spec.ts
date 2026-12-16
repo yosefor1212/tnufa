@@ -30,7 +30,7 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
   await page.getByRole("combobox", { name: "סוג", exact: true }).selectOption("business");
   await expect(page.getByText("עסק · שלב: בבדיקה").first()).toBeVisible();
   await openSection(page);
-  await expect(page.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
+  await expect(page.getByText("עבר מרעיון לבדיקה")).toBeVisible();
   await expect(page.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
 
   // item report for today, reached from the item page
@@ -43,7 +43,7 @@ test("reports: completed tasks, undo, changes and archive", async ({ page }, inf
   await expect(list.getByText(task)).toBeVisible();
   await openSection(page, "שינויים בתקופה");
   const changes = page.getByRole("list", { name: "שינויים בתקופה" });
-  await expect(changes.getByText('שינוי שלב: מ"רעיון" ל"בבדיקה"')).toBeVisible();
+  await expect(changes.getByText("עבר מרעיון לבדיקה")).toBeVisible();
   await expect(changes.getByText('שינוי סוג: מ"רעיון" ל"עסק"')).toBeVisible();
   const reportUrl = page.url();
   // 17ג: the week has a bar chart, with words and a table beside it
