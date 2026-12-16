@@ -2,14 +2,14 @@ import Link from "next/link";
 import { he } from "@/lib/i18n/he";
 import { ProgressRing, cn } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
-import { MAX_TOTAL, scorecard } from "../scorecard";
+import { scorecard } from "../scorecard";
 
 /**
  * The item page's header band (9e), in the area's color: ideas purple, businesses dark green.
- * Name, type and stage, and the score circle (when the scorecard is complete).
+ * Name, type and stage, and the feasibility score out of 100 (17ז) in a circle.
  */
 export function ItemHeader({ item, children }: { item: ItemRow; children?: React.ReactNode }) {
-  const total = scorecard(item).total;
+  const total = scorecard(item).score;
   const stage = item.is_paused
     ? he.items.paused
     : `${he.items.stagePrefix} ${he.items.stages[item.stage]}`;
@@ -29,7 +29,7 @@ export function ItemHeader({ item, children }: { item: ItemRow; children?: React
         </div>
         {total !== null ? (
           <ProgressRing
-            value={total / MAX_TOTAL}
+            value={total / 100}
             size={64}
             stroke={6}
             trackClass="stroke-white/25"
@@ -38,7 +38,7 @@ export function ItemHeader({ item, children }: { item: ItemRow; children?: React
             <span className="text-center text-sm leading-tight font-bold">
               <span className="sr-only">{he.scorecard.section}: </span>
               {total}
-              <span className="block text-[0.65rem] font-normal">/{MAX_TOTAL}</span>
+              <span className="block text-[0.65rem] font-normal">/100</span>
             </span>
           </ProgressRing>
         ) : null}

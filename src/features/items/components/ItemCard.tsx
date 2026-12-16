@@ -8,7 +8,7 @@ import { TagList } from "./TagList";
 
 export function ItemCard({ entry }: { entry: ItemListEntry }) {
   const { item, isShared, doneCount, totalCount, nextTaskTitle, goal } = entry;
-  const total = scorecard(item).total;
+  const total = scorecard(item).score;
   return (
     <li>
       <Link

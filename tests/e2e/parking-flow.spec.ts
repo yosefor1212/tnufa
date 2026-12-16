@@ -13,7 +13,7 @@ test("new item is parked, then activated after the scorecard", async ({ page }, 
   const notice = page.getByRole("region", { name: "הפריט בהמתנה (לא עכשיו)" });
   await expect(notice).toBeVisible();
   await expect(notice).toContainText("אפשר יהיה להפעיל ב־");
-  await expect(notice).toContainText('אחרי מילוי "כרטיס הציון"');
+  await expect(notice).toContainText('אחרי "בדיקת כדאיות"');
   await expect(
     page.getByRole("button", { name: /^(להתחיל לעבוד עליו|להתחיל בכל זאת)$/ }),
   ).toHaveCount(0);
@@ -24,22 +24,16 @@ test("new item is parked, then activated after the scorecard", async ({ page }, 
   await expect(parking.getByRole("heading", { name, level: 2 })).toBeVisible();
   await parking.getByRole("heading", { name, level: 2 }).click();
 
-  await openSection(page, "כרטיס ציון");
-  await page.getByRole("button", { name: "מילוי כרטיס הציון" }).click();
-  for (const question of [
-    "צורך אמיתי",
-    "מי משלם",
-    "עלות להגיע לשוק",
-    "רווחיות",
-    "בידול",
-    "סקיילביליות",
-    "עצמאות מהזמן שלך",
-  ]) {
-    const radio = page.getByRole("radio", { name: `${question}: 3 מתוך 5` });
-    await page.locator("label").filter({ has: radio }).click();
+  // 17ז: all 7 questions of "בדיקת כדאיות" answered (the third answer each time = 4)
+  await page.getByRole("button", { name: "בדיקת כדאיות" }).first().click();
+  const wizard = page.getByRole("dialog", { name: /^בדיקת כדאיות: / });
+  for (let i = 0; i < 7; i++) {
+    await expect(wizard.getByText(`${i + 1} מתוך 7`, { exact: true })).toBeVisible();
+    await wizard.locator("fieldset button").nth(2).click();
   }
-  await page.getByRole("button", { name: "שמירה", exact: true }).click();
-  await expect(page.getByTestId("score-total")).toHaveText("21 מתוך 35");
+  await expect(wizard).toBeHidden();
+  await openSection(page, "בדיקת כדאיות");
+  await expect(page.getByTestId("score-total").filter({ visible: true })).toHaveText("75 מתוך 100");
   await expect(notice).toContainText("אפשר להפעיל עכשיו.");
   await page.getByRole("button", { name: /^(להתחיל לעבוד עליו|להתחיל בכל זאת)$/ }).click();
   await expect(notice).toHaveCount(0);

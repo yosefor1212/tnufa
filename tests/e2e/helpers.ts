@@ -65,8 +65,10 @@ export async function deleteOpenItem(page: Page) {
  */
 export async function openSection(page: Page, title = "היסטוריה") {
   if (title === "היסטוריה") return openTab(page, title);
-  if (title === "כרטיס ציון") await openTab(page, "פרטים ומטרה");
-  const button = page.getByRole("button", { name: new RegExp(`^${title}( · .+)?$`) });
+  if (title === "בדיקת כדאיות") await openTab(page, "פרטים ומטרה");
+  const button = page
+    .getByRole("button", { name: new RegExp(`^${title}( · .+)?$`) })
+    .and(page.locator("[aria-expanded]")); // not the header's "בדיקת כדאיות" button
   await expect(button).toBeVisible();
   if ((await button.getAttribute("aria-expanded")) === "false") await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");

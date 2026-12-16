@@ -30,7 +30,7 @@ test("parking settings are saved", async ({ page }) => {
   await page.goto("/settings");
   const days = page.getByRole("textbox", { name: "כמה ימים רעיון חדש מחכה" });
   const limit = page.getByRole("textbox", { name: "כמה פריטים פעילים זה הרבה" });
-  await expect(page.getByRole("checkbox", { name: /אם ממלאים לרעיון כרטיס ציון/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /אם עושים לרעיון בדיקת כדאיות/ })).toBeVisible();
   await days.fill("3");
   await limit.fill("5");
   await page.getByRole("button", { name: "שמירה", exact: true }).click();

@@ -1,5 +1,6 @@
 import { formatDate, isLocalDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
+import { scoreOf35 } from "./scorecard";
 import type { ItemEventRow, ItemStage, ItemType, MemberRole } from "@/types/database";
 
 const stageLabel = (v: string | null) => he.items.stages[(v ?? "idea") as ItemStage] ?? v ?? "";
@@ -77,7 +78,8 @@ export function describeEvent(e: ItemEventRow, ctx: HistoryContext): string {
         roleLabel(e.to_value),
       );
     case "score":
-      return h.score(e.to_value);
+      // stored as the sum out of 35; shown out of 100 (17ז)
+      return h.score(e.to_value === null ? null : String(scoreOf35(Number(e.to_value))));
     case "goal":
       return h.goal(e.to_value);
     case "goal_progress":

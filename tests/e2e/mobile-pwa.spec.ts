@@ -85,7 +85,7 @@ test.describe("signed in", () => {
       ["הרגלים", /\/habits/],
       ["דוחות", /\/reports/],
       ["סיכום שבועי", /\/review/],
-      ["דירוג", /\/ranking/],
+      ["איזה רעיון הכי שווה", /\/ranking/],
       ["איך משתמשים", /\/help/],
     ] as const) {
       await nav.getByRole("button", { name: "עוד" }).click();

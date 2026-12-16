@@ -45,7 +45,7 @@ test("the whole tour, from the help page", async ({ page }) => {
   await login(page);
   await page.goto("/help");
   await expect(page.getByRole("heading", { name: "איך משתמשים", level: 1 })).toBeVisible();
-  for (const screen of ["היום", "רעיונות ועסקים", "דירוג", "סיכום שבועי", "הגדרות"]) {
+  for (const screen of ["היום", "רעיונות ועסקים", "איזה רעיון הכי שווה", "סיכום שבועי", "הגדרות"]) {
     await expect(page.getByRole("term").filter({ hasText: screen }).first()).toBeVisible();
   }
   await page.getByRole("link", { name: "הפעלת הסיור המודרך" }).click();

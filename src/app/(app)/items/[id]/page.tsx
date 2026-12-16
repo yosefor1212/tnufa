@@ -8,8 +8,10 @@ export async function generateMetadata({ params }: PageProps<"/items/[id]">): Pr
   return { title: (await getItemName(id)) ?? he.items.title };
 }
 
-export default async function ItemPage({ params }: PageProps<"/items/[id]">) {
+export default async function ItemPage({ params, searchParams }: PageProps<"/items/[id]">) {
   const { id } = await params;
   const detail = await getItemDetail(id);
-  return detail ? <ItemDetailView detail={detail} /> : <ItemNotFound />;
+  // 17ז: "לבדוק עכשיו" in the ranking opens "בדיקת כדאיות" (?check=1)
+  const checkNow = (await searchParams).check === "1";
+  return detail ? <ItemDetailView detail={detail} checkNow={checkNow} /> : <ItemNotFound />;
 }

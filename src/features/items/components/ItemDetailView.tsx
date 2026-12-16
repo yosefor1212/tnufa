@@ -11,14 +11,14 @@ import { SaveAsTemplate } from "@/features/templates";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
 import { HEADER_LINK, ItemHeader, ItemReportLink } from "./ItemHeader";
-import { MAX_TOTAL, scorecard } from "../scorecard";
+import { scorecard } from "../scorecard";
 import { GoalSection } from "./GoalSection";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
 import { ItemOwnerActions } from "./ItemOwnerActions";
 import { ItemStatusControls } from "./ItemStatusControls";
 import { ParkingNotice } from "./ParkingNotice";
-import { ScorecardSection } from "./ScorecardSection";
+import { FeasibilityButton, ScorecardSection } from "./ScorecardSection";
 
 function Section({
   title,
@@ -45,11 +45,18 @@ function Section({
  * The item page (17ב): the header (name, type and stage, report and focus), then tabs:
  * tasks (first), details and goal (with managing the item), sharing, history.
  */
-export function ItemDetailView({ detail }: { detail: ItemDetail }) {
+export function ItemDetailView({
+  detail,
+  checkNow = false,
+}: {
+  detail: ItemDetail;
+  /** 17ז: ?check=1 (the ranking's "לבדוק עכשיו"): open "בדיקת כדאיות" right away. */
+  checkNow?: boolean;
+}) {
   const { item, role, members } = detail;
   const canEdit = canDo(role, "editContent");
   const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName]));
-  const score = scorecard(item).total;
+  const score = scorecard(item).score;
   const t = he.items.tabs;
 
   const tasks = (
@@ -102,7 +109,7 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
       <Card>
         <Disclosure
           title={he.scorecard.section}
-          count={score === null ? undefined : `${score}/${MAX_TOTAL}`}
+          count={score === null ? undefined : `${score}/100`}
         >
           <ScorecardSection key={`${item.scored_at}`} item={item} canEdit={canEdit} />
         </Disclosure>
@@ -159,6 +166,9 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
         {he.items.backToList}
       </Link>
       <ItemHeader item={item}>
+        {canEdit && !item.archived_at && !item.is_general ? (
+          <FeasibilityButton item={item} autoOpen={checkNow} />
+        ) : null}
         <ItemReportLink itemId={item.id} />
         {item.archived_at ? null : (
           <Link href={`/focus?item=${item.id}`} className={HEADER_LINK}>
