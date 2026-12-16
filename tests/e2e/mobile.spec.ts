@@ -203,7 +203,7 @@ test("quick add on a phone: a bottom sheet with one-tap chips", async ({ page },
   const height = page.viewportSize()?.height ?? 0;
   expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBeGreaterThanOrEqual(height - 2);
   await expect(sheet.getByRole("button", { name: "סגירה" })).toContainText("סגירה");
-  await sheet.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+  await sheet.getByRole("tab", { name: "משימה", exact: true }).click();
   const field = sheet.getByRole("textbox", { name: "משימה" });
   await field.fill("להתקשר לרואה החשבון");
   await sheet.getByRole("button", { name: "מחר" }).click();

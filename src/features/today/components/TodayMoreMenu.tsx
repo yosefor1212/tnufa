@@ -16,11 +16,13 @@ export function TodayMoreMenu({ csvHref, printable }: { csvHref: string; printab
   return (
     <details className="group relative print:hidden">
       <summary
-        className="border-line text-ink hover:bg-surface focus-visible:outline-brand-700 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border bg-white px-4 font-medium focus-visible:outline-2 [&::-webkit-details-marker]:hidden"
+        className="border-line text-ink hover:bg-surface focus-visible:outline-brand-700 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border bg-white px-4 font-medium focus-visible:outline-2 max-sm:min-w-16 max-sm:flex-col max-sm:justify-center max-sm:gap-0 max-sm:px-2 max-sm:text-xs [&::-webkit-details-marker]:hidden"
         aria-label={m.label}
       >
         <MoreIcon className="size-5" />
-        {m.title}
+        {/* 17י: "פעולות" under the dots on a phone (the bottom bar has its own "עוד") */}
+        <span className="max-sm:hidden">{m.title}</span>
+        <span className="sm:hidden">{m.short}</span>
       </summary>
       <div className="border-line z-30 mt-2 w-full space-y-1 rounded-2xl border bg-white p-2 shadow-lg sm:absolute sm:start-0 sm:w-56">
         {printable ? (

@@ -1,3 +1,4 @@
+import { activeItemsText } from "./plural";
 /** Stage 10 texts: plans, the free month and marketing consent, pricing and subscription. */
 export const heBilling = {
   consent: {
@@ -72,7 +73,7 @@ export const heBilling = {
     billingOff: "התשלומים עוד לא פתוחים, ולכן אין כרגע מגבלות על אף תוכנית.",
     usageLegend: "שימוש",
     activeItems: (count: number, max: number | null) =>
-      max === null ? `${count} פריטים פעילים (ללא הגבלה)` : `${count} מתוך ${max} פריטים פעילים`,
+      max === null ? `${activeItemsText(count)} (ללא הגבלה)` : `${count} מתוך ${max} פריטים פעילים`,
     members: (max: number) => (max <= 1 ? "בלי שיתוף עם אנשים נוספים" : `עד ${max} אנשים בפריט`),
     seePlans: "לתוכניות ומחירים",
     cancelSection: "ביטול מנוי",

@@ -41,7 +41,7 @@ test("voice: the words fill the field and are read like typed text", async ({ pa
     await page.goto("/today");
     await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
     const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
-    await dialog.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+    await dialog.getByRole("tab", { name: "משימה", exact: true }).click();
     const mic = dialog.getByRole("button", { name: "הקלטה קולית" });
     await expect(mic).toHaveAttribute("aria-pressed", "false");
     await mic.click();

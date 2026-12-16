@@ -15,7 +15,7 @@ test("quick add reads day, hour, urgency and item from free text", async ({ page
   await openQuickAdd.click();
   const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
   // 17ב: from Today it opens on the task tab, with the personal "כללי" item
-  await expect(dialog.getByRole("tab", { name: "משימה לפריט קיים" })).toHaveAttribute(
+  await expect(dialog.getByRole("tab", { name: "משימה", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );

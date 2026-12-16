@@ -35,7 +35,7 @@ test("focus timer: 25 minutes +5 on an item, saved, a break, shown in the report
 
     await page.clock.runFor(30 * 60_000 + 2000);
     await expect(
-      page.getByRole("status").filter({ hasText: `נשמרו 30 דקות ריכוז על "${name}"` }),
+      page.getByRole("status").filter({ hasText: `נשמרו 30 דקות של ריכוז על "${name}"` }),
     ).toBeVisible();
     // a 5-minute break is offered (not saved); the last choice is remembered
     await page.getByRole("button", { name: "הפסקה של 5 דקות" }).click();

@@ -1,3 +1,4 @@
+import { timesText } from "./plural";
 /** 14ב: habits (recurring tasks marked as a habit): streak and a yearly map. */
 export const heHabits = {
   title: "הרגלים",
@@ -10,7 +11,7 @@ export const heHabits = {
   badge: "הרגל",
   empty: "עוד אין הרגלים.",
   emptyBody: "הרגל הוא משהו שחוזר כל יום או כמה פעמים בשבוע. תנו לו שם, ונספור בשבילך את הרצף.",
-  streak: (n: number) => (n === 1 ? "פעם אחת ברצף" : `${n} פעמים ברצף`),
+  streak: (n: number) => `${timesText(n)} ברצף`,
   streakWeeks: (n: number) => (n === 1 ? "שבוע אחד ברצף" : `${n} שבועות ברצף`),
   /** 17ז: progress in the current period, next to the dots. */
   progressToday: (count: number, target: number) => `היום ${count}/${target}`,
@@ -36,7 +37,7 @@ export const heHabits = {
   streakLabel: "רצף נוכחי",
   best: "שיא",
   yearCount: "בשנה האחרונה",
-  times: (n: number) => (n === 1 ? "פעם אחת" : `${n} פעמים`),
+  times: (n: number) => timesText(n),
   rate: (done: number, due: number) => `${done} מתוך ${due} מועדים`,
   dueToday: "מחכה להיום",
   doneToday: "בוצע היום",

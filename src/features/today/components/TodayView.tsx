@@ -70,7 +70,10 @@ export function TodayView({
         actions={
           <>
             {planButton}
-            {nothingSelected ? null : addButton}
+            {/* 17י: on a phone it goes to the next row, so "איך זה עובד?", "סדר לי את היום" and the menu share one */}
+            {nothingSelected || !addButton ? null : (
+              <div className="max-sm:order-1">{addButton}</div>
+            )}
             {/* open on a phone: the menu takes its own row, so it never sticks out of the screen */}
             <div
               className={cn(

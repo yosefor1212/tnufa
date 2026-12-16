@@ -38,22 +38,31 @@ export function FocusPicker({
         <legend className="mb-1 font-medium">{f.lengthLegend}</legend>
         <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
           {FOCUS_LENGTHS.map((m) => (
-            <Button
+            <button
               key={m}
-              variant="secondary"
+              type="button"
               aria-pressed={chosen === m}
               onClick={() => {
                 setChosen(m);
                 setInvalid(false);
               }}
               className={cn(
-                "flex-col gap-0 leading-tight",
-                chosen === m && "border-brand-700 bg-brand-50 text-brand-900 ring-brand-700 ring-2",
+                "focus-visible:outline-brand-600 inline-flex min-h-11 flex-col items-center justify-center rounded-xl border px-4 text-base leading-tight focus-visible:outline-2 focus-visible:outline-offset-2",
+                chosen === m
+                  ? "border-brand-700 bg-brand-100 text-brand-900 ring-brand-700 font-semibold ring-2"
+                  : "border-line text-ink hover:bg-surface bg-white font-medium",
               )}
             >
-              {f.start(m)}
+              <span>
+                {chosen === m ? (
+                  <span aria-hidden="true" className="me-1 font-bold">
+                    ✓
+                  </span>
+                ) : null}
+                {f.start(m)}
+              </span>
               {m === last ? <span className="text-xs font-normal">{f.last}</span> : null}
-            </Button>
+            </button>
           ))}
         </div>
         <div>
@@ -77,9 +86,12 @@ export function FocusPicker({
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? "focus-other-error" : undefined}
             className={cn(
-              "border-line focus:border-brand-600 focus:ring-brand-600/20 min-h-11 w-32 rounded-xl border bg-white px-3 text-base focus:ring-2 focus:outline-none",
-              chosen === "other" && "border-brand-700",
-              invalid && "border-red-600",
+              "focus:border-brand-600 focus:ring-brand-600/20 min-h-11 w-32 rounded-xl border px-3 text-base focus:ring-2 focus:outline-none",
+              invalid
+                ? "border-red-600 bg-white"
+                : chosen === "other"
+                  ? "border-brand-700 bg-brand-100"
+                  : "border-line bg-white",
             )}
           />
           {invalid ? (

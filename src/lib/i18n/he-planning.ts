@@ -1,3 +1,4 @@
+import { durationText, minutesText, timesText } from "./plural";
 /** Stage 9 texts: task planning (urgency, day and time, duration), reminders, "plan my day". */
 export const hePlanning = {
   urgency: {
@@ -25,16 +26,7 @@ export const hePlanning = {
     none: "לא ידוע",
     more: "יותר",
     moreLabel: "כמה זמן בערך",
-    minutes: (n: number) =>
-      n < 60
-        ? `${n} דק'`
-        : n === 60
-          ? "שעה"
-          : n === 90
-            ? "שעה וחצי"
-            : n === 120
-              ? "שעתיים"
-              : `${n / 60} שעות`,
+    minutes: (n: number) => durationText(n),
   },
   moreOptions: "עוד אפשרויות",
   scheduled: (day: string) => `לביצוע: ${day}`,
@@ -66,7 +58,7 @@ export const hePlanning = {
     pushTitle: (task: string) => `תזכורת: ${task}`,
     pushNow: (item: string) => `הגיע הזמן · ${item}`,
     pushBefore: (minutes: number, time: string, item: string) =>
-      `בעוד ${minutes} דקות (${time}) · ${item}`,
+      `בעוד ${minutesText(minutes)} (${time}) · ${item}`,
     pushMorning: (item: string) => `היום · ${item}`,
     pushMorningAt: (time: string, item: string) => `היום בשעה ${time} · ${item}`,
   },
@@ -169,7 +161,7 @@ export const hePlanning = {
       perDay?: number;
       perWeek?: number;
     }) => {
-      if (p.perWeek) return p.perWeek === 1 ? "פעם בשבוע" : `${p.perWeek} פעמים בשבוע`;
+      if (p.perWeek) return p.perWeek === 1 ? "פעם בשבוע" : `${timesText(p.perWeek)} בשבוע`;
       const one = {
         daily: "כל יום",
         weekly: "כל שבוע",
@@ -196,7 +188,7 @@ export const hePlanning = {
         text += ` ב־${Number(d)}.${Number(m)}`;
       }
       const perDay = Math.max(p.times.length, p.perDay ?? 1);
-      if (perDay > 1) text += ` · ${perDay} פעמים ביום`;
+      if (perDay > 1) text += ` · ${timesText(perDay)} ביום`;
       return text;
     },
   },

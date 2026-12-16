@@ -38,11 +38,14 @@ export function VoiceButton({
   base,
   onText,
   describedBy,
+  onStatus,
 }: {
   /** What was in the field when recording started: the speech is added after it. */
   base: string;
   onText: (text: string) => void;
   describedBy?: string;
+  /** The message under the buttons (listening, done, error): shown by the parent, in a status line. */
+  onStatus: (status: string) => void;
 }) {
   const v = he.quickAdd.voice;
   const supported = useSyncExternalStore(
@@ -55,6 +58,7 @@ export function VoiceButton({
   const rec = useRef<Recognition | null>(null);
 
   useEffect(() => () => rec.current?.abort(), []);
+  useEffect(() => onStatus(status), [status, onStatus]);
 
   if (!supported) return null;
 
@@ -98,7 +102,7 @@ export function VoiceButton({
         aria-pressed={listening}
         aria-describedby={describedBy}
         className={cn(
-          "focus-visible:outline-brand-700 inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 font-semibold focus-visible:outline-2",
+          "focus-visible:outline-brand-700 inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border-2 px-4 font-semibold focus-visible:outline-2",
           listening
             ? "border-red-700 bg-red-50 text-red-800"
             : "border-brand-700 bg-brand-50 text-brand-800 hover:bg-brand-100",
@@ -107,9 +111,6 @@ export function VoiceButton({
         <MicIcon />
         {v.start}
       </button>
-      <p role="status" className={cn("text-sm", status ? "text-muted basis-full" : "sr-only")}>
-        {status}
-      </p>
     </>
   );
 }

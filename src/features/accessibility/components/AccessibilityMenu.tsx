@@ -92,7 +92,7 @@ export function AccessibilityMenu() {
         aria-keyshortcuts="Alt+A"
         data-icon-ok="a familiar symbol, also in the more sheet"
         onClick={() => (open ? hide() : show())}
-        className="a11y-fab bg-brand-900 hover:bg-brand-800 focus-visible:outline-brand-700 fixed left-3 z-30 flex size-12 items-center justify-center rounded-full text-white shadow-lg ring-2 ring-white focus-visible:outline-3 focus-visible:outline-offset-2 print:hidden"
+        className="a11y-fab bg-brand-900 hover:bg-brand-800 focus-visible:outline-brand-700 fixed left-2 z-30 flex size-11 items-center justify-center rounded-full text-white shadow-lg ring-2 ring-white focus-visible:outline-3 focus-visible:outline-offset-2 md:left-3 md:size-12 print:hidden"
       >
         <AccessibilityIcon />
       </button>

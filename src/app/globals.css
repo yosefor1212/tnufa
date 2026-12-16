@@ -136,7 +136,8 @@ textarea {
 @media (max-width: 767px) {
   /* above the mobile bottom bar, so it never hides the "+" or the bar */
   body:has([data-bottom-nav]) .a11y-fab {
-    bottom: calc(5rem + env(safe-area-inset-bottom));
+    /* 17י: 44px button right above the bar; the page keeps 8.5rem free at the bottom, so the last element is never under it */
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
 }
 html.a11y-text-1 {

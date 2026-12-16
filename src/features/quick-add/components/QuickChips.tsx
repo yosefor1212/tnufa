@@ -13,10 +13,13 @@ const CHIP =
  * reading (12א) picks them up, so the preview shows what was understood.
  */
 export function QuickChips({
+  leading,
   text,
   onText,
   onPickItem,
 }: {
+  /** 17י: the microphone, first in the row. */
+  leading?: React.ReactNode;
   text: string;
   onText: (text: string) => void;
   onPickItem: () => void;
@@ -31,6 +34,7 @@ export function QuickChips({
   return (
     <div className="space-y-2">
       <ul aria-label={c.label} className="flex flex-wrap gap-2">
+        {leading ? <li className="empty:hidden">{leading}</li> : null}
         {[c.today, c.tomorrow, c.urgent].map((word) => (
           <li key={word}>
             <button type="button" className={CHIP} onClick={() => add(word)}>

@@ -29,7 +29,7 @@ test("quick add and CSV export", async ({ page }, info) => {
 
   // quick add a task to that idea
   await openQuickAdd.click();
-  await dialog.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+  await dialog.getByRole("tab", { name: "משימה", exact: true }).click();
   await dialog.getByRole("combobox", { name: "פריט" }).selectOption({ label: idea });
   await dialog.getByRole("textbox", { name: "משימה" }).fill(task);
   await dialog.getByRole("button", { name: "שמירה" }).click();
@@ -46,8 +46,12 @@ test("quick add and CSV export", async ({ page }, info) => {
   const itemUrl = page.url();
 
   await page.goto("/today");
-  // 17ב: print and CSV sit in the small "עוד" menu
-  await page.locator("main").getByText("עוד", { exact: true }).click();
+  // 17ב, 17י: print and CSV sit in the small "פעולות נוספות" menu
+  await page
+    .locator("main summary")
+    .filter({ hasText: "פעולות" })
+    .filter({ visible: true })
+    .click();
   await expect(page.getByRole("button", { name: "הדפסה / PDF" })).toBeVisible();
   const downloading = page.waitForEvent("download");
   await page.getByRole("link", { name: "ייצוא ל־CSV" }).click();

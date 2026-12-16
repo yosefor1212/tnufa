@@ -7,7 +7,7 @@ test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
 async function quickTask(page: Page, text: string) {
   await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
   const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
-  await dialog.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+  await dialog.getByRole("tab", { name: "משימה", exact: true }).click();
   await dialog.getByRole("textbox", { name: "משימה" }).fill(text);
   await expect(dialog.getByRole("combobox", { name: "פריט" })).toHaveValue(/[0-9a-f-]{36}/);
   await dialog.getByRole("button", { name: "שמירה" }).click();

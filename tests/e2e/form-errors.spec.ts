@@ -111,7 +111,7 @@ test.describe("signed in", () => {
     await page.getByRole("button", { name: "הוספה מהירה" }).filter({ visible: true }).click();
     const dialog = page.getByRole("dialog", { name: "הוספה מהירה" });
     // 17ב: on an item page the task tab opens with that item; choose "no item" on purpose
-    await expect(dialog.getByRole("tab", { name: "משימה לפריט קיים" })).toHaveAttribute(
+    await expect(dialog.getByRole("tab", { name: "משימה", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );

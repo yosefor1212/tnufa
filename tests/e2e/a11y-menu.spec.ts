@@ -41,8 +41,8 @@ test("accessibility button on the login page", async ({ page }) => {
   const button = page.getByRole("button", { name: "תפריט נגישות" });
   await expect(button).toBeVisible();
   const box = await button.boundingBox();
-  expect(box?.width).toBeGreaterThanOrEqual(48);
-  expect(box?.height).toBeGreaterThanOrEqual(48);
+  expect(box?.width).toBeGreaterThanOrEqual(44); // 17י: 44px (was 48)
+  expect(box?.height).toBeGreaterThanOrEqual(44);
 
   // keyboard: Enter opens the side panel, focus moves into it; Esc closes, focus comes back
   await button.focus();

@@ -1,3 +1,4 @@
+import { activeItemsText, daysText, durationText, fieldsText, venturesText } from "./plural";
 import { heBilling } from "./he-billing";
 import { heCalendar } from "./he-calendar";
 import { heTemplates } from "./he-templates";
@@ -199,14 +200,18 @@ export const he = {
     overdueAddLabel: (task: string) => `הוסף להיום: "${task}"`,
     remove: 'הוצאה מ"היום"',
     removeLabel: (task: string) => `הוצאה מ"היום": "${task}"`,
-    more: { title: "עוד", label: "עוד: הדפסה, ייצוא ומסכים נוספים" },
+    more: {
+      title: "פעולות נוספות",
+      short: "פעולות",
+      label: "פעולות נוספות: הדפסה, ייצוא ומסכים נוספים",
+    },
     postpone: "דחייה למחר",
     postponeShort: "מחר",
     /** 17ט: a task whose hour has passed. 155 → "באיחור של 2:35 שעות". */
     late: (minutes: number) => {
       const h = Math.floor(minutes / 60);
       const m = minutes % 60;
-      if (h === 0) return `באיחור של ${m} דק'`;
+      if (h === 0) return m === 1 ? "באיחור של דקה" : `באיחור של ${m} דק'`;
       if (m === 0) return h === 1 ? "באיחור של שעה" : `באיחור של ${h} שעות`;
       return `באיחור של ${h}:${String(m).padStart(2, "0")} שעות`;
     },
@@ -261,12 +266,10 @@ export const he = {
         now: "עכשיו",
         in: (minutes: number) =>
           minutes < 60
-            ? `בעוד ${minutes} דק'`
-            : minutes % 60 === 0
-              ? minutes === 60
-                ? "בעוד שעה"
-                : `בעוד ${minutes / 60} שעות`
-              : `בעוד ${Math.floor(minutes / 60)} ש' ו־${minutes % 60} דק'`,
+            ? minutes === 1
+              ? "בעוד דקה"
+              : `בעוד ${minutes} דק'`
+            : `בעוד ${durationText(minutes)}`,
         at: (time: string) => `ב־${time}`,
         focus: "טיימר ריכוז",
         focusLabel: (task: string) => `טיימר ריכוז: "${task}"`,
@@ -282,12 +285,12 @@ export const he = {
     },
     alerts: {
       focus: (n: number) =>
-        `יש לך ${n} מיזמים בעבודה במקביל. כדאי לבחור במה להתמקד או להעביר משהו להמתנה.`,
+        `יש לך ${venturesText(n)} בעבודה במקביל. כדאי לבחור במה להתמקד או להעביר משהו להמתנה.`,
       focusDismiss: "סגירה לשבוע",
       focusDismissLabel: "סגירה לשבוע: ההתראה על מיזמים במקביל",
       stuckTitle: (n: number) => (n === 1 ? "פריט אחד תקוע" : `${n} פריטים תקועים`),
       stuckBody: (days: number) =>
-        `לא הושלמה בהם משימה ${days} ימים או יותר. אולי כדאי לבחור צעד הבא, או להעביר להמתנה.`,
+        `לא הושלמה בהם משימה ${daysText(days)} או יותר. אולי כדאי לבחור צעד הבא, או להעביר להמתנה.`,
       stuckHide: "הסתרה לשבוע",
       stuckHideLabel: (name: string) => `הסתרה לשבוע: "${name}"`,
     },
@@ -404,10 +407,11 @@ export const he = {
     shared: "משותף",
     sharedLabel: "פריט משותף",
     stuck: "תקוע",
-    stuckLabel: (days: number) => `לא הושלמה בו משימה ${days} ימים או יותר`,
+    stuckLabel: (days: number) => `לא הושלמה בו משימה ${daysText(days)} או יותר`,
     nextStep: "הצעד הבא",
     noNextStep: "לא נבחר צעד הבא",
-    tasksProgress: (done: number, total: number) => `${done}/${total} משימות`,
+    tasksProgress: (done: number, total: number) =>
+      total === 1 ? `${done}/1 משימה` : `${done}/${total} משימות`,
     search: "חיפוש לפי שם",
     filters: {
       all: "הכול",
@@ -535,7 +539,8 @@ export const he = {
     score: (n: number) => `${n} מתוך 100`,
     totalLabel: "ציון כדאיות",
     chip: (n: number) => `כדאיות ${n}/100`,
-    partial: (n: number) => `ענית על ${n} מתוך 7 שאלות. הציון מופיע אחרי 4 תשובות לפחות.`,
+    partial: (n: number) =>
+      `ענית על ${n === 1 ? "שאלה אחת" : `${n}`} מתוך 7${n === 1 ? "" : " שאלות"}. הציון מופיע אחרי 4 תשובות לפחות.`,
     verdict: {
       invest: "שווה להשקיע",
       check: "כדאי לבדוק עוד לפני שמשקיעים",
@@ -639,7 +644,7 @@ export const he = {
     focus: "3 החשובים של השבוע הבא",
     focusFor: "לשבוע שמתחיל ב־",
     focusHint: "בחרו עד 3 פריטים. הם יופיעו במסך היום כל השבוע.",
-    focusCount: (n: number) => `נבחרו ${n} מתוך 3`,
+    focusCount: (n: number) => (n === 1 ? "נבחר אחד מתוך 3" : `נבחרו ${n} מתוך 3`),
     focusSave: "שמירת 3 החשובים",
     focusSaved: "נשמר",
     focusEmpty: "אין פריטים לבחירה. פריטים בהמתנה או בארכיון לא מופיעים כאן.",
@@ -827,7 +832,7 @@ export const he = {
       body: "כדאי להחליט לגבי כל אחת: לעשות היום, לקבוע תאריך חדש, או למחוק. תאריך יעד שתמיד עובר מפסיק לעזור.",
     },
     tooManyActive: {
-      title: (n: number, limit: number) => `${n} פריטים פעילים, והמגבלה שקבעת היא ${limit}`,
+      title: (n: number, limit: number) => `${activeItemsText(n)}, והמגבלה שקבעת היא ${limit}`,
       body: "כשהכול פעיל, הכול מתקדם לאט. אפשר להעביר פריט אחד להמתנה (לא עכשיו), ולחזור אליו אחר כך.",
       action: "לרשימת הפריטים",
     },
@@ -892,9 +897,9 @@ export const he = {
     park: "העברה להמתנה",
     locked: "עוד אי אפשר להפעיל את הפריט הזה.",
     limitWarning: (active: number, limit: number) =>
-      `כבר יש לך ${active} פריטים פעילים (המגבלה שקבעת: ${limit}). אפשר להפעיל בכל זאת, אבל אולי כדאי קודם להעביר פריט אחר להמתנה או לסיים אותו.`,
+      `כבר יש לך ${activeItemsText(active)} (המגבלה שקבעת: ${limit}). אפשר להפעיל בכל זאת, אבל אולי כדאי קודם להעביר פריט אחר להמתנה או לסיים אותו.`,
     overLimit: (active: number, limit: number) =>
-      `${active} פריטים פעילים, מעל המגבלה שקבעת (${limit}). פחות פריטים במקביל = יותר התקדמות בכל אחד.`,
+      `${activeItemsText(active)}, מעל המגבלה שקבעת (${limit}). פחות פריטים במקביל = יותר התקדמות בכל אחד.`,
     empty: "אין פריטים בהמתנה.",
   },
   ranking: {
@@ -1019,7 +1024,7 @@ export const he = {
     fabLabel: "הוספה",
     title: "הוספה מהירה",
     ideaTab: "רעיון חדש",
-    taskTab: "משימה לפריט קיים",
+    taskTab: "משימה",
     modesLabel: "מה להוסיף",
     ideaLabel: "מה הרעיון?",
     ideaPlaceholder: "למשל: אפליקציה למתכונים משפחתיים",
@@ -1224,7 +1229,7 @@ export const he = {
   },
   comingSoon: "בקרוב",
   forms: {
-    summary: (n: number) => `יש ${n} שדות לתקן:`,
+    summary: (n: number) => (n === 1 ? "יש שדה אחד לתקן:" : `יש ${fieldsText(n)} לתקן:`),
     required: (label: string) => `צריך למלא את השדה ${quoted(label)}.`,
     numberOnly: (label: string, example: string) =>
       `בשדה ${quoted(label)} כותבים רק מספר, למשל ${example}.`,

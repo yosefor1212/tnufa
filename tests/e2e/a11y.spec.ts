@@ -199,7 +199,7 @@ test.describe("signed in", () => {
       await expectAccessible(page, "quick add");
       // The task tab with the free-text preview (12א).
       const quick = page.getByRole("dialog");
-      await quick.getByRole("tab", { name: "משימה לפריט קיים" }).click();
+      await quick.getByRole("tab", { name: "משימה", exact: true }).click();
       await quick.getByRole("textbox", { name: "משימה" }).fill("מחר ב-17:00 לשלוח הצעה דחוף");
       await expect(quick.getByText("זיהיתי:")).toBeVisible();
       // the save button fades in once the items have loaded

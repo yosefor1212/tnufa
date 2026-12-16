@@ -1,3 +1,4 @@
+import { stepsText } from "./plural";
 /** 17ז: a short tour for each screen ("איך זה עובד?"), 3–5 steps. Each step points at a data-tour mark. */
 type Step = { title: string; body: string };
 type ScreenTour = { name: string; steps: Step[] };
@@ -5,7 +6,7 @@ type ScreenTour = { name: string; steps: Step[] };
 export const heTours = {
   button: "איך זה עובד?",
   offerTitle: (name: string) => `פעם ראשונה ב${name}?`,
-  offerBody: (n: number) => `סיור קצר של ${n} צעדים מראה מה יש כאן.`,
+  offerBody: (n: number) => `סיור קצר של ${stepsText(n)} מראה מה יש כאן.`,
   offerStart: "לסיור הקצר",
   offerSkip: "לא עכשיו",
   offerLabel: "הצעה לסיור קצר",

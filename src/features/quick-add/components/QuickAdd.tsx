@@ -50,6 +50,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("idea");
   const [text, setText] = useState("");
+  const [voiceStatus, setVoiceStatus] = useState("");
   const [itemId, setItemId] = useState<string | null>(null);
   const [target, setTarget] = useState<TaskTarget | null>(null);
   const items = target?.items ?? null;
@@ -187,32 +188,31 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             <label htmlFor="quick-title" className="block text-sm font-medium">
               {mode === "idea" ? q.ideaLabel : q.taskLabel}
             </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={inputRef}
-                id="quick-title"
-                name="title"
-                aria-invalid={errors["quick-title"] ? true : undefined}
-                aria-describedby={describedBy(
-                  "quick-title",
-                  parsed ? "hint" : undefined,
-                  errors["quick-title"],
-                )}
-                autoFocus
-                value={text}
-                onChange={(e) => setText(e.currentTarget.value)}
-                placeholder={mode === "idea" ? q.ideaPlaceholder : q.taskPlaceholder}
-                maxLength={mode === "idea" ? 120 : 200}
-                enterKeyHint="done"
-                required
-                className={fieldClasses(errors["quick-title"], "min-w-0 flex-1")}
-              />
-              <VoiceButton base={text} onText={setText} />
-            </div>
+            <input
+              ref={inputRef}
+              id="quick-title"
+              name="title"
+              aria-invalid={errors["quick-title"] ? true : undefined}
+              aria-describedby={describedBy(
+                "quick-title",
+                parsed ? "hint" : undefined,
+                errors["quick-title"],
+              )}
+              autoFocus
+              value={text}
+              onChange={(e) => setText(e.currentTarget.value)}
+              placeholder={mode === "idea" ? q.ideaPlaceholder : q.taskPlaceholder}
+              maxLength={mode === "idea" ? 120 : 200}
+              enterKeyHint="done"
+              required
+              className={fieldClasses(errors["quick-title"], "w-full min-w-0")}
+            />
             <FieldError id="quick-title" error={errors["quick-title"]} />
           </div>
+          {/* 17י: the field takes the full width; the microphone sits below it with the chips */}
           {mode === "task" && target?.items.length ? (
             <QuickChips
+              leading={<VoiceButton base={text} onText={setText} onStatus={setVoiceStatus} />}
               text={text}
               onText={(next) => {
                 setSmart(true);
@@ -229,6 +229,14 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
               }}
             />
           ) : null}
+          {mode === "task" && target?.items.length ? null : (
+            <div className="empty:hidden">
+              <VoiceButton base={text} onText={setText} onStatus={setVoiceStatus} />
+            </div>
+          )}
+          <p role="status" className={voiceStatus ? "text-muted text-sm" : "sr-only"}>
+            {voiceStatus}
+          </p>
           {mode === "task" && target?.items.length ? (
             <div className="space-y-2">
               <label className="flex min-h-11 items-center gap-2 text-sm">

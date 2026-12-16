@@ -163,7 +163,7 @@ describe("repeat fields of a task form (11a)", () => {
     expect(recurrenceLabel(base({ freq: "weekly", weekdays: [2, 0] }))).toBe("כל שבוע בימים א, ג");
     expect(recurrenceLabel(base({ freq: "monthly", monthDay: 15 }))).toBe("כל חודש ב־15 בחודש");
     expect(recurrenceLabel(base({ freq: "yearly" }))).toBe("כל שנה ב־15.12");
-    expect(recurrenceLabel(base({ times: ["08:00", "20:00"] }))).toBe("כל יום · 2 פעמים ביום");
+    expect(recurrenceLabel(base({ times: ["08:00", "20:00"] }))).toBe("כל יום · פעמיים ביום");
   });
 });
 
