@@ -32,7 +32,7 @@ export function HabitsView({ data }: { data: HabitsData }) {
                       <Link
                         href={`/items/${habit.itemId}`}
                         aria-label={h.openItem(habit.itemName)}
-                        className="hover:text-brand-700 underline underline-offset-2"
+                        className="hover:text-brand-700 inline-flex min-h-11 items-center underline underline-offset-2"
                       >
                         {habit.itemName}
                       </Link>

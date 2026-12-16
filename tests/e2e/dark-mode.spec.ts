@@ -33,13 +33,13 @@ test("auto follows the system; the menu can force light or dark", async ({ page 
 
   // forced dark stays after a reload, on a light system
   await page.getByRole("button", { name: "תפריט נגישות" }).click();
-  const menu = page.getByRole("dialog", { name: "נגישות" });
-  const colors = menu.getByRole("group", { name: "צבעים" });
-  await expect(colors.getByRole("button", { name: "לפי המכשיר" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await colors.getByRole("button", { name: "כהה" }).click();
+  const menu = page.getByRole("dialog", { name: "תפריט נגישות" });
+  // 17ד: one tile steps through the colors: by the device → light → dark
+  const colors = menu.getByRole("button", { name: /^צבעים:/ });
+  await expect(colors).toHaveAccessibleName("צבעים: לפי המכשיר");
+  await colors.click();
+  await colors.click();
+  await expect(colors).toHaveAccessibleName("צבעים: כהה");
   await expect(page.locator("html")).toHaveClass(/theme-dark/);
   await page.waitForTimeout(400); // let the color transitions finish
   await expectAccessible(page, "accessibility menu");
@@ -49,9 +49,13 @@ test("auto follows the system; the menu can force light or dark", async ({ page 
   // forced light wins over a dark system
   await page.emulateMedia({ colorScheme: "dark" });
   await page.getByRole("button", { name: "תפריט נגישות" }).click();
-  await colors.getByRole("button", { name: "בהיר" }).click();
+  await colors.click(); // dark → by the device
+  await colors.click(); // → light
+  await expect(colors).toHaveAccessibleName("צבעים: בהיר");
   await expect.poll(() => themeClass(page)).not.toMatch(/theme-dark/);
-  await colors.getByRole("button", { name: "לפי המכשיר" }).click();
+  await colors.click(); // → dark
+  await colors.click(); // → by the device
+  await expect(colors).toHaveAccessibleName("צבעים: לפי המכשיר");
   await expect(page.locator("html")).toHaveClass(/theme-dark/);
 });
 

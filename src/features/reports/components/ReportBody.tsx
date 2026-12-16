@@ -73,7 +73,10 @@ export function ReportBody({ data }: { data: ReportData }) {
               <span className="font-medium text-red-700">
                 {he.tasks.overdue(formatDate(t.dueOn))}
               </span>
-              <Link href={`/items/${t.itemId}`} className="hover:text-brand-700 hover:underline">
+              <Link
+                href={`/items/${t.itemId}`}
+                className="hover:text-brand-700 inline-flex min-h-11 items-center hover:underline"
+              >
                 {itemName.get(t.itemId)}
               </Link>
             </p>
@@ -142,7 +145,7 @@ export function ReportBody({ data }: { data: ReportData }) {
               <li key={line.id}>
                 <Link
                   href={`/items/${line.id}`}
-                  className="hover:text-brand-700 underline-offset-2 hover:underline"
+                  className="hover:text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
                 >
                   {r.byItemLine(line.count, when, line.label)}
                 </Link>
@@ -169,7 +172,10 @@ export function ReportBody({ data }: { data: ReportData }) {
               <p className="break-words">{t.title}</p>
               <p className="text-muted flex flex-wrap gap-x-3 text-sm">
                 <span>{formatDateTime(t.completedAt, timeZone)}</span>
-                <Link href={`/items/${t.itemId}`} className="hover:text-brand-700 hover:underline">
+                <Link
+                  href={`/items/${t.itemId}`}
+                  className="hover:text-brand-700 inline-flex min-h-11 items-center hover:underline"
+                >
                   {itemName.get(t.itemId)}
                 </Link>
                 <span>

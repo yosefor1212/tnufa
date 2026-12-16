@@ -209,6 +209,27 @@ test("quick add on a phone: a bottom sheet with one-tap chips", async ({ page },
   await expect(sheet).toBeHidden();
 });
 
+test("accessibility menu on a phone: a bottom sheet of tiles", async ({ page }, info) => {
+  test.skip(info.project.name !== "iphone", "phone");
+  await page.goto("/login");
+  await page.getByRole("button", { name: "תפריט נגישות" }).click();
+  const sheet = page.getByRole("dialog", { name: "תפריט נגישות" });
+  await expect(sheet).toBeVisible();
+  const box = await sheet.boundingBox();
+  const height = page.viewportSize()?.height ?? 0;
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBeGreaterThanOrEqual(height - 2);
+  expect(box?.y ?? 0).toBeGreaterThan(0); // a sheet, not the whole screen
+  await expect(sheet.getByRole("button", { name: "סגירה של תפריט הנגישות" })).toContainText(
+    "סגירה",
+  );
+  await sheet.getByRole("button", { name: /^ריווח טקסט:/ }).click();
+  await expect(page.locator("html")).toHaveClass(/a11y-spacing/);
+  expect.soft(await problems(page), "accessibility sheet").toEqual([]);
+  await sheet.getByRole("button", { name: "איפוס כל ההתאמות" }).click();
+  await sheet.getByRole("button", { name: "סגירה של תפריט הנגישות" }).click();
+  await expect(sheet).toBeHidden();
+});
+
 test("every screen at phone sizes", async ({ page }, info) => {
   test.skip(info.project.name !== "iphone", "sizes are set by the test itself");
   test.setTimeout(240_000);

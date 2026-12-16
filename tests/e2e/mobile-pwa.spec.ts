@@ -95,7 +95,7 @@ test.describe("signed in", () => {
     }
     await nav.getByRole("button", { name: "עוד" }).click();
     await more.getByRole("button", { name: "נגישות" }).click();
-    await expect(page.getByRole("dialog", { name: "נגישות" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "תפריט נגישות" })).toBeVisible();
     await page.keyboard.press("Escape");
     await nav.getByRole("button", { name: "עוד" }).click();
     await more.getByRole("link", { name: "הגדרות" }).click();
