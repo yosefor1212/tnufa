@@ -57,6 +57,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     פריט אישי "כללי" (17ב, migration 0031): items.is_general, ensure_general_item(). לא בלוח ולא בדירוג
   items/importance.ts, order-actions.ts, ItemOrderList  סדר חשיבות ידני (שלב 1, /items/order), "בפוקוס עכשיו" (FocusControl), "לא רלוונטי" (ארכיון עם not_relevant_at). טקסטים ב־he-stage1.ts
   projects/         פרויקטים בתוך פריט (שלב 1, migration 0032): ProjectsPanel, ProjectSelect, groupTasksByProject. "כללי" קבוע
+  import/           ייבוא משימות (שלב 1 חלק 3, /import): parse.ts טהור (CSV/JSON/Excel לטבלה, טיוטות, classify לכפילויות והיסטוריה), actions.ts (importTasks, getTaskTitles), ImportView. טקסטים ב־he-import.ts
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates
   items/parking.ts  חניה: מתי אפשר להפעיל פריט חדש (parkingStatus), מה נחשב פעיל (isActiveItem)
   items/tags.ts     תגיות לפריט (12ג, items.tags) וסינון ?tag=. מסננים שמורים: saved_filters (אישי, עד 20),

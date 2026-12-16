@@ -4,7 +4,13 @@ import { useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { FieldError, TimeChips, describedBy, fieldClasses } from "@/components/ui";
 import type { FieldErrors } from "@/lib/forms";
-import { RECURRENCE_FREQS, type Recurrence, type RecurrenceFreq } from "@/lib/planning";
+import {
+  RECURRENCE_FREQS,
+  type Recurrence,
+  type RecurrenceFreq,
+  type SeriesStats,
+} from "@/lib/planning";
+import { SeriesStatsLine } from "./SeriesStatsLine";
 
 /**
  * "Repeat" fields of a task form (11a): how often, which days, which day of the month,
@@ -15,12 +21,15 @@ export function RecurrenceFields({
   initial,
   errors = {},
   habit = false,
+  stats = null,
 }: {
   suffix: string;
   initial?: Recurrence | null;
   errors?: FieldErrors;
   /** The "new habit" form (17ב): always repeats, always a habit, starts daily. */
   habit?: boolean;
+  /** Stage 1 part 2: how the series is going (shown only for a repeating task). */
+  stats?: SeriesStats | null;
 }) {
   const r = he.planning.recurrence;
   const [freq, setFreq] = useState<RecurrenceFreq | "">(initial?.freq ?? (habit ? "daily" : ""));
@@ -40,6 +49,7 @@ export function RecurrenceFields({
   return (
     <fieldset className="border-line space-y-3 rounded-2xl border p-3">
       <legend className="px-1 font-semibold">{r.legend}</legend>
+      {editingSeries ? <SeriesStatsLine stats={stats} /> : null}
       {editingSeries ? (
         <fieldset>
           <legend className="text-sm font-medium">{r.scopeLegend}</legend>
@@ -61,7 +71,7 @@ export function RecurrenceFields({
         </fieldset>
       ) : null}
       <div className="space-y-1">
-        <label htmlFor={ids.freq} className="block text-sm font-medium">
+        <label htmlFor={ids.freq} className="sr-only">
           {r.legend}
         </label>
         <select

@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openSection, openTab } from "./helpers";
+import {
+  createIdea,
+  deleteOpenItem,
+  hasAccount,
+  login,
+  openFilters,
+  openSection,
+  openTab,
+} from "./helpers";
 
 /*
  * Stage 8b, redone in 17ז: "בדיקת כדאיות" (a wizard, one question per screen, answers in words),
@@ -65,6 +73,7 @@ test("feasibility check, sort by score and which idea is worth most", async ({ p
 
   // the list shows the score and can sort by it
   await page.goto("/items?sort=score");
+  await openFilters(page);
   await expect(page.getByRole("link", { name: new RegExp(name) })).toContainText("כדאיות 63/100");
   await expect(page.getByRole("combobox", { name: "מיון" })).toHaveValue("score");
 

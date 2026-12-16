@@ -24,7 +24,7 @@ export const hePlanning = {
   duration: {
     legend: "כמה זמן זה ייקח",
     none: "לא ידוע",
-    more: "יותר",
+    more: "שעה+",
     moreLabel: "כמה זמן בערך",
     minutes: (n: number) => durationText(n),
   },

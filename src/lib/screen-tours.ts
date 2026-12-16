@@ -16,6 +16,7 @@ export const SCREEN_ANCHORS = {
   review: ["page-header", "review-week", "review-top3"],
   ranking: ["page-header", "ranking-list", "ranking-list"],
   order: ["page-header", "order-list", "order-list"],
+  import: ["page-header", "import-item", "import-file"],
   settings: ["page-header", "settings-groups", "settings-groups"],
   subscription: ["page-header", "subscription-status", "subscription-cancel"],
 } as const satisfies Record<keyof typeof he.tours.screens, readonly string[]>;

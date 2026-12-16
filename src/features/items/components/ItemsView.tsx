@@ -50,6 +50,9 @@ export function ItemsView({
           <Link href="/items/order" className={linkClass}>
             {he.stage1.links.order}
           </Link>
+          <Link href="/import" className={linkClass}>
+            {he.import.link}
+          </Link>
         </>
       )}
       <Link href={filters.archive ? "/items" : "/items?view=archive"} className={linkClass}>

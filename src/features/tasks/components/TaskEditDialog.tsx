@@ -19,7 +19,6 @@ import type { TaskActionResult } from "../types";
 import { KindField } from "./KindField";
 import { MoveToItem } from "./MoveToItem";
 import { RecurrenceFields } from "./RecurrenceFields";
-import { SeriesStatsLine } from "./SeriesStatsLine";
 import { TaskChecklist } from "./TaskChecklist";
 import { TaskPlanFields } from "./TaskPlanFields";
 
@@ -103,6 +102,7 @@ function TaskEditForm({
   return (
     <div className="space-y-3">
       <form
+        id={`task-edit-${task.id}`}
         className="space-y-3"
         aria-busy={pending}
         ref={formRef}
@@ -151,11 +151,11 @@ function TaskEditForm({
         </div>
         <KindField initial={task.kind} />
         <TaskPlanFields initial={task} today={today} weekStart={weekStart} />
-        <SeriesStatsLine stats={stats} />
         <RecurrenceFields
           suffix={task.id}
           initial={parseRecurrence(task.recurrence)}
           errors={result?.fieldErrors}
+          stats={stats}
         />
         {members ? (
           <label className="block space-y-1">
@@ -178,14 +178,6 @@ function TaskEditForm({
             </select>
           </label>
         ) : null}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={pending}>
-            {he.common.save}
-          </Button>
-          <Button variant="secondary" onClick={onClose}>
-            {he.common.cancel}
-          </Button>
-        </div>
       </form>
 
       {checklist ? (
@@ -257,6 +249,15 @@ function TaskEditForm({
             {he.tasks.delete}
           </Button>
         )}
+      </div>
+      {/* 18: always visible at the bottom of the sheet, whatever is scrolled */}
+      <div className="border-line sticky bottom-0 z-10 -mx-4 -mb-3 flex flex-wrap gap-2 border-t bg-white px-4 py-3">
+        <Button type="submit" form={`task-edit-${task.id}`} disabled={pending}>
+          {he.common.save}
+        </Button>
+        <Button variant="secondary" onClick={onClose}>
+          {he.common.cancel}
+        </Button>
       </div>
     </div>
   );

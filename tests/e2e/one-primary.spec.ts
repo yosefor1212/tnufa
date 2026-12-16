@@ -18,6 +18,7 @@ const SCREENS = [
   "/items",
   "/items/board",
   "/items/order",
+  "/import",
   "/ranking",
   "/calendar",
   "/focus",

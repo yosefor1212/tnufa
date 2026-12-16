@@ -27,7 +27,7 @@ test("plan my day", async ({ page }, info) => {
   await chip(page.getByRole("group", { name: "דחיפות" }), "דחוף").click();
   await page
     .getByRole("group", { name: "כמה זמן זה ייקח" })
-    .getByText("שעה", { exact: true })
+    .getByText("שעה+", { exact: true })
     .click();
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await expect(page.getByRole("list", { name: "משימות" }).getByText(urgent)).toBeVisible();

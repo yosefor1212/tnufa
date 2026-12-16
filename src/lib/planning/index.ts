@@ -12,8 +12,8 @@ import type { TaskRemind, TaskRow, TaskUrgency } from "@/types/database";
 
 export const URGENCIES: readonly TaskUrgency[] = ["urgent", "medium", "general"];
 /** Offered as quick choices; "more" opens LONG_DURATIONS. */
-export const QUICK_DURATIONS = [15, 30, 60] as const;
-export const LONG_DURATIONS = [90, 120, 180] as const;
+export const QUICK_DURATIONS = [15, 30] as const;
+export const LONG_DURATIONS = [60, 90, 120, 180] as const;
 /** What "plan my day" assumes when a task has no duration. */
 export const DEFAULT_DURATION = 30;
 
