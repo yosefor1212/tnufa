@@ -21,10 +21,11 @@ export function TaskRowButton({
       <button
         type="button"
         aria-label={label}
+        data-icon-ok="stretched over the task text"
         onClick={onClick}
         className="focus-visible:outline-brand-700 absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-2"
       />
-      <div className="px-1 py-2">{children}</div>
+      <div className="flex min-h-11 flex-col justify-center px-1 py-2">{children}</div>
     </div>
   );
 }

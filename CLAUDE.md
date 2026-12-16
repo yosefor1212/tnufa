@@ -86,7 +86,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     רצף, שיא ומפת שנה מחושבים ב־lib/planning/habits.ts (טהור) מהמופעים שהושלמו באותה סדרה (series_id)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
-src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MobileTopBar (נייד), AppShell
+src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MoreSheet ("עוד") + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין), admin.ts (מפתח סודי, רק ל־cron)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן (שעות ביום: time.ts). רק כאן
 src/lib/planning/   תכנון משימה: דחיפות, יום ושעה, משך, מיון ברירת מחדל, קריאת השדות מטופס. טהור
@@ -137,6 +137,9 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - **טפסים:** כל טופס עם server action עובר דרך `useFormAction` (לא `action={...}` ישירות, זה מוחק קלט).
   שגיאות לפי שדה (`fieldErrors`, `error` ב־TextField/NumberField), סיכום ב־`FormErrors`, מספרים ב־`NumberField`.
   טופס חדש נכנס ל־`tests/e2e/form-errors.spec.ts`.
+- **נייד קודם (17ו):** אין כפתור אייקון־בלבד בנייד (מילה קצרה ליד/מתחת לאייקון). אזור מגע 44px, שדות 16px לפחות.
+  חלון = `Dialog` (גיליון תחתון בנייד). מסך חדש נכנס ל־`tests/e2e/mobile.spec.ts` (360/375/390 ולרוחב). הודעה קצרה
+  עם "בטל": `showToast` מ־components/ui. ניווט בנייד: `BOTTOM_ITEMS` + `MORE_ITEMS` ב־nav-items.ts (גיליון "עוד").
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
 ## פקודות

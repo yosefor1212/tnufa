@@ -44,7 +44,7 @@ export function NextUpCard({ next }: { next: NextUp }) {
         {task.urgency ? <UrgencyChip urgency={task.urgency} /> : null}
         <Link
           href={`/items/${itemId}`}
-          className="hover:text-brand-700 underline underline-offset-2"
+          className="hover:text-brand-700 inline-flex min-h-11 items-center underline underline-offset-2"
         >
           {itemName}
         </Link>

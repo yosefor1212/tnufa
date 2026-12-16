@@ -3,11 +3,20 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import { parseChecklist, parseRecurrence } from "@/lib/planning";
-import { Button, Dialog, FieldError, FormErrors, TextField, buttonClasses } from "@/components/ui";
+import {
+  Button,
+  Dialog,
+  FieldError,
+  FormErrors,
+  TextField,
+  buttonClasses,
+  showToast,
+} from "@/components/ui";
 import type { TaskRow } from "@/types/database";
 import { deleteTask, setNextTask, setTaskAssignee, updateTask } from "../actions";
 import type { TaskActionResult } from "../types";
 import { KindField } from "./KindField";
+import { MoveToItem } from "./MoveToItem";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskChecklist } from "./TaskChecklist";
 import { TaskPlanFields } from "./TaskPlanFields";
@@ -62,6 +71,7 @@ function TaskEditForm({
 }: TaskEditProps & { onClose: () => void }) {
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [due, setDue] = useState(task.due_on ?? "");
   const [result, setResult] = useState<TaskActionResult>();
   const formRef = useRef<HTMLFormElement>(null);
@@ -192,6 +202,23 @@ function TaskEditForm({
           >
             {he.tasks.setNext}
           </Button>
+        ) : null}
+        {task.status !== "done" ? (
+          <Button variant="secondary" aria-expanded={moving} onClick={() => setMoving((m) => !m)}>
+            {he.tasks.move.title}
+          </Button>
+        ) : null}
+        {moving ? (
+          <div className="basis-full">
+            <MoveToItem
+              taskId={task.id}
+              currentItemId={task.item_id}
+              onMoved={() => {
+                showToast(he.tasks.move.moved);
+                onClose();
+              }}
+            />
+          </div>
         ) : null}
         {confirmDelete ? (
           <span className="flex flex-wrap items-center gap-2">

@@ -66,7 +66,7 @@ export function TaskChip({
           type="button"
           onClick={onMoveClick}
           aria-label={s.moveLabel(task.title)}
-          className="text-brand-800 min-h-10 shrink-0 self-center rounded-md px-2 text-xs font-semibold underline-offset-2 hover:bg-white hover:underline"
+          className="text-brand-800 min-h-11 min-w-11 shrink-0 self-center rounded-md px-2 text-xs font-semibold underline-offset-2 hover:bg-white hover:underline"
         >
           {s.move}
         </button>

@@ -120,7 +120,7 @@ export function CalendarGrid({
               <Link
                 href={`/calendar?view=day&date=${d}`}
                 aria-current={d === today ? "date" : undefined}
-                className="inline-flex min-h-11 flex-col items-center justify-center font-semibold"
+                className="inline-flex min-h-11 min-w-11 flex-col items-center justify-center px-1 font-semibold"
               >
                 <span>{formatWeekdayShort(d)}</span>
                 <bdi dir="ltr" className="text-muted text-sm font-normal">

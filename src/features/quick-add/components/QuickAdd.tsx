@@ -17,6 +17,7 @@ import { PlusIcon } from "@/components/ui/icons";
 import { TaskPlanFields } from "@/features/tasks";
 import { parseTaskText } from "@/lib/planning";
 import { FreeTextPreview } from "./FreeTextPreview";
+import { QuickChips } from "./QuickChips";
 import { VoiceButton } from "./VoiceButton";
 import { listEditableItems, quickAddIdea, quickAddTask, type TaskTarget } from "../actions";
 import { LAST_ITEM_KEY, defaultItemFor, modeForPath, type QuickMode } from "../defaults";
@@ -133,9 +134,12 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
         onClick={openDialog}
         aria-label={q.open}
         data-tour="quick-add"
-        className="bg-brand-900 hover:bg-brand-800 -mt-6 flex size-14 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white print:hidden"
+        className="group text-brand-800 -mt-5 flex flex-col items-center gap-0.5 text-xs font-semibold print:hidden"
       >
-        <PlusIcon width={28} height={28} />
+        <span className="bg-brand-900 group-hover:bg-brand-800 flex size-13 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white">
+          <PlusIcon width={28} height={28} />
+        </span>
+        <span>{q.fabLabel}</span>
       </button>
     ) : (
       <Button className="w-full" onClick={openDialog}>
@@ -167,7 +171,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
                 aria-selected={mode === m}
                 onClick={() => switchMode(m)}
                 className={cn(
-                  "min-h-10 flex-1 rounded-lg text-base",
+                  "min-h-11 flex-1 rounded-lg text-base",
                   mode === m ? "bg-white font-semibold shadow-sm" : "text-muted",
                 )}
               >
@@ -234,6 +238,24 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             <FieldError id="quick-title" error={errors["quick-title"]} />
           </div>
           {mode === "task" && target?.items.length ? (
+            <QuickChips
+              text={text}
+              onText={(next) => {
+                setSmart(true);
+                setText(next);
+              }}
+              onPickItem={() => {
+                const select = document.getElementById("quick-item") as HTMLSelectElement | null;
+                select?.focus();
+                try {
+                  select?.showPicker();
+                } catch {
+                  // not supported: the focused list is enough
+                }
+              }}
+            />
+          ) : null}
+          {mode === "task" && target?.items.length ? (
             <div className="space-y-2">
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input
@@ -270,9 +292,16 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
             </details>
           ) : null}
           <FormErrors result={result} />
-          <Button type="submit" className="w-full" disabled={pending || !text.trim()}>
-            {pending ? he.common.saving : q.save}
-          </Button>
+          {/* in reach of the thumb: stays at the bottom of the sheet while the form scrolls */}
+          <div className="sticky -bottom-3 -mx-4 bg-white px-4 pt-2 pb-3">
+            <Button
+              type="submit"
+              className="min-h-13 w-full text-lg"
+              disabled={pending || !text.trim()}
+            >
+              {pending ? he.common.saving : q.save}
+            </Button>
+          </div>
         </form>
       </Dialog>
 

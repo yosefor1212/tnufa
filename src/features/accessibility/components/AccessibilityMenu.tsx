@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, Dialog, cn } from "@/components/ui";
+import { OPEN_A11Y_EVENT } from "@/lib/events";
 import { DEFAULT_PREFS, THEMES, TOGGLES, type A11yPrefs } from "../prefs";
 import { followSystemTheme, onPrefsChange, readLocal, setPrefs } from "../store";
 
@@ -39,9 +40,12 @@ export function AccessibilityMenu() {
     sync();
     const stopFollowing = followSystemTheme();
     const stopListening = onPrefsChange(sync);
+    const openMenu = () => setOpen(true);
+    window.addEventListener(OPEN_A11Y_EVENT, openMenu);
     return () => {
       stopFollowing();
       stopListening();
+      window.removeEventListener(OPEN_A11Y_EVENT, openMenu);
     };
   }, []);
 
@@ -58,6 +62,7 @@ export function AccessibilityMenu() {
         type="button"
         aria-label={t.open}
         aria-haspopup="dialog"
+        data-icon-ok="1"
         onClick={() => setOpen(true)}
         className="a11y-fab bg-brand-900 hover:bg-brand-800 fixed left-3 z-30 flex size-11 items-center justify-center rounded-full text-white shadow-lg ring-2 ring-white print:hidden"
       >

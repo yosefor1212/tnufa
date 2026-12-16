@@ -96,15 +96,16 @@ export function VoiceButton({
         type="button"
         onClick={() => (listening ? rec.current?.stop() : start())}
         aria-pressed={listening}
-        aria-label={v.start}
-        title={listening ? v.stop : v.start}
         aria-describedby={describedBy}
         className={cn(
-          "border-line focus-visible:outline-brand-600 inline-flex size-11 shrink-0 items-center justify-center rounded-xl border focus-visible:outline-2",
-          listening ? "bg-red-50 text-red-800" : "hover:bg-surface bg-white",
+          "focus-visible:outline-brand-700 inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 font-semibold focus-visible:outline-2",
+          listening
+            ? "border-red-700 bg-red-50 text-red-800"
+            : "border-brand-700 bg-brand-50 text-brand-800 hover:bg-brand-100",
         )}
       >
         <MicIcon />
+        {v.start}
       </button>
       <p role="status" className={cn("text-sm", status ? "text-muted basis-full" : "sr-only")}>
         {status}

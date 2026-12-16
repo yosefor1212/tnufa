@@ -68,7 +68,7 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
               href={link(v, params.date)}
               aria-current={params.view === v ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-10 items-center rounded-lg px-4",
+                "inline-flex min-h-11 items-center rounded-lg px-4",
                 params.view === v ? "bg-white font-semibold shadow-sm" : "text-muted",
               )}
             >
@@ -82,6 +82,7 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
           aria-label={s.next[params.view]}
         >
           <span aria-hidden="true">→</span>
+          {s.nextShort}
         </Link>
         <Link href={link(params.view, today)} className={buttonClasses("secondary")}>
           {s.today}
@@ -91,6 +92,7 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
           className={buttonClasses("secondary")}
           aria-label={s.prev[params.view]}
         >
+          {s.prevShort}
           <span aria-hidden="true">←</span>
         </Link>
         <button

@@ -4,22 +4,52 @@ import { ProgressRing } from "@/components/ui";
 import type { TodayData } from "../types";
 import { progressSentence } from "../day-view";
 
-/** Greeting, date and streak; the dark progress card with the lime ring (9e). */
+/**
+ * Greeting, date and streak; the dark progress card with the lime ring (9e). On mobile (17ו) one
+ * compact line: greeting and a small ring, so "הבא בתור" and the list come right after.
+ */
 export function TodayHero({ data, actions }: { data: TodayData; actions: React.ReactNode }) {
   const d = he.today.design;
   const done = data.done.length;
   const total = data.open.length + done;
   return (
-    <header className="mb-6 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-ink text-2xl font-bold">
+    <header className="mb-4 space-y-3 md:mb-6 md:space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 md:items-end">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-ink text-xl font-bold md:text-2xl">
             {d.hello(data.greeting, data.userName.split(" ")[0] ?? "")}
           </h1>
-          <p className="text-muted mt-1">{formatLongDate(data.today)}</p>
+          <p className="text-muted mt-0.5 text-sm md:mt-1 md:text-base">
+            {formatLongDate(data.today)}
+            {data.streak > 0 ? (
+              <span className="text-brand-900 font-semibold md:hidden">
+                {" · "}
+                <span aria-hidden="true">🔥 </span>
+                {d.streak(data.streak)}
+              </span>
+            ) : null}
+          </p>
         </div>
+        {total ? (
+          <p className="flex items-center gap-2 md:hidden print:hidden">
+            <ProgressRing
+              value={done / total}
+              size={48}
+              stroke={5}
+              trackClass="stroke-brand-100"
+              barClass="stroke-brand-700"
+            >
+              <span className="text-ink text-xs font-bold">
+                <bdi dir="ltr">
+                  {done}/{total}
+                </bdi>
+              </span>
+            </ProgressRing>
+            <span className="sr-only">{d.ring(done, total)}</span>
+          </p>
+        ) : null}
         {data.streak > 0 ? (
-          <p className="bg-brand-100 text-brand-900 rounded-full px-3 py-1 text-sm font-semibold">
+          <p className="bg-brand-100 text-brand-900 hidden rounded-full px-3 py-1 text-sm font-semibold md:block">
             <span aria-hidden="true">🔥 </span>
             {d.streak(data.streak)}
           </p>
@@ -27,7 +57,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
       </div>
       <section
         aria-label={he.today.title}
-        className="tnufa-hero bg-brand-900 flex items-center gap-4 rounded-3xl p-5 text-white print:hidden"
+        className="tnufa-hero bg-brand-900 hidden items-center gap-4 rounded-3xl p-5 text-white md:flex print:hidden"
       >
         <ProgressRing value={total ? done / total : 0}>
           <span className="text-lg font-bold">

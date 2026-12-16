@@ -6,6 +6,8 @@ export const heSchedule = {
   viewsLabel: "תצוגה",
   prev: { day: "היום הקודם", week: "השבוע הקודם" },
   next: { day: "היום הבא", week: "השבוע הבא" },
+  prevShort: "הקודם",
+  nextShort: "הבא",
   today: "היום",
   list: "תצוגת רשימה",
   grid: "תצוגת יומן",

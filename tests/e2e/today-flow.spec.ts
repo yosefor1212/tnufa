@@ -26,7 +26,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await newTask.fill(second);
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: `סימון "${second}" כהושלמה` })).toBeVisible();
-  await expect(page.getByText("0 מתוך 2 הושלמו")).toBeVisible();
+  await expect(page.getByText("0 מתוך 2 הושלמו").filter({ visible: true })).toBeVisible();
 
   // choose the next step and add it to today from the item page
   await page.getByRole("combobox", { name: "בחירת צעד הבא" }).selectOption({ label: first });
@@ -75,7 +75,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(openList.getByRole("link", { name: /^פוקוס: / }).first()).toBeVisible();
 
   // postpone to tomorrow: gone from the list, planned for tomorrow on the item
-  await page.getByRole("button", { name: `דחייה למחר: "${second}"` }).click();
+  await page.getByRole("button", { name: `מחר: לדחות את "${second}" למחר` }).click();
   await expect(openList.getByText(second)).toHaveCount(0);
 
   // complete again, then check the item page and its history
@@ -83,7 +83,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(doneList.getByText(first)).toBeVisible();
   await page.goto(itemUrl);
   await expect(page.getByText("הצעד הבא הושלם!")).toBeVisible();
-  await expect(page.getByText("1 מתוך 2 הושלמו")).toBeVisible();
+  await expect(page.getByText("1 מתוך 2 הושלמו").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: `סימון "${second}" כהושלמה` })).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: second }).getByText("מחר").first(),
@@ -105,7 +105,7 @@ test("tasks and the today list", async ({ page }, info) => {
   await page.getByRole("button", { name: `עריכה: "${second} (עודכן)"` }).click();
   await page.getByRole("button", { name: `מחיקה: "${second} (עודכן)"` }).click();
   await page.getByRole("button", { name: "כן, למחוק" }).click();
-  await expect(page.getByText("1 מתוך 1 הושלמו")).toBeVisible();
+  await expect(page.getByText("1 מתוך 1 הושלמו").filter({ visible: true })).toBeVisible();
 
   await deleteOpenItem(page);
 });

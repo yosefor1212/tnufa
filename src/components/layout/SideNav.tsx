@@ -33,7 +33,7 @@ export function SideNavView({
     <aside className="border-line sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-l bg-white p-4 md:flex print:hidden">
       <Link
         href="/today"
-        className="text-brand-700 mb-8 flex items-center gap-2 px-3 text-xl font-bold"
+        className="text-brand-700 mb-6 flex min-h-11 items-center gap-2 px-3 text-xl font-bold"
       >
         <LogoMark height={28} />
         {he.app.name}

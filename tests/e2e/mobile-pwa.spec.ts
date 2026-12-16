@@ -69,18 +69,36 @@ test.describe("signed in", () => {
     await login(page);
     const nav = page.getByRole("navigation", { name: "ניווט ראשי" }).filter({ visible: true });
     await expectNoHorizontalScroll(page);
-    await nav.getByRole("link", { name: "רעיונות", exact: true }).click();
+    // 17ו: היום · יומן · [+] · פריטים · עוד, every one with a word
+    await nav.getByRole("link", { name: "פריטים", exact: true }).click();
     await expect(page).toHaveURL(/\/items$/);
     await expectNoHorizontalScroll(page);
-    await nav.getByRole("link", { name: "דוחות" }).click();
-    await expect(page).toHaveURL(/\/reports/);
-    await expectNoHorizontalScroll(page);
-    await nav.getByRole("link", { name: "שבוע" }).click();
-    await expect(page).toHaveURL(/\/review/);
+    await nav.getByRole("link", { name: "יומן" }).click();
+    await expect(page).toHaveURL(/\/calendar/);
     await expectNoHorizontalScroll(page);
     await nav.getByRole("link", { name: "היום" }).click();
     await expect(page).toHaveURL(/\/today$/);
-    await page.getByRole("link", { name: "פרופיל והגדרות" }).click();
+    // "עוד": every other screen, and the accessibility menu
+    const more = page.getByRole("dialog", { name: "עוד מסכים" });
+    for (const [name, url] of [
+      ["פוקוס", /\/focus/],
+      ["הרגלים", /\/habits/],
+      ["דוחות", /\/reports/],
+      ["סיכום שבועי", /\/review/],
+      ["דירוג", /\/ranking/],
+      ["איך משתמשים", /\/help/],
+    ] as const) {
+      await nav.getByRole("button", { name: "עוד" }).click();
+      await more.getByRole("link", { name }).click();
+      await expect(page).toHaveURL(url);
+      await expectNoHorizontalScroll(page);
+    }
+    await nav.getByRole("button", { name: "עוד" }).click();
+    await more.getByRole("button", { name: "נגישות" }).click();
+    await expect(page.getByRole("dialog", { name: "נגישות" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await nav.getByRole("button", { name: "עוד" }).click();
+    await more.getByRole("link", { name: "הגדרות" }).click();
     await expect(page).toHaveURL(/\/settings$/);
     await expect(page.getByRole("heading", { name: "התקנה במסך הבית" })).toBeVisible();
     await expectNoHorizontalScroll(page);

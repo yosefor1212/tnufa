@@ -25,7 +25,7 @@ function Tabs({
           replace
           aria-current={o.active ? "page" : undefined}
           className={cn(
-            "flex min-h-10 items-center rounded-lg px-3 text-base",
+            "flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 text-base",
             o.active ? "text-ink bg-white font-semibold shadow-sm" : "text-muted hover:text-ink",
           )}
         >
@@ -51,7 +51,7 @@ export function ReportControls({ data }: { data: ReportData }) {
       </>
     );
   const arrow =
-    "border-line text-ink hover:bg-surface flex size-11 items-center justify-center rounded-xl border bg-white";
+    "border-line text-ink hover:bg-surface flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl border bg-white px-2 text-sm font-medium";
 
   return (
     <div className="mb-6 space-y-4">
@@ -86,6 +86,7 @@ export function ReportControls({ data }: { data: ReportData }) {
           className={cn(arrow, "print:hidden")}
         >
           <ChevronIcon width={20} height={20} className="rotate-180" />
+          {r.previousShort}
         </Link>
         <h2 className="min-w-0 flex-1 text-center text-lg font-semibold" aria-live="polite">
           {title}
@@ -96,7 +97,8 @@ export function ReportControls({ data }: { data: ReportData }) {
           ) : null}
         </h2>
         {isCurrentPeriod ? (
-          <span className={cn(arrow, "opacity-30 print:hidden")} aria-hidden="true">
+          <span className={cn(arrow, "invisible print:hidden")} aria-hidden="true">
+            {r.nextShort}
             <ChevronIcon width={20} height={20} />
           </span>
         ) : (
@@ -108,6 +110,7 @@ export function ReportControls({ data }: { data: ReportData }) {
             aria-label={r.next}
             className={cn(arrow, "print:hidden")}
           >
+            {r.nextShort}
             <ChevronIcon width={20} height={20} />
           </Link>
         )}

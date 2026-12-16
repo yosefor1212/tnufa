@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { urgencyRank } from "@/lib/planning";
 import { EmptyState, buttonClasses } from "@/components/ui";
+import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import type { TodayData } from "../types";
 import { isMineOrUnassigned, pickTip } from "../logic";
@@ -18,6 +19,7 @@ import { TodayHero } from "./TodayHero";
 import { TodaySuggestions } from "./TodaySuggestions";
 import { TodayMoreMenu } from "./TodayMoreMenu";
 import { TodayTaskRow } from "./TodayTaskRow";
+import { SwipeHint } from "./SwipeHint";
 import { WeeklyFocusCard } from "./WeeklyFocusCard";
 
 /** The Today screen (9e design): greeting and progress, then the tasks by part of the day. */
@@ -82,9 +84,7 @@ export function TodayView({
           {he.planning.planner.saved(planned)}
         </p>
       ) : null}
-      <WeeklyFocusCard focus={focus} />
       <TodayAlerts alerts={data.alerts} />
-      {tip ? <TipCard tip={tip} /> : null}
       <OverdueTasks tasks={data.overdue} />
 
       {nothingSelected ? (
@@ -107,21 +107,32 @@ export function TodayView({
         <div className="space-y-6">
           <section>
             <h2 className="sr-only">{he.today.openSection}</h2>
+            {open.length ? <SwipeHint /> : null}
             {open.length ? (
-              <ul aria-label={he.today.openSection} className="space-y-5">
+              <ul aria-label={he.today.openSection} className="space-y-3">
                 {groupByDayPart(open).map((g) => (
                   <li key={g.part}>
-                    <h3 className="text-muted mb-2 text-sm font-semibold">{d.parts[g.part]}</h3>
-                    <ul className="space-y-2">
-                      {g.entries.map((e) => (
-                        <TodayTaskRow
-                          key={`${e.task.id}-${e.task.status}`}
-                          entry={e}
-                          today={today}
-                          weekStart={data.weekStart}
+                    <details open className="group">
+                      <summary className="text-muted flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                        <ChevronIcon
+                          width={16}
+                          height={16}
+                          className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
                         />
-                      ))}
-                    </ul>
+                        <span>{d.parts[g.part]}</span>
+                        <span className="font-normal">({g.entries.length})</span>
+                      </summary>
+                      <ul className="space-y-2">
+                        {g.entries.map((e) => (
+                          <TodayTaskRow
+                            key={`${e.task.id}-${e.task.status}`}
+                            entry={e}
+                            today={today}
+                            weekStart={data.weekStart}
+                          />
+                        ))}
+                      </ul>
+                    </details>
                   </li>
                 ))}
               </ul>
@@ -157,6 +168,11 @@ export function TodayView({
           ) : null}
         </div>
       )}
+      {/* 17ו: below the list, so the tasks come first */}
+      <div className="mt-6">
+        <WeeklyFocusCard focus={focus} />
+        {tip ? <TipCard tip={tip} /> : null}
+      </div>
     </>
   );
 }

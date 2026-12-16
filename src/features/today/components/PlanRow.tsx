@@ -7,7 +7,7 @@ import type { PlanCandidate } from "../types";
 
 const t = he.planning.planner;
 const iconButton =
-  "text-muted hover:bg-surface hover:text-ink inline-flex size-11 items-center justify-center rounded-xl " +
+  "text-muted hover:bg-surface hover:text-ink inline-flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl px-1 text-xs font-medium " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 " +
   "disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -58,6 +58,7 @@ export function PlanRow({
             aria-label={t.moveUp(task.title)}
           >
             <ArrowUpIcon className="size-5" />
+            {t.upShort}
           </button>
           <button
             type="button"
@@ -67,6 +68,7 @@ export function PlanRow({
             aria-label={t.moveDown(task.title)}
           >
             <ArrowDownIcon className="size-5" />
+            {t.downShort}
           </button>
         </div>
       )}
@@ -77,6 +79,7 @@ export function PlanRow({
         aria-label={t.remove(task.title)}
       >
         <CloseIcon className="size-5" />
+        {t.removeShort}
       </button>
     </li>
   );

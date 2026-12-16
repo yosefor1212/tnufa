@@ -1,9 +1,10 @@
 import { Suspense, type ReactNode } from "react";
 import { BottomNav, BottomNavView } from "./BottomNav";
-import { MobileTopBar } from "./MobileTopBar";
+import { MobileTopBar, MobileTopBarView } from "./MobileTopBar";
 import { SideNav, SideNavView } from "./SideNav";
 import { SiteFooter } from "./SiteFooter";
 import { he } from "@/lib/i18n/he";
+import { Toaster } from "@/components/ui/Toast";
 
 /** Logged-in frame: side menu on desktop, top bar + bottom navigation on mobile. */
 export function AppShell({
@@ -31,11 +32,13 @@ export function AppShell({
         <SideNav userName={userName} action={sideAction} />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileTopBar />
+        <Suspense fallback={<MobileTopBarView pathname={null} />}>
+          <MobileTopBar />
+        </Suspense>
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pb-10 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-[calc(8.5rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pb-10 print:max-w-none print:p-0"
         >
           {children}
           <SiteFooter className="mt-12" />
@@ -44,6 +47,7 @@ export function AppShell({
       <Suspense fallback={<BottomNavView pathname={null} center={floatingAction} />}>
         <BottomNav center={floatingAction} />
       </Suspense>
+      <Toaster />
     </div>
   );
 }

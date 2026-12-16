@@ -6,6 +6,7 @@ import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import type { TaskActionResult } from "./types";
+import { addToToday } from "./actions";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -35,4 +36,23 @@ export async function postponeToTomorrow(taskId: string): Promise<TaskActionResu
   revalidatePath("/calendar");
   if (data?.[0]) revalidatePath(`/items/${data[0].item_id}`);
   return undefined;
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** "בטל" after a postpone (17ו): the planned day as it was, and back on my list today. */
+export async function undoPostpone(
+  taskId: string,
+  scheduledOn: string | null,
+): Promise<TaskActionResult> {
+  if (!UUID.test(taskId) || (scheduledOn !== null && !DATE.test(scheduledOn))) {
+    return { error: he.common.genericError };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("tasks")
+    .update({ scheduled_on: scheduledOn })
+    .eq("id", taskId);
+  if (error && error.code !== "42501") return { error: he.common.genericError };
+  return addToToday([taskId]);
 }

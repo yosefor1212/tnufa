@@ -173,3 +173,20 @@ export const MoreIcon = (p: IconProps) => (
     <circle cx="19" cy="12" r="1" />
   </Base>
 );
+
+/** The familiar accessibility symbol: a person in a circle. */
+export const AccessibilityIcon = (p: IconProps) => (
+  <Base strokeWidth="1.8" {...p}>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="6.6" r="1.2" fill="currentColor" />
+    <path d="M6.8 9.3 12 10.4l5.2-1.1M12 10.4v3.6m0 0-2.6 4.6M12 14l2.6 4.6" />
+  </Base>
+);
+
+/** A calendar with an arrow: "tomorrow". */
+export const TomorrowIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18M10 14l3 2.5-3 2.5" />
+  </Base>
+);

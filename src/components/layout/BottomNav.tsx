@@ -6,6 +6,9 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 import { he } from "@/lib/i18n/he";
 import { cn } from "@/components/ui/cn";
 import { BOTTOM_ITEMS, isActive } from "./nav-items";
+import { MoreSheet } from "./MoreSheet";
+
+const ITEM = "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs";
 
 /** Mobile navigation pinned to the bottom (iPhone safe area), with the quick-add "+" in the middle. */
 export function BottomNav({ center }: { center?: ReactNode }) {
@@ -36,10 +39,7 @@ export function BottomNavView({
           href={href}
           data-tour={href.slice(1)}
           aria-current={active ? "page" : undefined}
-          className={cn(
-            "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs",
-            active ? "text-brand-800 font-semibold" : "text-muted",
-          )}
+          className={cn(ITEM, active ? "text-brand-800 font-semibold" : "text-muted")}
         >
           <span
             className={cn(
@@ -64,6 +64,9 @@ export function BottomNavView({
         {BOTTOM_ITEMS.start.map(link)}
         <li className="flex justify-center">{center}</li>
         {BOTTOM_ITEMS.end.map(link)}
+        <li>
+          <MoreSheet pathname={pathname} className={ITEM} />
+        </li>
       </ul>
     </nav>
   );
