@@ -4,6 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { formatDateTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { CheckButton, FormMessage, cn } from "@/components/ui";
+import type { ProjectInfo } from "@/features/projects";
 import type { TaskRow } from "@/types/database";
 import { parseChecklist } from "@/lib/planning";
 import { setNextTask, setTaskDone } from "../actions";
@@ -28,6 +29,8 @@ type Props = {
   assigneeName?: string;
   /** Assignable participants (shared items only). */
   members: { userId: string; name: string }[] | null;
+  /** 18: choosable projects (only when the item has more than "כללי"). */
+  projects?: ProjectInfo[] | null;
 };
 
 /** One task row on the item page: complete toggle, and the task itself (a click opens editing). */
@@ -41,6 +44,7 @@ export function TaskItem({
   weekStart,
   assigneeName,
   members,
+  projects = null,
 }: Props) {
   const [, startTransition] = useTransition();
   const [starring, startStar] = useTransition();
@@ -132,6 +136,7 @@ export function TaskItem({
           today={today}
           weekStart={weekStart}
           members={members}
+          projects={projects}
           canSetNext={!isNext}
           open={editing}
           onClose={() => setEditing(false)}

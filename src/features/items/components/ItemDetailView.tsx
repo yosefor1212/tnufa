@@ -12,6 +12,7 @@ import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
 import { HEADER_LINK, ItemHeader, ItemReportLink } from "./ItemHeader";
 import { scorecard } from "../scorecard";
+import { FocusControl } from "./FocusControl";
 import { GoalSection } from "./GoalSection";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
@@ -57,6 +58,7 @@ export function ItemDetailView({
   const canEdit = canDo(role, "editContent");
   const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName]));
   const score = scorecard(item).score;
+  const defaultProjectId = detail.projects.find((p) => p.is_default)?.id;
   const t = he.items.tabs;
 
   const tasks = (
@@ -73,6 +75,15 @@ export function ItemDetailView({
           today: todayIn(detail.profile.timezone),
           weekStart: detail.profile.week_start,
           canEdit,
+          projects: detail.projects.map((p) => ({
+            id: p.id,
+            name: p.name,
+            isDefault: p.is_default,
+            archived: Boolean(p.archived_at),
+            openCount: detail.tasks.filter(
+              (t) => t.status === "open" && (t.project_id ?? defaultProjectId) === p.id,
+            ).length,
+          })),
           members: members.map((m) => ({
             userId: m.userId,
             name:
@@ -92,6 +103,15 @@ export function ItemDetailView({
           <ItemStatusControls
             key={`${item.type}-${item.stage}-${item.is_paused}-${item.parked}`}
             item={item}
+          />
+        </Section>
+      ) : null}
+      {canEdit && !item.archived_at ? (
+        <Section title={he.stage1.focus.section}>
+          <FocusControl
+            key={`${item.focus_now}-${item.focus_until}`}
+            item={item}
+            inFocus={Boolean(detail.inFocus)}
           />
         </Section>
       ) : null}
@@ -182,10 +202,13 @@ export function ItemDetailView({
         isShared={members.length > 1}
         stuckDays={detail.isStuck ? detail.profile.stuck_days : null}
         withTypeAndStage={false}
+        inFocus={detail.inFocus}
       />
 
       {item.archived_at ? (
-        <p className="bg-wash rounded-xl px-3 py-2">{he.items.archivedNotice}</p>
+        <p className="bg-wash rounded-xl px-3 py-2">
+          {item.not_relevant_at ? he.stage1.notRelevant.notice : he.items.archivedNotice}
+        </p>
       ) : null}
       {detail.parking ? (
         <ParkingNotice

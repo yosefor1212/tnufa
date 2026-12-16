@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openFilters, openTab } from "./helpers";
 
 /* 12ג: tags on an item, a tag filter on the list, and a saved filter. Needs migration 0027. */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -29,6 +29,7 @@ test("tag an item, filter by the tag, save the filter", async ({ page }, info) =
 
   // Filter the list by the tag.
   await page.goto("/items");
+  await openFilters(page);
   await page.getByRole("combobox", { name: "תגית" }).selectOption({ label: `#${tag}` });
   await expect(page).toHaveURL(new RegExp(`tag=${encodeURIComponent(tag)}`));
   await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();

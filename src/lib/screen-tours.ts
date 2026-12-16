@@ -15,6 +15,7 @@ export const SCREEN_ANCHORS = {
   reports: ["page-header", "reports-period", "reports-body"],
   review: ["page-header", "review-week", "review-top3"],
   ranking: ["page-header", "ranking-list", "ranking-list"],
+  order: ["page-header", "order-list", "order-list"],
   settings: ["page-header", "settings-groups", "settings-groups"],
   subscription: ["page-header", "subscription-status", "subscription-cancel"],
 } as const satisfies Record<keyof typeof he.tours.screens, readonly string[]>;
@@ -29,6 +30,7 @@ export function screenOf(pathname: string | null): Screen | null {
   if (!pathname) return null;
   if (UUID.test(pathname)) return "item";
   const name = pathname.replace(/^\//, "").replace(/\/$/, "");
+  if (name === "items/order") return "order";
   return SCREENS.find((s) => s === name && s !== "item") ?? null;
 }
 

@@ -4,6 +4,7 @@ import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/features/auth";
 import { goalStatus } from "./goals";
 import { parkingStatus } from "./parking";
+import { isInFocus, sortByImportance } from "./importance";
 import { isStuck, lastCompletionByItem } from "./stuck";
 import type { ItemDetail, ItemListEntry, MemberInfo, ParkingInfo } from "./types";
 
@@ -99,8 +100,9 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
     (tasks ?? []).filter((t) => t.status === "open").map((t) => [t.id, t.title]),
   );
 
-  return items.map((item) => ({
+  const rows: ItemListEntry[] = items.map((item) => ({
     item,
+    inFocus: isInFocus(item, today),
     role: myRole.get(item.id) ?? "viewer",
     isShared: (memberCount.get(item.id) ?? 1) > 1,
     doneCount: counts.get(item.id)?.done ?? 0,
@@ -116,6 +118,7 @@ export async function listItems(archived: boolean): Promise<ItemListEntry[]> {
     stuckDays: profile.stuck_days,
     goal: goalStatus(item, today),
   }));
+  return archived ? rows : sortByImportance(rows, today);
 }
 
 /** Everything the item page needs, or null when it doesn't exist / no access. */
@@ -135,16 +138,23 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
   const { data: item } = await supabase.from("items").select("*").eq("id", itemId).maybeSingle();
   if (!item) return null;
 
-  const [{ data: memberRows }, { data: events }, { data: tasks }] = await Promise.all([
-    supabase.from("item_members").select("user_id, role").eq("item_id", itemId),
-    supabase
-      .from("item_events")
-      .select("*")
-      .eq("item_id", itemId)
-      .order("created_at", { ascending: false })
-      .limit(200),
-    supabase.from("tasks").select("*").eq("item_id", itemId).order("created_at"),
-  ]);
+  const [{ data: memberRows }, { data: events }, { data: tasks }, { data: projectRows }] =
+    await Promise.all([
+      supabase.from("item_members").select("user_id, role").eq("item_id", itemId),
+      supabase
+        .from("item_events")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabase.from("tasks").select("*").eq("item_id", itemId).order("created_at"),
+      supabase
+        .from("projects")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("position")
+        .order("created_at"),
+    ]);
   const taskIds = (tasks ?? []).map((t) => t.id);
   const { data: selections } = taskIds.length
     ? await supabase
@@ -192,5 +202,7 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     ),
     profile,
     parking: await parkingInfo(supabase, item, profile),
+    inFocus: isInFocus(item, todayIn(profile.timezone)),
+    projects: projectRows ?? [],
   };
 }

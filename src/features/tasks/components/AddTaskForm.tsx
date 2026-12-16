@@ -10,6 +10,7 @@ import {
   fieldClasses,
   useFormAction,
 } from "@/components/ui";
+import { ProjectSelect, type ProjectInfo } from "@/features/projects";
 import { addTask } from "../actions";
 import { KindField } from "./KindField";
 import { RecurrenceFields } from "./RecurrenceFields";
@@ -19,10 +20,12 @@ export function AddTaskForm({
   itemId,
   today,
   weekStart,
+  projects = null,
 }: {
   itemId: string;
   today: string;
   weekStart: number;
+  projects?: ProjectInfo[] | null;
 }) {
   const { state, pending, onSubmit, ref } = useFormAction(addTask.bind(null, itemId));
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,6 +75,9 @@ export function AddTaskForm({
           {he.planning.moreOptions}
         </summary>
         <div className="space-y-4 pt-2">
+          {projects && projects.length > 1 ? (
+            <ProjectSelect id="new-task-project" projects={projects} />
+          ) : null}
           <div className="space-y-1">
             <label htmlFor="new-task-due" className="block text-sm font-medium">
               {he.tasks.dueOptional}

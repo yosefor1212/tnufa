@@ -8,6 +8,7 @@ import { heFocus } from "./he-focus";
 import { heHabits } from "./he-habits";
 import { heTours } from "./he-tours";
 import { heDesignBoard } from "./he-design-board";
+import { heStage1 } from "./he-stage1";
 import { heShareApp } from "./he-share-app";
 import { heA11y } from "./he-a11y";
 import { heShare } from "./he-share";
@@ -431,6 +432,9 @@ export const he = {
       sortRecentShort: "עדכון אחרון",
       sortScoreShort: "ציון",
       tag: "תגית",
+      sheetButton: "סינון ומיון",
+      active: "סינונים פעילים",
+      remove: "הסרת סינון",
     },
     tags: {
       label: "תגיות",
@@ -1304,6 +1308,7 @@ export const he = {
   habits: heHabits,
   tours: heTours,
   designBoard: heDesignBoard,
+  stage1: heStage1,
   shareApp: heShareApp,
   share: heShare,
   legal: heLegal,

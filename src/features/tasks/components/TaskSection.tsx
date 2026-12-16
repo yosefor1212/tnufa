@@ -1,5 +1,7 @@
 import { he } from "@/lib/i18n/he";
+import { Disclosure } from "@/components/ui";
 import { compareTasks } from "@/lib/planning";
+import { ProjectsPanel, groupTasksByProject } from "@/features/projects";
 import type { ItemTasks } from "../types";
 import { AddTaskForm } from "./AddTaskForm";
 import { NextStepPanel } from "./NextStepPanel";
@@ -15,6 +17,27 @@ export function TaskSection({ data }: { data: ItemTasks }) {
   const next = tasks.find((t) => t.id === data.nextTaskId) ?? null;
   const today = new Set(data.todayTaskIds);
   const shared = data.members.length > 1;
+  const grouped = data.projects.length > 1;
+  const projectLabel = (p: { isDefault: boolean; name: string; archived: boolean }) =>
+    p.isDefault
+      ? he.stage1.projects.general
+      : p.archived
+        ? `${p.name} (${he.items.archived})`
+        : p.name;
+  const renderRow = (t: ItemTasks["tasks"][number]) => (
+    <TaskItem
+      key={taskKey(t)}
+      task={t}
+      isNext={t.id === data.nextTaskId}
+      canEdit={canEdit}
+      timeZone={timeZone}
+      today={data.today}
+      weekStart={data.weekStart}
+      assigneeName={assigneeName(t.assignee_id)}
+      members={shared ? data.members : null}
+      projects={grouped ? data.projects.filter((p) => !p.archived) : null}
+    />
+  );
   const assigneeName = (userId: string | null) =>
     !shared || !userId ? undefined : (whoDid(userId) ?? he.items.formerMember);
   function whoDid(userId: string | null) {
@@ -39,28 +62,31 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         <p className="text-muted">{he.tasks.empty}</p>
       )}
 
-      {open.length ? (
-        <ul aria-label={he.tasks.section}>
-          {open.map((t) => (
-            <TaskItem
-              key={taskKey(t)}
-              task={t}
-              isNext={t.id === data.nextTaskId}
-              canEdit={canEdit}
-              timeZone={timeZone}
-              today={data.today}
-              weekStart={data.weekStart}
-              assigneeName={assigneeName(t.assignee_id)}
-              members={shared ? data.members : null}
-            />
-          ))}
-        </ul>
+      {grouped ? (
+        groupTasksByProject(open, data.projects).map(({ project, tasks: list }) => (
+          <section key={project.id} aria-label={projectLabel(project)}>
+            <h3 className="text-ink mb-1 text-base font-semibold">
+              {projectLabel(project)}
+              <span className="text-muted ms-2 text-sm font-normal">
+                {he.stage1.projects.openTasks(list.length)}
+              </span>
+            </h3>
+            {list.length ? <ul aria-label={projectLabel(project)}>{list.map(renderRow)}</ul> : null}
+          </section>
+        ))
+      ) : open.length ? (
+        <ul aria-label={he.tasks.section}>{open.map(renderRow)}</ul>
       ) : null}
 
       {/* 17ו: under the open tasks; on a phone it stays at the bottom, above the bottom bar (not while "עוד אפשרויות" is open: then it would cover the list) */}
       {canEdit ? (
         <div className="bg-surface/95 sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 -mx-4 px-4 py-2 backdrop-blur has-[details[open]]:static md:static md:mx-0 md:p-0 md:backdrop-blur-none">
-          <AddTaskForm itemId={data.itemId} today={data.today} weekStart={data.weekStart} />
+          <AddTaskForm
+            itemId={data.itemId}
+            today={data.today}
+            weekStart={data.weekStart}
+            projects={grouped ? data.projects.filter((p) => !p.archived) : null}
+          />
         </div>
       ) : null}
 
@@ -85,6 +111,10 @@ export function TaskSection({ data }: { data: ItemTasks }) {
           </ul>
         </section>
       ) : null}
+
+      <Disclosure title={he.stage1.projects.section} count={data.projects.length}>
+        <ProjectsPanel itemId={data.itemId} projects={data.projects} canEdit={canEdit} />
+      </Disclosure>
     </div>
   );
 }

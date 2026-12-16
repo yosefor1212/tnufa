@@ -38,6 +38,12 @@ async function saveKind(taskId: string, fd: FormData, isNew: boolean) {
   await supabase.from("tasks").update({ kind }).eq("id", taskId);
 }
 
+/** 18: the chosen project (a database trigger checks it belongs to the task's item). */
+function projectField(fd: FormData): { project_id?: string } {
+  const id = String(fd.get("project_id") ?? "");
+  return /^[0-9a-f-]{36}$/i.test(id) ? { project_id: id } : {};
+}
+
 export async function addTask(
   itemId: string,
   _prev: TaskActionResult,
@@ -57,7 +63,7 @@ export async function addTask(
   const repeat = repeatFields(fd, "new", title, plan.fields, todayIn(profile.timezone));
   if ("error" in repeat) return { fieldErrors: { [repeat.field]: repeat.error } };
   const supabase = await createClient();
-  const base = { item_id: itemId, title, due_on: due || null };
+  const base = { item_id: itemId, title, due_on: due || null, ...projectField(fd) };
   if (repeat.rule) {
     // A repeating task must keep its rule: no silent fallback without it.
     const { data, error } = await supabase
@@ -107,7 +113,7 @@ export async function updateTask(taskId: string, fd: FormData): Promise<TaskActi
   const plan = parsePlanFields(fd);
   if ("error" in plan) return { error: plan.error };
   const supabase = await createClient();
-  const base: Record<string, unknown> = { title, due_on: due || null };
+  const base: Record<string, unknown> = { title, due_on: due || null, ...projectField(fd) };
   // Repeat (11a): "only this" leaves the rule; "this and all that follow" (or a new rule) replaces it.
   const { data: current } = await supabase.from("tasks").select("*").eq("id", taskId).maybeSingle();
   const existing = parseRecurrence(current?.recurrence);

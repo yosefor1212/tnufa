@@ -1,4 +1,5 @@
 import type { FormResult } from "@/lib/forms";
+import type { ProjectInfo } from "@/features/projects";
 import type { TaskRow } from "@/types/database";
 
 export type TaskActionResult = FormResult | undefined;
@@ -20,4 +21,6 @@ export type ItemTasks = {
   canEdit: boolean;
   /** Participants who can be assigned. Assignees are shown only when there is more than one. */
   members: { userId: string; name: string }[];
+  /** 18: the item's projects ("כללי" first, always there). */
+  projects: ProjectInfo[];
 };

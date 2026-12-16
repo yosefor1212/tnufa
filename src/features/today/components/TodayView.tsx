@@ -4,12 +4,13 @@ import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { urgencyRank } from "@/lib/planning";
 import { EmptyState, buttonClasses, cn } from "@/components/ui";
-import { ChevronIcon } from "@/components/ui/icons";
+import { CalendarIcon, ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { InstallBanner } from "@/features/pwa";
 import type { TodayData } from "../types";
 import { isMineOrUnassigned, pickTip } from "../logic";
 import { groupByDayPart } from "../day-view";
+import { TILE } from "../tile";
 import { nextUp } from "../next-up";
 import { NextUpCard } from "./NextUpCard";
 import { Confetti } from "./Confetti";
@@ -49,7 +50,8 @@ export function TodayView({
   ) : null;
   const planButton =
     open.length || picker.length ? (
-      <Link href="/today/plan" className={buttonClasses("secondary")}>
+      <Link href="/today/plan" className={buttonClasses("secondary", TILE)}>
+        <CalendarIcon className="size-5 sm:hidden" aria-hidden="true" />
         {he.planning.planner.open}
       </Link>
     ) : null;
@@ -72,12 +74,12 @@ export function TodayView({
             {planButton}
             {/* 17י: on a phone it goes to the next row, so "איך זה עובד?", "סדר לי את היום" and the menu share one */}
             {nothingSelected || !addButton ? null : (
-              <div className="max-sm:order-1">{addButton}</div>
+              <div className="max-sm:order-1 max-sm:basis-full">{addButton}</div>
             )}
             {/* open on a phone: the menu takes its own row, so it never sticks out of the screen */}
             <div
               className={cn(
-                "max-sm:has-[details[open]]:basis-full",
+                "max-sm:flex-1 max-sm:has-[details[open]]:basis-full",
                 nothingSelected && "md:hidden",
               )}
             >

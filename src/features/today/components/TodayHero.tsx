@@ -3,6 +3,7 @@ import { he } from "@/lib/i18n/he";
 import { Explain, ProgressRing, ScreenTourButton } from "@/components/ui";
 import type { TodayData } from "../types";
 import { progressSentence } from "../day-view";
+import { TILE } from "../tile";
 
 /**
  * Greeting, date and streak; the dark progress card with the lime ring (9e). On mobile (17ו) one
@@ -78,7 +79,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
         </div>
       </section>
       <div className="flex flex-wrap gap-2 print:hidden" data-tour="today-actions">
-        <ScreenTourButton />
+        <ScreenTourButton className={TILE} />
         {actions}
       </div>
     </header>

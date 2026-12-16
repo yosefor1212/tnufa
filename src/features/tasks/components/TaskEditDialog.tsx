@@ -12,6 +12,7 @@ import {
   buttonClasses,
   showToast,
 } from "@/components/ui";
+import { ProjectSelect, type ProjectInfo } from "@/features/projects";
 import type { TaskRow } from "@/types/database";
 import { deleteTask, setNextTask, setTaskAssignee, updateTask } from "../actions";
 import type { TaskActionResult } from "../types";
@@ -27,6 +28,8 @@ export type TaskEditProps = {
   weekStart: number;
   /** Assignable participants (shared items only). */
   members?: { userId: string; name: string }[] | null;
+  /** 18: choosable projects (only when the item has more than "כללי"). */
+  projects?: ProjectInfo[] | null;
   /** Offer "set as next step" (item page, when it isn't already). */
   canSetNext?: boolean;
 };
@@ -41,6 +44,7 @@ export function TaskEditDialog({
   today,
   weekStart,
   members = null,
+  projects = null,
   canSetNext = false,
   open,
   onClose,
@@ -53,6 +57,7 @@ export function TaskEditDialog({
           today={today}
           weekStart={weekStart}
           members={members}
+          projects={projects}
           canSetNext={canSetNext}
           onClose={onClose}
         />
@@ -66,6 +71,7 @@ function TaskEditForm({
   today,
   weekStart,
   members,
+  projects = null,
   canSetNext,
   onClose,
 }: TaskEditProps & { onClose: () => void }) {
@@ -112,6 +118,9 @@ function TaskEditForm({
           autoFocus
           error={result?.fieldErrors?.[`task-title-${task.id}`]}
         />
+        {projects && projects.length > 1 ? (
+          <ProjectSelect id={`project-${task.id}`} projects={projects} value={task.project_id} />
+        ) : null}
         <div className="space-y-1">
           <label htmlFor={`due-${task.id}`} className="block text-sm font-medium">
             {he.tasks.dueLabel}

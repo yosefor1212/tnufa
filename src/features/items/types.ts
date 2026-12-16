@@ -8,6 +8,7 @@ import type {
   ItemType,
   MemberRole,
   ProfileRow,
+  ProjectRow,
   TaskRow,
 } from "@/types/database";
 
@@ -23,6 +24,8 @@ export type ItemListEntry = {
   /** The user's "stuck" threshold in days. */
   stuckDays: number;
   goal: GoalStatus | null;
+  /** 18: in focus now (and its end date has not passed). */
+  inFocus?: boolean;
 };
 
 export type ItemFilters = {
@@ -55,6 +58,10 @@ export type ItemDetail = {
   profile: ProfileRow;
   /** Set while the item is parked: when it can be activated, and the active-items limit. */
   parking: ParkingInfo | null;
+  /** 18: in focus now (and its end date has not passed). */
+  inFocus?: boolean;
+  /** 18: the item's projects (the default "כללי" first). */
+  projects: ProjectRow[];
 };
 
 export type ParkingInfo = {

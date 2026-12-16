@@ -16,6 +16,7 @@ const SCREENS = [
   "/reports",
   "/review",
   "/ranking",
+  "/items/order",
   "/settings",
   "/subscription",
 ];

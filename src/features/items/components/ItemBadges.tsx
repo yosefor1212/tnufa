@@ -17,6 +17,7 @@ export function ItemBadges({
   isShared,
   stuckDays,
   withTypeAndStage = true,
+  inFocus = false,
 }: {
   item: ItemRow;
   isShared: boolean;
@@ -24,9 +25,16 @@ export function ItemBadges({
   stuckDays?: number | null;
   /** 17ז: the item page shows type and stage in its header already, so not again here. */
   withTypeAndStage?: boolean;
+  /** 18: "בפוקוס עכשיו". */
+  inFocus?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
+      {inFocus ? (
+        <span className={cn(pill, "text-ink ring-brand-700 font-semibold ring-2 ring-inset")}>
+          <span aria-hidden="true">◎</span> {he.stage1.focus.badge}
+        </span>
+      ) : null}
       {withTypeAndStage ? (
         <span className={cn(pill, "border-line text-ink border bg-white")}>
           {he.items.types[item.type]}
@@ -53,7 +61,9 @@ export function ItemBadges({
         </span>
       ) : null}
       {item.archived_at ? (
-        <span className={cn(pill, "bg-line text-muted")}>{he.items.archived}</span>
+        <span className={cn(pill, "bg-line text-muted")}>
+          {item.not_relevant_at ? he.stage1.notRelevant.badge : he.items.archived}
+        </span>
       ) : null}
       {isShared ? (
         <span className={cn(pill, "bg-wash text-ink")} title={he.items.sharedLabel}>

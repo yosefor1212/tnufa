@@ -86,3 +86,15 @@ export async function openSection(page: Page, title = "היסטוריה") {
   if ((await button.getAttribute("aria-expanded")) === "false") await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
 }
+
+/** 18: on a phone the list filters sit in a sheet behind "סינון ומיון"; on a wide screen they are inline. */
+export async function openFilters(page: Page) {
+  const button = page.getByRole("button", { name: /^סינון ומיון/ });
+  if ((page.viewportSize()?.width ?? 1024) >= 768) return;
+  await expect(button).toBeVisible();
+  // The click can land before hydration; retry until the sheet is really open.
+  await expect(async () => {
+    if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+}

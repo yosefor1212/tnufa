@@ -18,6 +18,7 @@ const SCREENS = [
   "/today/plan",
   "/items",
   "/items/board",
+  "/items/order",
   "/ranking",
   "/calendar",
   "/focus",

@@ -35,25 +35,27 @@ export function ItemsView({
     (e) => (e.role === "owner" || e.role === "editor") && isActiveItem(e.item),
   ).length;
   const filtered = hasActiveFilters(filters);
+  const linkClass =
+    "text-ink inline-flex min-h-11 min-w-11 justify-center items-center text-sm font-medium underline underline-offset-4";
   const archiveToggle = (
-    <div className="flex flex-wrap gap-2">
+    <nav aria-label={he.stage1.links.label} className="flex flex-wrap gap-x-4">
       {filters.archive ? null : (
         <>
-          <Link href="/items/board" className={buttonClasses("secondary")}>
-            {he.board.link}
+          <Link href="/items/board" className={linkClass}>
+            {he.stage1.links.board}
           </Link>
-          <Link href="/ranking" className={buttonClasses("secondary")}>
-            {he.ranking.link}
+          <Link href="/ranking" className={linkClass}>
+            {he.stage1.links.ranking}
+          </Link>
+          <Link href="/items/order" className={linkClass}>
+            {he.stage1.links.order}
           </Link>
         </>
       )}
-      <Link
-        href={filters.archive ? "/items" : "/items?view=archive"}
-        className={buttonClasses("secondary")}
-      >
-        {filters.archive ? he.items.showMain : he.items.showArchive}
+      <Link href={filters.archive ? "/items" : "/items?view=archive"} className={linkClass}>
+        {filters.archive ? he.items.showMain : he.stage1.links.archive}
       </Link>
-    </div>
+    </nav>
   );
 
   return (

@@ -135,7 +135,7 @@ export async function setItemPaused(itemId: string, paused: boolean): Promise<Ac
 }
 
 export async function setItemArchived(itemId: string, archived: boolean): Promise<ActionResult> {
-  const patch = { archived_at: archived ? new Date().toISOString() : null };
+  const patch = { archived_at: archived ? new Date().toISOString() : null, not_relevant_at: null };
   return (!archived && (await activeLimitBlocks(itemId, patch))) || updateItem(itemId, patch);
 }
 

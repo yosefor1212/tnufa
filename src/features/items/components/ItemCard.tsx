@@ -29,6 +29,7 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
             item={item}
             isShared={isShared}
             stuckDays={entry.isStuck ? entry.stuckDays : null}
+            inFocus={entry.inFocus}
           />
         </div>
         {item.tags?.length ? <TagList tags={item.tags} className="mt-2" /> : null}
