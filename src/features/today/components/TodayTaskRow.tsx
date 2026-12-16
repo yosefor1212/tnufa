@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
-import { formatDate, formatShortDate, isOverdue } from "@/lib/dates";
+import { addDays, formatDate, formatShortDate, isOverdue } from "@/lib/dates";
 import { haptic } from "@/lib/haptic";
 import { he } from "@/lib/i18n/he";
 import { CheckButton, FormMessage, cn, showToast } from "@/components/ui";
@@ -127,7 +127,10 @@ export function TodayTaskRow({
             ) : null}
             {!done && entry.selectedOn < today ? (
               <span className="text-amber-800">
-                {t.selectedOn(formatShortDate(entry.selectedOn))}
+                {t.selectedOn(
+                  formatShortDate(entry.selectedOn),
+                  entry.selectedOn === addDays(today, -1),
+                )}
               </span>
             ) : null}
           </p>

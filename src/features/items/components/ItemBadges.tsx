@@ -16,18 +16,23 @@ export function ItemBadges({
   item,
   isShared,
   stuckDays,
+  withTypeAndStage = true,
 }: {
   item: ItemRow;
   isShared: boolean;
   /** Set when the item is stuck: the user's threshold, for the tooltip. */
   stuckDays?: number | null;
+  /** 17ז: the item page shows type and stage in its header already, so not again here. */
+  withTypeAndStage?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className={cn(pill, "border-line text-ink border bg-white")}>
-        {he.items.types[item.type]}
-      </span>
-      {item.is_paused ? (
+      {withTypeAndStage ? (
+        <span className={cn(pill, "border-line text-ink border bg-white")}>
+          {he.items.types[item.type]}
+        </span>
+      ) : null}
+      {!withTypeAndStage ? null : item.is_paused ? (
         <span className={cn(pill, "bg-orange-50 text-orange-800")}>
           {he.items.paused} · {he.items.stagePrefix} {he.items.stages[item.stage]}
         </span>

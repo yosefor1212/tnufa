@@ -158,6 +158,7 @@ export function ItemDetailView({ detail }: { detail: ItemDetail }) {
         item={item}
         isShared={members.length > 1}
         stuckDays={detail.isStuck ? detail.profile.stuck_days : null}
+        withTypeAndStage={false}
       />
 
       {item.archived_at ? (

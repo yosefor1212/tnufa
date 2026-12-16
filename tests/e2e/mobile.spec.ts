@@ -130,7 +130,7 @@ test("today on a phone: swipe to done and undo, long press for every action", as
   await createIdea(page, `החלקה ${stamp}`);
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill(title);
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
-  await page.getByRole("combobox", { name: "בחירת צעד הבא" }).selectOption({ label: title });
+  await page.getByRole("button", { name: `הצעד הבא: לקבוע את "${title}"` }).click();
   await page.getByRole("button", { name: "הוסף להיום" }).click();
   await expect(page.getByText("נמצאת ברשימת היום")).toBeVisible();
   const itemUrl = page.url();

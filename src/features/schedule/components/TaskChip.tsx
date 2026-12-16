@@ -31,27 +31,33 @@ export function TaskChip({
   const s = he.schedule;
   const p = he.planning;
   const draggable = task.canEdit && !task.done;
+  // 17ז: the whole chip is the "העברה" button (no extra button on every task); a mouse drags it
+  const Root = draggable ? "button" : "div";
   return (
-    <div
+    <Root
       {...pointer}
+      {...(draggable ? { type: "button" as const, onClick: onMoveClick } : {})}
       style={style}
       data-task-id={task.id}
       className={cn(
-        "bg-brand-50 border-line flex min-w-0 items-start gap-1 overflow-hidden rounded-lg border border-s-4 py-0.5 ps-2 pe-0.5 text-sm",
+        "bg-brand-50 border-line flex min-h-11 w-full min-w-0 items-start gap-1 overflow-hidden rounded-lg border border-s-4 py-0.5 ps-2 pe-1 text-start text-sm",
+        draggable &&
+          "hover:border-brand-700 focus-visible:outline-brand-700 focus-visible:outline-2 focus-visible:outline-offset-1",
         task.urgency ? TONE[task.urgency] : "border-s-brand-700",
         draggable && "cursor-grab select-none md:touch-none",
         task.done && "bg-white",
         className,
       )}
     >
-      <div className="min-w-0 flex-1">
-        <p className={cn("truncate font-medium", task.done && "line-through")}>
+      <span className="block min-w-0 flex-1">
+        {draggable ? <span className="sr-only">{s.move}: </span> : null}
+        <span className={cn("block truncate font-medium", task.done && "line-through")}>
           {task.kind !== "task" ? (
             <span aria-hidden="true">{p.kind.symbol[task.kind]} </span>
           ) : null}
           {task.title}
-        </p>
-        <p className="text-muted truncate text-xs">
+        </span>
+        <span className="text-muted block truncate text-xs">
           {task.at ? (
             <>
               <bdi dir="ltr">{task.at}</bdi> ·{" "}
@@ -59,18 +65,8 @@ export function TaskChip({
           ) : null}
           {task.urgency ? `${p.urgency[task.urgency]} · ` : null}
           {task.itemName}
-        </p>
-      </div>
-      {draggable ? (
-        <button
-          type="button"
-          onClick={onMoveClick}
-          aria-label={s.moveLabel(task.title)}
-          className="text-brand-800 min-h-11 min-w-11 shrink-0 self-center rounded-md px-2 text-xs font-semibold underline-offset-2 hover:bg-white hover:underline"
-        >
-          {s.move}
-        </button>
-      ) : null}
-    </div>
+        </span>
+      </span>
+    </Root>
   );
 }

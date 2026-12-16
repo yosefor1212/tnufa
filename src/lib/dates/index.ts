@@ -79,6 +79,14 @@ export function formatLongDate(date: LocalDate): string {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** "יום שני" (17ז: week calendar headers, in words). */
+export function formatWeekday(date: LocalDate): string {
+  const { y, m, d } = parseLocal(date);
+  return new Intl.DateTimeFormat("he-IL", { weekday: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
 /** "יום ב׳" */
 export function formatWeekdayShort(date: LocalDate): string {
   const { y, m, d } = parseLocal(date);

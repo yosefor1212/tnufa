@@ -46,6 +46,7 @@ export const heBilling = {
     saving: (percent: number) => `חיסכון של ${percent}%`,
     vatNote: 'כל המחירים בשקלים וכוללים מע"מ.',
     soon: "בקרוב",
+    founderHere: "את/ה במעמד מייסד: הכל כבר פתוח לך, בחינם",
     soonNote: "התשלום עוד לא פתוח. כשייפתח, נעדכן כאן.",
     current: "התוכנית שלך",
     trialNote: "בהרשמה אפשר לקבל חודש פרו מלא חינם.",
@@ -64,6 +65,8 @@ export const heBilling = {
   subscription: {
     title: "המנוי שלי",
     planLabel: "התוכנית שלך",
+    statusTitle: "המצב שלי",
+    founderHeadline: "מייסד/ת: הכל פתוח, בחינם",
     founder: "יש לך סטטוס מייסד/ת: כל האפשרויות פתוחות, בלי תשלום. תודה שהיית כאן מההתחלה!",
     trial: (date: string) => `חודש פרו חינם עד ${date}. אחרי זה חוזרים לתוכנית החינמית, בלי חיוב.`,
     billingOff: "התשלומים עוד לא פתוחים, ולכן אין כרגע מגבלות על אף תוכנית.",

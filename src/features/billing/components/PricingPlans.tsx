@@ -32,6 +32,7 @@ export function PricingPlans({ plans, current }: { plans: PlanRow[]; current: st
                 value={p}
                 checked={period === p}
                 onChange={() => setPeriod(p)}
+                aria-label={t[p]}
                 className="sr-only"
               />
               {t[p]}
@@ -42,7 +43,12 @@ export function PricingPlans({ plans, current }: { plans: PlanRow[]; current: st
       <ul className="grid gap-4 md:grid-cols-3">
         {plans.map((plan) => (
           <li key={plan.id}>
-            <PlanCard plan={plan} period={period} isCurrent={plan.id === current} />
+            <PlanCard
+              plan={plan}
+              period={period}
+              isCurrent={plan.id === current}
+              founder={current === "founder"}
+            />
           </li>
         ))}
       </ul>
@@ -55,10 +61,13 @@ function PlanCard({
   plan,
   period,
   isCurrent,
+  founder,
 }: {
   plan: PlanRow;
   period: Period;
   isCurrent: boolean;
+  /** 17ז: a founder has everything already: no "בקרוב" button. */
+  founder: boolean;
 }) {
   const t = he.billing.pricing;
   const monthly = plan.monthly_price_agorot ?? 0;
@@ -97,7 +106,9 @@ function PlanCard({
           <li key={f}>{f}</li>
         ))}
       </ul>
-      {!isFree ? (
+      {!isFree && founder ? (
+        <p className="bg-brand-50 text-brand-800 rounded-2xl p-3 font-medium">{t.founderHere}</p>
+      ) : !isFree ? (
         <>
           <Button disabled aria-describedby={`soon-${plan.id}`} className="w-full">
             {t.soon}

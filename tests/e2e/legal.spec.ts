@@ -31,3 +31,11 @@ test("accessibility statement, privacy and terms", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "תנאי שימוש", level: 1 })).toBeVisible();
   await expect(page.getByRole("note")).toContainText("טיוטה");
 });
+
+/* 17ז: an unknown address gets a Hebrew 404 in Tnufa's look, with a way back. */
+test("404 in Hebrew", async ({ page }) => {
+  const res = await page.goto("/legal/no-such-page");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "העמוד לא נמצא", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "חזרה להיום" })).toHaveAttribute("href", "/today");
+});

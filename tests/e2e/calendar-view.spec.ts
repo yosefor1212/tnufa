@@ -55,7 +55,9 @@ test("calendar: drag, move with the button, week and list", async ({ page }, inf
 
   // the button: to tomorrow, 09:30
   // (the free text keeps the item's name in the title)
-  await chip.getByRole("button", { name: /^העברה: / }).click();
+  // 17ז: the whole task is the "העברה" button
+  await expect(chip).toHaveAccessibleName(/^העברה: /);
+  await chip.click();
   const dialog = page.getByRole("dialog", { name: /^העברת / });
   const tomorrow = await dialog
     .getByLabel("יום")
@@ -84,11 +86,7 @@ test("calendar: drag, move with the button, week and list", async ({ page }, inf
   // a task without a day, from the tray, with the button
   await page.getByRole("main").getByRole("link", { name: "היום", exact: true }).click();
   const tray = page.getByRole("region", { name: /משימות בלי יום/ });
-  await tray
-    .locator("[data-task-id]")
-    .filter({ hasText: loose })
-    .getByRole("button", { name: /^העברה: / })
-    .click();
+  await tray.locator("[data-task-id]").filter({ hasText: loose }).click();
   await page.getByRole("dialog").getByLabel("שעה (לא חובה)").fill("16:00");
   await page.getByRole("dialog").getByRole("button", { name: "העברה" }).click();
   await expect(

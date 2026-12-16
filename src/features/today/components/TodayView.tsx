@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { urgencyRank } from "@/lib/planning";
-import { EmptyState, buttonClasses } from "@/components/ui";
+import { EmptyState, buttonClasses, cn } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { InstallBanner } from "@/features/pwa";
@@ -67,7 +67,13 @@ export function TodayView({
           <>
             {planButton}
             {nothingSelected ? null : addButton}
-            <div className={nothingSelected ? "md:hidden" : undefined}>
+            {/* open on a phone: the menu takes its own row, so it never sticks out of the screen */}
+            <div
+              className={cn(
+                "max-sm:has-[details[open]]:basis-full",
+                nothingSelected && "md:hidden",
+              )}
+            >
               <TodayMoreMenu csvHref="/export/today" printable={!nothingSelected} />
             </div>
           </>

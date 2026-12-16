@@ -19,26 +19,31 @@ export async function SubscriptionView() {
     <>
       <PageHeader title={t.title} />
       <div className="space-y-6">
+        {/* 17ז: my status first: the plan in words, the free month, and what I use */}
         <Card className="space-y-3">
-          <h2 className="text-lg font-semibold">{t.planLabel}</h2>
-          <p className="text-2xl font-bold">{billing.planName}</p>
+          <h2 id="status-title" className="text-lg font-semibold">
+            {t.statusTitle}
+          </h2>
+          <p className="text-2xl font-bold">
+            {billing.plan === "founder" ? t.founderHeadline : billing.planName}
+          </p>
           {billing.plan === "founder" ? <p>{t.founder}</p> : null}
           {billing.trialEndsAt ? (
             <p className="bg-brand-50 text-brand-800 rounded-2xl p-3">
               {t.trial(formatDate(toLocalDate(billing.trialEndsAt, profile.timezone)))}
             </p>
           ) : null}
+          <div>
+            <h3 className="font-semibold">{t.usageLegend}</h3>
+            <ul className="list-disc space-y-1 ps-5">
+              <li>{t.activeItems(billing.activeCount, billing.limits.maxActiveItems)}</li>
+              <li>{t.members(billing.limits.maxMembers)}</li>
+            </ul>
+          </div>
           {!billing.billingOn ? <p className="text-muted">{t.billingOff}</p> : null}
           <Link href="/pricing" className={link}>
             {t.seePlans}
           </Link>
-        </Card>
-        <Card className="space-y-2">
-          <h2 className="text-lg font-semibold">{t.usageLegend}</h2>
-          <ul className="list-disc space-y-1 ps-5">
-            <li>{t.activeItems(billing.activeCount, billing.limits.maxActiveItems)}</li>
-            <li>{t.members(billing.limits.maxMembers)}</li>
-          </ul>
         </Card>
         <Card className="space-y-2">
           <h2 className="text-lg font-semibold">{t.paymentsSection}</h2>

@@ -25,7 +25,6 @@ export function TaskSection({ data }: { data: ItemTasks }) {
     <div className="space-y-4">
       <NextStepPanel
         key={`${data.nextTaskId}-${next?.status}`}
-        itemId={data.itemId}
         next={next}
         openTasks={open}
         inToday={next ? today.has(next.id) : false}

@@ -40,6 +40,7 @@ const PUBLIC = [
   "/legal/privacy",
   "/legal/terms",
   "/legal/accessibility",
+  "/legal/no-such-page",
   "/pricing",
   "/unsubscribe?t=00000000-0000-4000-8000-000000000000&c=email",
 ];

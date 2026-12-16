@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { formatShortDate, formatWeekdayShort, minutesToTime } from "@/lib/dates";
+import { formatShortDate, formatWeekday, formatWeekdayShort, minutesToTime } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { cn } from "@/components/ui";
 import { dropTime, layoutDay } from "@/lib/planning";
@@ -54,12 +54,14 @@ export function CalendarGrid({
   const s = he.schedule;
   const [drag, setDrag] = useState<Drag | null>(null);
   const start = useRef<{ x: number; y: number; task: ScheduleTask } | null>(null);
+  const dragged = useRef(false);
   const hours = Array.from({ length: (gridEnd - gridStart) / 60 }, (_, i) => gridStart + i * 60);
 
   const onPointerDown = (e: ReactPointerEvent, task: ScheduleTask) => {
     // 17ו: dragging is for a mouse; on a phone the "העברה" button moves a task (a finger scrolls)
     if (e.pointerType !== "mouse" || e.button !== 0 || !task.canEdit || task.done) return;
-    if ((e.target as HTMLElement).closest("button, a")) return;
+    const hit = (e.target as HTMLElement).closest("button, a");
+    if (hit && hit !== e.currentTarget) return;
     start.current = { x: e.clientX, y: e.clientY, task };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
@@ -78,6 +80,11 @@ export function CalendarGrid({
     const d = drag;
     start.current = null;
     setDrag(null);
+    // the click that ends a drag is not a "העברה" click
+    if (d) {
+      dragged.current = true;
+      setTimeout(() => (dragged.current = false), 0);
+    }
     if (d?.target && (d.target.date !== d.task.date || d.target.time !== d.task.at)) {
       onDrop(d.task, d.target);
     }
@@ -95,7 +102,7 @@ export function CalendarGrid({
         start.current = null;
         setDrag(null);
       }}
-      onMoveClick={() => onMoveClick(task)}
+      onMoveClick={() => !dragged.current && onMoveClick(task)}
     />
   );
 
@@ -105,7 +112,7 @@ export function CalendarGrid({
         <div
           className="grid"
           style={{
-            gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(${days.length > 1 ? "7.5rem" : "0"}, 1fr))`,
+            gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(${days.length > 1 ? "5.75rem" : "0"}, 1fr))`,
           }}
         >
           {/* header row */}
@@ -123,7 +130,7 @@ export function CalendarGrid({
                 aria-current={d === today ? "date" : undefined}
                 className="inline-flex min-h-11 min-w-11 flex-col items-center justify-center px-1 font-semibold"
               >
-                <span>{formatWeekdayShort(d)}</span>
+                <span className="leading-tight text-balance">{formatWeekday(d)}</span>
                 <bdi dir="ltr" className="text-muted text-sm font-normal">
                   {formatShortDate(d)}
                 </bdi>

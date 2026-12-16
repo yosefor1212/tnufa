@@ -31,7 +31,8 @@ test("my subscription: plan, usage, cancelling explained", async ({ page }) => {
   await page.goto("/settings");
   await page.getByRole("link", { name: "המנוי שלי" }).click();
   await expect(page.getByRole("heading", { name: "המנוי שלי", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "התוכנית שלך" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "המצב שלי" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "שימוש", level: 3 })).toBeVisible();
   await expect(page.getByText(/^\d+ (מתוך \d+ )?פריטים פעילים/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "ביטול מנוי" })).toBeVisible();
   await page.getByRole("link", { name: "לתוכניות ומחירים" }).click();

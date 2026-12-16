@@ -6,7 +6,7 @@ import { he } from "@/lib/i18n/he";
 import { CheckButton, FormMessage, cn } from "@/components/ui";
 import type { TaskRow } from "@/types/database";
 import { parseChecklist } from "@/lib/planning";
-import { setTaskDone } from "../actions";
+import { setNextTask, setTaskDone } from "../actions";
 import type { TaskActionResult } from "../types";
 import { DueLine } from "./DueLine";
 import { TaskChecklist } from "./TaskChecklist";
@@ -43,6 +43,7 @@ export function TaskItem({
   members,
 }: Props) {
   const [, startTransition] = useTransition();
+  const [starring, startStar] = useTransition();
   const [done, setDoneOptimistic] = useOptimistic(task.status === "done");
   const [editing, setEditing] = useState(false);
   const [result, setResult] = useState<TaskActionResult>();
@@ -56,14 +57,7 @@ export function TaskItem({
 
   const body = (
     <>
-      <p className={cn("break-words", done && "text-muted line-through")}>
-        {task.title}
-        {isNext && !done ? (
-          <span className="bg-brand-50 text-brand-800 ms-2 inline-block rounded-full px-2 text-sm no-underline">
-            {he.tasks.isNext}
-          </span>
-        ) : null}
-      </p>
+      <p className={cn("break-words", done && "text-muted line-through")}>{task.title}</p>
       {!done ? <TaskMeta task={task} today={today} showChecklist={false} /> : null}
       {task.due_on && !done ? <DueLine dueOn={task.due_on} timeZone={timeZone} /> : null}
       {assigneeName && !done ? (
@@ -109,6 +103,28 @@ export function TaskItem({
             />
           ) : null}
         </div>
+        {canEdit && !done ? (
+          <button
+            type="button"
+            aria-pressed={isNext}
+            aria-label={he.tasks.starLabel(task.title, isNext)}
+            disabled={starring}
+            onClick={() =>
+              startStar(async () =>
+                setResult(await setNextTask(task.item_id, isNext ? null : task.id)),
+              )
+            }
+            className={cn(
+              "focus-visible:outline-brand-700 flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-lg px-1 text-xs focus-visible:outline-2",
+              isNext ? "text-amber-700" : "text-muted hover:text-ink",
+            )}
+          >
+            <span aria-hidden="true" className="text-xl leading-none">
+              {isNext ? "★" : "☆"}
+            </span>
+            {he.tasks.starShort}
+          </button>
+        ) : null}
       </div>
       {canEdit ? (
         <TaskEditDialog

@@ -29,7 +29,10 @@ test("tasks and the today list", async ({ page }, info) => {
   await expect(page.getByText("0 מתוך 2 הושלמו").filter({ visible: true })).toBeVisible();
 
   // choose the next step and add it to today from the item page
-  await page.getByRole("combobox", { name: "בחירת צעד הבא" }).selectOption({ label: first });
+  await page.getByRole("button", { name: `הצעד הבא: לקבוע את "${first}"` }).click();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`^הצעד הבא: "${first}"`) }),
+  ).toHaveAttribute("aria-pressed", "true");
   await openSection(page);
   await expect(page.getByText(`בחירת הצעד הבא: "${first}"`)).toBeVisible();
   await openTab(page, "משימות");

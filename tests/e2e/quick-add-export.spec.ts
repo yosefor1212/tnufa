@@ -40,7 +40,7 @@ test("quick add and CSV export", async ({ page }, info) => {
   await expect(page.getByRole("checkbox", { name: `סימון "${task}" כהושלמה` })).toBeVisible();
 
   // put it on today and export today's list as CSV
-  await page.getByRole("combobox", { name: "בחירת צעד הבא" }).selectOption({ label: task });
+  await page.getByRole("button", { name: `הצעד הבא: לקבוע את "${task}"` }).click();
   await page.getByRole("button", { name: "הוסף להיום" }).click();
   await expect(page.getByText("נמצאת ברשימת היום")).toBeVisible();
   const itemUrl = page.url();

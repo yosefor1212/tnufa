@@ -22,7 +22,7 @@ export function TodayMoreMenu({ csvHref, printable }: { csvHref: string; printab
         <MoreIcon className="size-5" />
         {m.title}
       </summary>
-      <div className="border-line z-30 mt-2 w-56 max-w-[calc(100vw-2rem)] space-y-1 rounded-2xl border bg-white p-2 shadow-lg sm:absolute sm:start-0">
+      <div className="border-line z-30 mt-2 w-full space-y-1 rounded-2xl border bg-white p-2 shadow-lg sm:absolute sm:start-0 sm:w-56">
         {printable ? (
           <>
             <button type="button" className={ITEM} onClick={() => window.print()}>

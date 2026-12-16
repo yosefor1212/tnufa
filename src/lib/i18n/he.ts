@@ -150,7 +150,9 @@ export const he = {
     doneSection: "הושלמו היום",
     allDoneTitle: "כל המשימות של היום הושלמו",
     allDoneBody: "כל הכבוד! אפשר להוסיף עוד משימות, או לסיים להיום.",
-    selectedOn: (date: string) => `נבחרה ב־${date}`,
+    /** 17ז: a task carried over from an earlier day. */
+    selectedOn: (date: string, yesterday: boolean) =>
+      yesterday ? "נשארה מאתמול" : `נשארה מ־${date}`,
     overdueTitle: (n: number) =>
       n === 1 ? "משימה אחת עברה את תאריך היעד" : `${n} משימות עברו את תאריך היעד`,
     overdueBody: "אפשר להוסיף אותן להיום, לקבוע תאריך חדש, או לוותר עליהן.",
@@ -190,7 +192,7 @@ export const he = {
         night: "לילה טוב",
       },
       hello: (greeting: string, name: string) => (name ? `${greeting}, ${name}` : greeting),
-      streak: (days: number) => (days === 1 ? "רצף של יום אחד" : `רצף ${days} ימים`),
+      streak: (days: number) => `יום ${days} ברצף שבו השלמת משימה`,
       ring: (done: number, total: number) => `${done} מתוך ${total} הושלמו`,
       progress: {
         none: "עוד אין משימות להיום. בוחרים כמה וזה מתחיל לזוז.",
@@ -287,6 +289,11 @@ export const he = {
     noNextStep: "עוד לא נבחר צעד הבא.",
     chooseNext: "בחירת צעד הבא",
     chooseNextPlaceholder: "בחרו משימה פתוחה",
+    /** 17ז: the star next to each open task. */
+    starShort: "הצעד הבא",
+    starLabel: (task: string, on: boolean) =>
+      on ? `הצעד הבא: "${task}" (לחיצה מבטלת)` : `הצעד הבא: לקבוע את "${task}"`,
+    starHint: "לוחצים על ☆ ליד משימה כדי לקבוע אותה כצעד הבא.",
     nextDoneTitle: "הצעד הבא הושלם!",
     nextDoneBody: "מה הצעד הבא עכשיו? בחרו משימה פתוחה או הוסיפו חדשה.",
     noOpenTasks: "אין משימות פתוחות. הוסיפו משימה חדשה כדי לבחור צעד הבא.",
@@ -358,6 +365,8 @@ export const he = {
       sort: "מיון",
       sortRecent: "מיון: עדכון אחרון",
       sortScore: "מיון: ציון",
+      sortRecentShort: "עדכון אחרון",
+      sortScoreShort: "ציון",
       tag: "תגית",
     },
     tags: {
@@ -1051,6 +1060,10 @@ export const he = {
     body: "לא הצלחנו לטעון את הנתונים. נסו שוב, ואם זה חוזר, צאו והיכנסו מחדש.",
     retry: "לנסות שוב",
     relogin: "כניסה מחדש",
+    notFoundTitle: "העמוד לא נמצא",
+    notFoundBody: "אולי הקישור ישן או שיש בו טעות. אפשר לחזור למסך היום ולהמשיך משם.",
+    backToday: "חזרה להיום",
+    allItems: "לכל הפריטים",
   },
   billing: heBilling,
   calendarFeed: heCalendar,
