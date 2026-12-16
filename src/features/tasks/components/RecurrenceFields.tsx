@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { he } from "@/lib/i18n/he";
-import { FieldError, describedBy, fieldClasses } from "@/components/ui";
+import { FieldError, TimeChips, describedBy, fieldClasses } from "@/components/ui";
 import type { FieldErrors } from "@/lib/forms";
 import { RECURRENCE_FREQS, type Recurrence, type RecurrenceFreq } from "@/lib/planning";
 
@@ -145,24 +145,19 @@ export function RecurrenceFields({
               <FieldError id={ids.days} error={errors[ids.days]} />
             </fieldset>
           ) : null}
-          <div className="space-y-1">
-            <label htmlFor={ids.times} className="block text-sm font-medium">
-              {r.times}
-            </label>
-            <input
-              id={ids.times}
-              name="repeat_times"
-              dir="ltr"
-              defaultValue={initial?.times.join(", ") ?? ""}
-              aria-invalid={errors[ids.times] ? true : undefined}
-              aria-describedby={describedBy(ids.times, r.timesHint, errors[ids.times])}
-              className={fieldClasses(errors[ids.times], "max-w-xs")}
-            />
-            <FieldError id={ids.times} error={errors[ids.times]} />
-            <p id={`${ids.times}-hint`} className="text-muted text-sm">
-              {r.timesHint}
-            </p>
-          </div>
+          <TimeChips
+            id={ids.times}
+            name="repeat_times"
+            initial={initial?.times}
+            error={errors[ids.times]}
+          />
+          {/* 17ז: set in "new habit"; kept as they are when the series is edited here */}
+          {initial?.perDay ? (
+            <input type="hidden" name="repeat_per_day" value={initial.perDay} />
+          ) : null}
+          {initial?.perWeek && freq === "daily" ? (
+            <input type="hidden" name="repeat_per_week" value={initial.perWeek} />
+          ) : null}
           {habit ? (
             <input type="hidden" name="repeat_habit" value="1" />
           ) : (

@@ -73,7 +73,7 @@ export async function getHabits(): Promise<HabitsData> {
       ruleLabel: recurrenceLabel(rule),
       openTaskId: t.scheduled_on && t.scheduled_on <= today ? t.id : null,
       canEdit: canDo(roleOf.get(t.item_id), "editContent"),
-      stats: habitStats(rule, new Set(counts.keys()), today),
+      stats: habitStats(rule, counts, today, profile.week_start),
       map,
       yearDays: map.flat().filter((c) => c.count > 0).length,
     });

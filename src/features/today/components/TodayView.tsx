@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { urgencyRank } from "@/lib/planning";
@@ -28,7 +29,10 @@ export function TodayView({
   data,
   focus = [],
   planned = null,
+  habits = null,
 }: {
+  /** 17ז: today's habits (TodayHabits), from the habits feature. */
+  habits?: ReactNode;
   data: TodayData;
   /** How many tasks "plan my day" just scheduled (from ?planned=). */
   planned?: number | null;
@@ -177,6 +181,7 @@ export function TodayView({
       )}
       {/* 17ו: below the list, so the tasks come first */}
       <div className="mt-6">
+        {habits}
         <WeeklyFocusCard focus={focus} />
         {tip ? <TipCard tip={tip} /> : null}
         <InstallBanner />

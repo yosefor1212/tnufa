@@ -30,3 +30,4 @@ export { UpgradeLink } from "./UpgradeLink";
 export { CopyLinkButton } from "./CopyLinkButton";
 export { Tabs, type TabSpec } from "./Tabs";
 export { Toaster, showToast, hideToast } from "./Toast";
+export { TimeChips } from "./TimeChips";

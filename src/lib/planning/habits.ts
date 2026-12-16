@@ -1,5 +1,5 @@
 import { addDays, weekdayOf, type LocalDate } from "@/lib/dates";
-import { nextDate, type Recurrence } from "./recurrence";
+import { nextDate, timesPerDay, type Recurrence } from "./recurrence";
 
 /**
  * Habits (14ב): a recurring task marked as a habit. The streak counts the rule's due dates that were
@@ -26,21 +26,32 @@ export function dueDates(rule: Recurrence, today: LocalDate, limit = 800): Local
 }
 
 export type HabitStats = {
+  /** 17ז: "day" streaks count due dates; "week" (a weekly target) counts weeks that reached it. */
+  unit: "day" | "week";
   current: number;
   best: number;
-  /** Due dates so far, and how many of them were done. */
+  /** Due dates (or weeks) so far, and how many of them were done. */
   due: number;
   done: number;
   /** Today is a due date, and whether it's done already. */
   dueToday: boolean;
   doneToday: boolean;
+  /** Progress in the current period: today (several times a day) or this week (weekly target). */
+  progress: { count: number; target: number };
 };
+
+const sundayFirst = (date: LocalDate, weekStart: number) =>
+  addDays(date, -((weekdayOf(date) - weekStart + 7) % 7));
 
 export function habitStats(
   rule: Recurrence,
-  doneDates: Set<LocalDate>,
+  counts: Map<LocalDate, number>,
   today: LocalDate,
+  weekStart = 0,
 ): HabitStats {
+  if (rule.perWeek) return weeklyStats(rule, rule.perWeek, counts, today, weekStart);
+  const target = timesPerDay(rule);
+  const doneDates = new Set([...counts].filter(([, n]) => n >= target).map(([d]) => d));
   const dues = dueDates(rule, today);
   const dueToday = dues.at(-1) === today;
   const doneToday = doneDates.has(today);
@@ -62,7 +73,65 @@ export function habitStats(
     else if (d === today) continue;
     else break;
   }
-  return { current, best, due: dues.length, done, dueToday, doneToday };
+  return {
+    unit: "day",
+    current,
+    best,
+    due: dues.length,
+    done,
+    dueToday,
+    doneToday,
+    progress: { count: Math.min(target, counts.get(today) ?? 0), target },
+  };
+}
+
+/** A weekly target: a week counts when it has `target` done days; this week doesn't break the streak yet. */
+function weeklyStats(
+  rule: Recurrence,
+  target: number,
+  counts: Map<LocalDate, number>,
+  today: LocalDate,
+  weekStart: number,
+): HabitStats {
+  const thisWeek = sundayFirst(today, weekStart);
+  const doneIn = (start: LocalDate) => {
+    let n = 0;
+    for (let d = 0; d < 7; d++) if ((counts.get(addDays(start, d)) ?? 0) > 0) n += 1;
+    return n;
+  };
+  const weeks: LocalDate[] = [];
+  for (let w = sundayFirst(rule.anchor, weekStart); w <= thisWeek && weeks.length < 600;) {
+    weeks.push(w);
+    w = addDays(w, 7);
+  }
+  let best = 0;
+  let run = 0;
+  let done = 0;
+  for (const w of weeks) {
+    if (doneIn(w) >= target) {
+      done += 1;
+      run += 1;
+      best = Math.max(best, run);
+    } else if (w !== thisWeek) run = 0;
+  }
+  let current = 0;
+  for (let i = weeks.length - 1; i >= 0; i--) {
+    if (doneIn(weeks[i]) >= target) current += 1;
+    else if (weeks[i] === thisWeek) continue;
+    else break;
+  }
+  const count = Math.min(target, doneIn(thisWeek));
+  const doneToday = (counts.get(today) ?? 0) > 0;
+  return {
+    unit: "week",
+    current,
+    best,
+    due: weeks.length,
+    done,
+    dueToday: count < target && !doneToday,
+    doneToday,
+    progress: { count, target },
+  };
 }
 
 export type MapCell = { date: LocalDate; count: number; future: boolean };

@@ -137,6 +137,14 @@ export const hePlanning = {
     monthDay: "באיזה יום בחודש",
     times: "כמה פעמים ביום: שעות (לא חובה)",
     timesHint: "למשל 08:00, 14:00, 20:00. ריק = פעם ביום, בשעה של המשימה.",
+    /** 17ז: the hour picker (chips with ✕). */
+    hoursLegend: "שעות (לא חובה)",
+    hoursHint: "בלי שעה: פעם ביום, בשעה של המשימה. כמה שעות: פעם בכל שעה.",
+    addHour: "+ הוספת שעה",
+    newHour: "שעה חדשה",
+    addThisHour: "הוספה",
+    removeHour: (time: string) => `${time}: הסרת השעה`,
+    hourExists: "השעה הזאת כבר ברשימה.",
     startsToday: "בלי יום ביצוע, החזרה מתחילה היום.",
     scopeLegend: "לשנות את",
     scopeThis: "רק הפעם",
@@ -158,7 +166,10 @@ export const hePlanning = {
       monthDay: number;
       yearDate: string;
       times: string[];
+      perDay?: number;
+      perWeek?: number;
     }) => {
+      if (p.perWeek) return p.perWeek === 1 ? "פעם בשבוע" : `${p.perWeek} פעמים בשבוע`;
       const one = {
         daily: "כל יום",
         weekly: "כל שבוע",
@@ -184,7 +195,8 @@ export const hePlanning = {
         const [m, d] = p.yearDate.split("-");
         text += ` ב־${Number(d)}.${Number(m)}`;
       }
-      if (p.times.length > 1) text += ` · ${p.times.length} פעמים ביום`;
+      const perDay = Math.max(p.times.length, p.perDay ?? 1);
+      if (perDay > 1) text += ` · ${perDay} פעמים ביום`;
       return text;
     },
   },

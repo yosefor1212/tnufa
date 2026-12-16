@@ -13,7 +13,7 @@ import {
   useFormAction,
 } from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
-import { RecurrenceFields } from "@/features/tasks";
+import { HabitFrequency } from "./HabitFrequency";
 import { listEditableItems } from "@/features/quick-add";
 import { createHabit } from "../actions";
 
@@ -63,7 +63,7 @@ function NewHabitForm({ onDone }: { onDone: () => void }) {
         autoFocus
         error={errors["new-task"]}
       />
-      <RecurrenceFields suffix="new" habit errors={errors} />
+      <HabitFrequency errors={errors} />
       <div className="space-y-1">
         <label htmlFor="habit-item" className="block text-sm font-medium">
           {h.itemLabel}

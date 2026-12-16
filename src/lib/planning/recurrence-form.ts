@@ -58,6 +58,13 @@ export function parseRecurrenceFields(
   }
   const times = parseTimes(get("repeat_times"));
   if (times === null) return { error: e.times, field: `repeat-times-${suffix}` };
+  // 17ז: "several times a day" and a weekly target come from −/+ buttons; out of range = not set.
+  const count = (name: string, min: number, max: number) => {
+    const n = Number(get(name));
+    return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+  };
+  const perDay = count("repeat_per_day", 2, 12);
+  const perWeek = freq === "daily" && every === 1 ? count("repeat_per_week", 1, 7) : undefined;
   return {
     rule: {
       freq,
@@ -68,6 +75,8 @@ export function parseRecurrenceFields(
       anchor: start,
       template,
       ...(fd.get("repeat_habit") === "1" ? { habit: true } : {}),
+      ...(perDay && !perWeek ? { perDay } : {}),
+      ...(perWeek ? { perWeek } : {}),
     },
   };
 }

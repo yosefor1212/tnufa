@@ -21,8 +21,9 @@ export function upcoming(
   rule: NonNullable<ReturnType<typeof parseRecurrence>>,
   from: Occurrence,
   today: LocalDate,
+  doneOnDate?: number,
 ): Occurrence {
-  let next = nextOccurrence(rule, from);
+  let next = nextOccurrence(rule, from, doneOnDate);
   for (let i = 0; i < 1000 && next.date < today; i++) next = nextOccurrence(rule, next);
   return next;
 }
@@ -39,11 +40,19 @@ export async function createNextOccurrence(
   const rule = parseRecurrence(task.recurrence);
   if (!rule || !task.series_id) return;
   const today = todayIn(timeZone);
-  const next = upcoming(
-    rule,
-    { date: task.scheduled_on ?? today, time: task.scheduled_at ?? null },
-    today,
-  );
+  const date = task.scheduled_on ?? today;
+  // 17ז: "several times a day" without hours: count what's done on that day (this one included).
+  let doneOnDate: number | undefined;
+  if ((rule.perDay ?? 1) > 1) {
+    const { count } = await supabase
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("series_id", task.series_id)
+      .eq("status", "done")
+      .eq("scheduled_on", date);
+    doneOnDate = count ?? undefined;
+  }
+  const next = upcoming(rule, { date, time: task.scheduled_at ?? null }, today, doneOnDate);
   const { error } = await supabase.from("tasks").insert({
     item_id: task.item_id,
     title: rule.template.title,

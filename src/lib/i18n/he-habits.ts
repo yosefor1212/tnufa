@@ -11,6 +11,28 @@ export const heHabits = {
   empty: "עוד אין הרגלים.",
   emptyBody: "הרגל הוא משהו שחוזר כל יום או כמה פעמים בשבוע. תנו לו שם, ונספור בשבילכם את הרצף.",
   streak: (n: number) => (n === 1 ? "פעם אחת ברצף" : `${n} פעמים ברצף`),
+  streakWeeks: (n: number) => (n === 1 ? "שבוע אחד ברצף" : `${n} שבועות ברצף`),
+  /** 17ז: progress in the current period, next to the dots. */
+  progressToday: (count: number, target: number) => `היום ${count}/${target}`,
+  progressWeek: (count: number, target: number) => `השבוע ${count}/${target}`,
+  plusOne: "+1",
+  plusOneLabel: (title: string, count: number, target: number, week: boolean) =>
+    `+1: לסמן עוד פעם של "${title}" (${week ? "השבוע" : "היום"} ${count} מתוך ${target})`,
+  /** The "how often" chips in "new habit". */
+  modeLegend: "כמה פעמים",
+  modes: {
+    once: "פעם ביום",
+    perDay: "כמה פעמים ביום",
+    perWeek: "כמה פעמים בשבוע",
+    days: "בימים מסוימים",
+  },
+  perDayLabel: "כמה פעמים ביום",
+  perWeekLabel: "כמה פעמים בשבוע",
+  less1: (label: string) => `פחות: ${label}`,
+  more1: (label: string) => `יותר: ${label}`,
+  perWeekHint: "הרצף נספר בשבועות: שבוע שבו הגעתם ליעד.",
+  todayTitle: "ההרגלים של היום",
+  allHabits: "לכל ההרגלים",
   streakLabel: "רצף נוכחי",
   best: "שיא",
   yearCount: "בשנה האחרונה",

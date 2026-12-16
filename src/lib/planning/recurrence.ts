@@ -31,6 +31,10 @@ export type Recurrence = {
   template: RecurrenceTemplate;
   /** 14ב: a habit, shown with a streak and a yearly map. */
   habit?: boolean;
+  /** 17ז: several times a day without set hours (2–12): the next occurrence stays on the same day until done this many times. */
+  perDay?: number;
+  /** 17ז: a weekly target (1–7 times a week), on a daily rule; the streak is counted in weeks. */
+  perWeek?: number;
 };
 
 export type Occurrence = { date: LocalDate; time: string | null };
@@ -93,14 +97,25 @@ export function nextDate(rule: Recurrence, date: LocalDate): LocalDate {
  * The occurrence after this one: a later time the same day (several times a day),
  * or the next date at the first time (or the same time as now).
  */
-export function nextOccurrence(rule: Recurrence, current: Occurrence): Occurrence {
+export function nextOccurrence(
+  rule: Recurrence,
+  current: Occurrence,
+  /** Occurrences already done on `current.date` (with this one): "several times a day" stays on the day until it's reached. */
+  doneOnDate?: number,
+): Occurrence {
   const times = [...rule.times].sort();
   if (times.length > 1 && current.time) {
     const later = times.find((t) => t > current.time!.slice(0, 5));
     if (later) return { date: current.date, time: later };
   }
+  if ((rule.perDay ?? 1) > 1 && doneOnDate !== undefined && doneOnDate < rule.perDay!) {
+    return { date: current.date, time: times.length > 1 ? null : current.time };
+  }
   return { date: nextDate(rule, current.date), time: times[0] ?? current.time };
 }
+
+/** How many times a day counts as done: the hours, or "several times a day". */
+export const timesPerDay = (rule: Recurrence) => Math.max(1, rule.perDay ?? 1, rule.times.length);
 
 /** "כל יום", "כל שבועיים בימים א, ג", ... built by the caller from these parts. */
 export function describeParts(rule: Recurrence) {
@@ -111,8 +126,13 @@ export function describeParts(rule: Recurrence) {
     monthDay: rule.monthDay ?? parseLocal(rule.anchor).d,
     yearDate: rule.anchor.slice(5),
     times: [...rule.times].sort(),
+    perDay: rule.perDay ?? 1,
+    perWeek: rule.perWeek ?? 0,
   };
 }
+
+const intIn = (v: unknown, min: number, max: number) =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : undefined;
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -149,5 +169,7 @@ export function parseRecurrence(raw: unknown): Recurrence | null {
       remind: (t.remind as TaskRemind | null) ?? null,
     },
     ...(r.habit === true ? { habit: true } : {}),
+    ...(intIn(r.perDay, 2, 12) ? { perDay: r.perDay as number } : {}),
+    ...(freq === "daily" && intIn(r.perWeek, 1, 7) ? { perWeek: r.perWeek as number } : {}),
   };
 }
