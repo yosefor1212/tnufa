@@ -13,7 +13,7 @@ export function WeeklyEmailToggle({ on }: { on: boolean }) {
     <div className="space-y-2">
       {on ? <p>{r.emailIsOn}</p> : null}
       <Button
-        variant={on ? "secondary" : "primary"}
+        variant="secondary"
         disabled={pending}
         onClick={() =>
           startTransition(async () => {

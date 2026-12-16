@@ -10,7 +10,7 @@ const CONTROL =
   "block w-full min-h-11 rounded-xl border border-line bg-white px-3 text-base text-ink placeholder:text-muted " +
   "focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-surface";
 /** A field with an error: red frame (the message under it says what to fix). */
-const INVALID = "border-red-600 border-2 focus:border-red-700 focus:ring-red-600/20";
+const INVALID = "border-late border-2 focus:border-late focus:ring-late/20";
 
 /** aria-describedby for a field: its hint and its error. */
 export function describedBy(id: string, hint?: ReactNode, error?: string | null) {
@@ -23,7 +23,7 @@ export function describedBy(id: string, hint?: ReactNode, error?: string | null)
 export function FieldError({ id, error }: { id: string; error?: string | null }) {
   if (!error) return null;
   return (
-    <p id={`${id}-error`} className="text-sm font-medium text-red-700">
+    <p id={`${id}-error`} className="text-late text-sm font-medium">
       {error}
     </p>
   );

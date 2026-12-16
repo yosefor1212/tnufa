@@ -40,15 +40,15 @@ export function HabitsView({ data }: { data: HabitsData }) {
                         <Link
                           href={`/items/${habit.itemId}`}
                           aria-label={h.openItem(habit.itemName)}
-                          className="hover:text-brand-700 inline-flex min-h-11 items-center underline underline-offset-2"
+                          className="hover:text-ink inline-flex min-h-11 items-center underline underline-offset-2"
                         >
                           {habit.itemName}
                         </Link>
                       </p>
                       {habit.stats.doneToday ? (
-                        <p className="text-brand-800 mt-1 text-sm font-medium">✓ {h.doneToday}</p>
+                        <p className="text-ink mt-1 text-sm font-medium">✓ {h.doneToday}</p>
                       ) : habit.stats.dueToday ? (
-                        <p className="mt-1 text-sm font-medium text-amber-800">{h.dueToday}</p>
+                        <p className="text-ink mt-1 text-sm font-medium">{h.dueToday}</p>
                       ) : null}
                       {counted(habit) ? (
                         <div className="mt-2">
@@ -66,7 +66,7 @@ export function HabitsView({ data }: { data: HabitsData }) {
                   <dl className="my-3 grid grid-cols-3 gap-2 text-center">
                     <div className="bg-surface rounded-2xl p-2">
                       <dt className="text-muted text-sm">{h.streakLabel}</dt>
-                      <dd className="text-brand-800 text-xl font-bold" data-testid="habit-streak">
+                      <dd className="text-ink text-xl font-bold" data-testid="habit-streak">
                         {streakText(habit.stats.unit, habit.stats.current)}
                       </dd>
                     </div>

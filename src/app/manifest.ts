@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f4f6f1",
-    theme_color: "#f4f6f1",
+    background_color: "#f6f6f4",
+    theme_color: "#f6f6f4",
     // 15ב: "share" from other apps opens /share with what was shared.
     share_target: {
       action: "/share",

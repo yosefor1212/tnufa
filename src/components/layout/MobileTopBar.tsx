@@ -18,10 +18,7 @@ export function MobileTopBarView({ pathname }: { pathname: string | null }) {
   const title = pathname ? screenTitle(pathname) : "";
   return (
     <header className="border-line sticky top-0 z-20 flex min-h-12 items-center gap-3 border-b bg-white/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden print:hidden">
-      <Link
-        href="/today"
-        className="text-brand-700 flex min-h-11 items-center gap-2 text-lg font-bold"
-      >
+      <Link href="/today" className="text-ink flex min-h-11 items-center gap-2 text-lg font-bold">
         <LogoMark height={24} />
         {he.app.name}
       </Link>

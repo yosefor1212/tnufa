@@ -49,7 +49,7 @@ export function SavedFilters({
                 key={f.id}
                 className={cn(
                   "flex items-center rounded-full border",
-                  current ? "border-brand-700 bg-brand-50" : "border-line bg-white",
+                  current ? "border-brand-700 bg-wash" : "border-line bg-white",
                 )}
               >
                 <Link

@@ -125,7 +125,7 @@ export function Tour({
         <div
           aria-hidden="true"
           data-testid="tour-highlight"
-          className="pointer-events-none fixed rounded-xl ring-4 ring-amber-400"
+          className="ring-muted pointer-events-none fixed rounded-xl ring-4"
           style={{
             top: rect.top - pad,
             left: rect.left - pad,
@@ -145,7 +145,7 @@ export function Tour({
         aria-describedby="tour-body"
         tabIndex={-1}
         data-side={place?.side ?? "none"}
-        className="text-ink fixed max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+        className="text-ink focus-visible:ring-muted fixed max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none focus-visible:ring-4"
         style={cardStyle}
       >
         {place && place.side !== "none" ? <Arrow side={place.side} at={place.arrow} /> : null}

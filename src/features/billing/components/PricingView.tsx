@@ -12,13 +12,13 @@ export async function PricingView() {
     <div className="flex min-h-dvh flex-col">
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link href="/" className="text-brand-700 inline-flex min-h-11 items-center underline">
+          <Link href="/" className="text-ink inline-flex min-h-11 items-center underline">
             {t.backHome}
           </Link>
           {current ? (
             <Link
               href="/subscription"
-              className="text-brand-700 inline-flex min-h-11 items-center underline"
+              className="text-ink inline-flex min-h-11 items-center underline"
             >
               {t.subscriptionLink}
             </Link>

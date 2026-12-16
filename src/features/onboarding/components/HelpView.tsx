@@ -26,7 +26,7 @@ export function HelpView() {
           <li key={s.title} className="border-line flex gap-3 rounded-3xl border bg-white p-4">
             <span
               aria-hidden="true"
-              className="bg-brand-50 flex size-11 shrink-0 items-center justify-center rounded-2xl text-xl"
+              className="bg-wash flex size-11 shrink-0 items-center justify-center rounded-2xl text-xl"
             >
               {s.icon}
             </span>

@@ -79,7 +79,7 @@ function PlanCard({
     <Card className={cn("flex h-full flex-col gap-3", isCurrent && "ring-brand-700 ring-2")}>
       <h2 className="text-xl font-bold">{plan.name}</h2>
       {isCurrent ? (
-        <p className="bg-brand-50 text-brand-800 self-start rounded-full px-3 py-1 text-sm font-medium">
+        <p className="bg-wash text-ink self-start rounded-full px-3 py-1 text-sm font-medium">
           {t.current}
         </p>
       ) : null}
@@ -107,7 +107,7 @@ function PlanCard({
         ))}
       </ul>
       {!isFree && founder ? (
-        <p className="bg-brand-50 text-brand-800 rounded-2xl p-3 font-medium">{t.founderHere}</p>
+        <p className="bg-wash text-ink rounded-2xl p-3 font-medium">{t.founderHere}</p>
       ) : !isFree ? (
         <>
           <Button disabled aria-describedby={`soon-${plan.id}`} className="w-full">

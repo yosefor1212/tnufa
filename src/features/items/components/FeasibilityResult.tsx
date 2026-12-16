@@ -7,9 +7,9 @@ import { addTask } from "@/features/tasks";
 import { SCORE_KEYS, percentOf, type Scorecard } from "../scorecard";
 
 const VERDICT_TONE = {
-  invest: "bg-brand-50 text-brand-900",
-  check: "bg-amber-50 text-amber-950",
-  drop: "bg-red-50 text-red-900",
+  invest: "bg-wash text-ink",
+  check: "bg-wash text-ink",
+  drop: "bg-late-soft text-late",
 } as const;
 
 /**
@@ -39,7 +39,7 @@ export function FeasibilityResult({
     <div className="space-y-4">
       {card.score !== null && card.verdict ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-brand-700 text-3xl font-bold" data-testid="score-total">
+          <p className="text-ink text-3xl font-bold" data-testid="score-total">
             {s.score(card.score)}
           </p>
           <p className={cn("rounded-full px-3 py-1 font-semibold", VERDICT_TONE[card.verdict])}>
@@ -69,7 +69,7 @@ export function FeasibilityResult({
                       tone={weak ? "danger" : "brand"}
                       className="flex-1"
                     />
-                    <span className={cn("w-16 shrink-0 text-xs", weak && "text-red-800")}>
+                    <span className={cn("w-16 shrink-0 text-xs", weak && "text-late")}>
                       {weak ? s.weaknesses : value >= 4 ? s.strengths : ""}
                     </span>
                   </span>
@@ -81,13 +81,13 @@ export function FeasibilityResult({
       )}
 
       {next && card.weakest ? (
-        <div className="border-brand-100 bg-brand-50 space-y-2 rounded-2xl border p-3">
+        <div className="border-line bg-wash space-y-2 rounded-2xl border p-3">
           <p className="font-semibold">{s.nextTitle}</p>
           <p className="text-sm">{s.nextBecause(next.label)}</p>
           <p className="font-medium">{next.next}</p>
           {canEdit && !compact ? (
             added ? (
-              <p role="status" className="text-brand-800 text-sm font-medium">
+              <p role="status" className="text-ink text-sm font-medium">
                 ✓ {s.taskAdded}
               </p>
             ) : (

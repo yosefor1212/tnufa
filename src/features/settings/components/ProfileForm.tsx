@@ -23,8 +23,11 @@ import { updateProfile } from "../actions";
  */
 function SettingsForm({
   children,
+  secondary = false,
 }: {
   children: (errors: NonNullable<FormResult["fieldErrors"]>) => ReactNode;
+  /** 18: one primary button per screen, so the later groups of a screen save with a quiet button. */
+  secondary?: boolean;
 }) {
   const { state, pending, onSubmit, ref } = useFormAction(updateProfile);
   return (
@@ -32,7 +35,9 @@ function SettingsForm({
       <FormErrors result={state} />
       {children(state?.fieldErrors ?? {})}
       <FormMessage tone="success" message={state?.success} />
-      <SubmitButton pending={pending}>{he.common.save}</SubmitButton>
+      <SubmitButton pending={pending} variant={secondary ? "secondary" : "primary"}>
+        {he.common.save}
+      </SubmitButton>
     </form>
   );
 }
@@ -88,7 +93,7 @@ export function AccountForm({ profile }: { profile: ProfileRow }) {
 export function WorkForm({ profile }: { profile: ProfileRow }) {
   const t = he.settings;
   return (
-    <SettingsForm>
+    <SettingsForm secondary>
       {(errors) => (
         <>
           <NumberField
@@ -139,7 +144,7 @@ export function WorkForm({ profile }: { profile: ProfileRow }) {
 export function WorkHoursForm({ profile }: { profile: ProfileRow }) {
   const w = he.planning.workHours;
   return (
-    <SettingsForm>
+    <SettingsForm secondary>
       {(errors) => (
         <>
           <p className="text-muted text-sm">{w.intro}</p>
@@ -172,7 +177,7 @@ export function WorkHoursForm({ profile }: { profile: ProfileRow }) {
 /** The weekly summary email. */
 export function WeeklyEmailForm({ profile }: { profile: ProfileRow }) {
   return (
-    <SettingsForm>
+    <SettingsForm secondary>
       {() => (
         <>
           <input type="hidden" name="weekly_email_shown" value="1" />

@@ -41,7 +41,7 @@ function ItemLink({ item }: { item: ItemRef }) {
   return (
     <Link
       href={`/items/${item.id}`}
-      className="text-brand-700 inline-flex min-h-11 items-center font-medium hover:underline"
+      className="text-ink inline-flex min-h-11 items-center font-medium hover:underline"
     >
       {item.name}
     </Link>
@@ -138,7 +138,7 @@ export function ReviewView({ data }: { data: ReviewData & { weeklyEmail: boolean
                 {g.goal.text} · {r.goalDue}{" "}
                 <bdi dir="ltr">{g.goal.dueOn ? formatDate(g.goal.dueOn) : ""}</bdi>
                 {g.goal.overdue ? (
-                  <span className="font-medium text-red-700"> · {r.goalOverdue}</span>
+                  <span className="text-late font-medium"> · {r.goalOverdue}</span>
                 ) : null}
               </span>
             </li>

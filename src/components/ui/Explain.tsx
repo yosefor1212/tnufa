@@ -55,7 +55,7 @@ export function Explain({
             "flex size-6 items-center justify-center rounded-full border text-sm font-bold",
             onDark
               ? "border-white text-white group-hover:bg-white/15"
-              : "border-brand-700 text-brand-800 group-hover:bg-brand-50",
+              : "border-brand-700 text-ink group-hover:bg-wash",
           )}
         >
           ?

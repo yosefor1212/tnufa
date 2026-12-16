@@ -27,12 +27,12 @@ export function MoreSheet({ pathname, className }: { pathname: string | null; cl
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className={cn(className, active ? "text-brand-800 font-semibold" : "text-muted")}
+        className={cn(className, active ? "text-ink font-semibold" : "text-muted")}
       >
         <span
           className={cn(
             "flex h-7 w-12 items-center justify-center rounded-full",
-            active && "bg-brand-100",
+            active && "bg-wash",
           )}
         >
           <MoreIcon width={22} height={22} />
@@ -47,10 +47,7 @@ export function MoreSheet({ pathname, className }: { pathname: string | null; cl
                 href={href}
                 onClick={close}
                 aria-current={isActive(pathname ?? "", href) ? "page" : undefined}
-                className={cn(
-                  TILE,
-                  isActive(pathname ?? "", href) && "border-brand-700 bg-brand-50",
-                )}
+                className={cn(TILE, isActive(pathname ?? "", href) && "border-brand-700 bg-wash")}
               >
                 <Icon width={24} height={24} />
                 <span className="text-sm leading-tight">{label}</span>

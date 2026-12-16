@@ -31,9 +31,9 @@ export function TaskRowButton({
 }
 
 const BAR: Record<TaskUrgency, string> = {
-  urgent: "bg-red-600",
-  medium: "bg-amber-500",
-  general: "bg-green-600",
+  urgent: "bg-ink",
+  medium: "bg-muted",
+  general: "bg-line",
 };
 
 /** A thin urgency color bar at the row's start (17ג). Decorative: the chip says it in words. */

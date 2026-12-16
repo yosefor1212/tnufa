@@ -27,7 +27,7 @@ export function ReportChart({ bars, year }: { bars: ChartBar[]; year: boolean })
             ) : null}
             <div
               className={
-                b.count ? "bg-report-600 w-full max-w-8 rounded-t" : "bg-line h-0.5 w-full max-w-8"
+                b.count ? "bg-ink w-full max-w-8 rounded-t" : "bg-line h-0.5 w-full max-w-8"
               }
               style={b.count ? { height: `${Math.max(6, (b.count / max) * 100)}%` } : undefined}
             />
@@ -38,7 +38,7 @@ export function ReportChart({ bars, year }: { bars: ChartBar[]; year: boolean })
         ))}
       </div>
       <details className="mt-3">
-        <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
+        <summary className="text-ink inline-flex min-h-11 cursor-pointer items-center font-medium">
           {c.tableToggle}
         </summary>
         <table className="mt-2 w-full text-sm">

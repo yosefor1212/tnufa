@@ -30,7 +30,7 @@ export function QuickAddTrigger({
       onClick={onOpen}
       aria-label={q.open}
       data-tour="quick-add"
-      className="group text-brand-800 -mt-5 flex flex-col items-center gap-0.5 text-xs font-semibold print:hidden"
+      className="group text-ink -mt-5 flex flex-col items-center gap-0.5 text-xs font-semibold print:hidden"
     >
       <span className="bg-brand-900 group-hover:bg-brand-800 flex size-13 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white">
         <PlusIcon width={28} height={28} />

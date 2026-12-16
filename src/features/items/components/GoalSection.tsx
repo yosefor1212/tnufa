@@ -63,8 +63,8 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
                 <span
                   className={
                     pace === "good"
-                      ? "bg-brand-100 text-brand-900 rounded-full px-2 font-semibold"
-                      : "rounded-full bg-amber-100 px-2 font-semibold text-amber-900"
+                      ? "bg-wash text-ink rounded-full px-2 font-semibold"
+                      : "bg-wash text-ink rounded-full px-2 font-semibold"
                   }
                 >
                   {g.pace[pace]}
@@ -76,9 +76,9 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
         </div>
       ) : null}
       {goal.note ? <p className="break-words">{goal.note}</p> : null}
-      {goal.reached ? <p className="text-brand-800 font-medium">{g.reached}</p> : null}
+      {goal.reached ? <p className="text-ink font-medium">{g.reached}</p> : null}
       {goal.dueOn ? (
-        <p className={goal.overdue ? "font-medium text-red-700" : "text-muted"}>
+        <p className={goal.overdue ? "text-late font-medium" : "text-muted"}>
           {goal.overdue ? g.overdue(formatDate(goal.dueOn)) : g.due(formatDate(goal.dueOn))}
         </p>
       ) : null}
@@ -110,7 +110,7 @@ export function GoalSection({ item, canEdit, timeZone }: Props) {
               </Button>
             </>
           ) : (
-            <Button variant="ghost" className="text-red-700" onClick={() => setConfirmRemove(true)}>
+            <Button variant="ghost" className="text-late" onClick={() => setConfirmRemove(true)}>
               {g.remove}
             </Button>
           )}

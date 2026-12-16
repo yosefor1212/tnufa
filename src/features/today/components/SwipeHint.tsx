@@ -19,11 +19,11 @@ export function SwipeHint() {
   if (!show) return null;
   const s = he.today.swipe;
   return (
-    <div className="bg-brand-50 text-ink mb-3 flex items-center gap-3 rounded-2xl px-4 py-2 text-sm md:hidden">
+    <div className="bg-wash text-ink mb-3 flex items-center gap-3 rounded-2xl px-4 py-2 text-sm md:hidden">
       <p className="flex-1">{s.hint}</p>
       <button
         type="button"
-        className="text-brand-800 min-h-11 shrink-0 px-2 font-semibold underline underline-offset-2"
+        className="text-ink min-h-11 shrink-0 px-2 font-semibold underline underline-offset-2"
         onClick={() => {
           setShow(false);
           try {

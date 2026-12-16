@@ -118,7 +118,7 @@ export function TimeChips({
           ref={addButton}
           type="button"
           onClick={() => setAdding(true)}
-          className="text-brand-800 hover:bg-brand-50 border-brand-700/40 min-h-11 rounded-full border border-dashed px-4 font-semibold"
+          className="text-ink hover:bg-wash border-brand-700/40 min-h-11 rounded-full border border-dashed px-4 font-semibold"
         >
           {r.addHour}
         </button>
@@ -127,7 +127,7 @@ export function TimeChips({
         {r.hoursHint}
       </p>
       {note ? (
-        <p role="status" className="text-sm text-amber-800">
+        <p role="status" className="text-ink text-sm">
           {note}
         </p>
       ) : null}

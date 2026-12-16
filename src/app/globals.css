@@ -1,27 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* 9e design: Rubik, light sage background, dark green ink, green brand, lime accent. */
+  /*
+   * 18 (stage 0): the calm design, ALL colors live here (and the dark overrides below).
+   * Two accent colors only: brand green (primary button, the important thing on a screen) and
+   * late red (lateness, errors, delete). Everything else is white and grays. Types, "waiting" and
+   * "done" are told apart by an icon and a word, never by color. No Tailwind palette classes
+   * (red-600, amber-50...) anywhere else: tests/unit/tokens.test.ts.
+   */
   --font-sans: var(--font-rubik), "Assistant", system-ui, sans-serif;
-  --color-ink: #0f2a20;
+  --color-ink: #1f2421;
   /* Secondary text: AA (4.5:1+) on white and on the background. */
-  --color-muted: #52615a;
-  --color-line: #dde3da;
-  --color-surface: #f4f6f1;
-  --color-brand-50: #ecf8ef;
-  --color-brand-100: #d3f0dc;
+  --color-muted: #5c625e;
+  --color-line: #e3e4e0;
+  /* Screen background, and a light gray fill for chips and quiet panels. */
+  --color-surface: #f6f6f4;
+  --color-wash: #eeeeeb;
   --color-brand-600: #16a34a;
   /* Buttons and green text: 700 and darker (white text on 600 is under 4.5:1). */
   --color-brand-700: #15803d;
   --color-brand-800: #166534;
   --color-brand-900: #0f3d2e;
-  --color-lime: #a3e635;
-  /* Areas: ideas purple, reports blue. */
-  --color-idea-50: #efedfb;
-  --color-idea-600: #5b4fcf;
-  --color-idea-800: #3f3596;
-  --color-report-50: #eaf1fe;
-  --color-report-600: #2563eb;
+  --color-late: #b91c1c;
+  --color-late-soft: #fef2f2;
 }
 
 html {
@@ -180,9 +181,11 @@ html.a11y-align body *:not([data-a11y-panel] *) {
   text-align: start !important;
 }
 html.a11y-contrast {
-  --color-muted: #0f2a20;
-  --color-line: #0f2a20;
+  --color-muted: #1f2421;
+  --color-line: #1f2421;
   --color-surface: #ffffff;
+  --color-wash: #ffffff;
+  --color-late: #8f1414;
   --color-brand-700: #0f3d2e;
   --color-brand-800: #0a2a1f;
 }
@@ -220,86 +223,40 @@ html.a11y-no-motion .tnufa-confetti {
 /*
  * 12ד: dark colors. The class is set before paint (EARLY_SCRIPT) for "dark", or for "auto" when the
  * system is dark. The whole scale is flipped: light text on dark cards, and the strong colors
- * (brand-700/900, red-600…) become light, so "text-white" on them is dark (`--color-white`) and
+ * (brand-700/900, late) become light, so "text-white" on them is dark (`--color-white`) and
  * keeps its contrast. Every pair used in the app stays AA (checked with axe in a11y.spec).
  * Print always uses the light colors.
  */
 @media screen {
   html.theme-dark {
     color-scheme: dark;
-    --color-white: #16241e;
-    --color-ink: #e8f0eb;
-    --color-muted: #a9b9b1;
-    --color-line: #34473e;
-    --color-surface: #0e1813;
-    --color-brand-50: #163828;
-    --color-brand-100: #1d4a33;
+    --color-white: #181c1a;
+    --color-ink: #eceeec;
+    --color-muted: #aab2ad;
+    --color-line: #353b37;
+    --color-surface: #101412;
+    --color-wash: #242a27;
     --color-brand-600: #4ade80;
     --color-brand-700: #6ee7a0;
     --color-brand-800: #a7f3c4;
     --color-brand-900: #d1fae0;
-    --color-idea-50: #221f40;
-    --color-idea-600: #b3abf5;
-    --color-idea-800: #d6d1ff;
-    --color-report-50: #14233d;
-    --color-report-600: #8fb5ff;
-    --color-red-50: #3a1616;
-    --color-red-100: #4a1d1d;
-    --color-red-200: #6b2626;
-    --color-red-300: #8f3434;
-    --color-red-500: #f87171;
-    --color-red-600: #f87171;
-    --color-red-700: #fca5a5;
-    --color-red-800: #fecaca;
-    --color-red-900: #fee2e2;
-    --color-amber-50: #33260a;
-    --color-amber-100: #45330d;
-    --color-amber-200: #5c4410;
-    --color-amber-300: #7a5a14;
-    --color-amber-400: #b8860b;
-    --color-amber-600: #f59e0b;
-    --color-amber-700: #fbbf24;
-    --color-amber-800: #fcd34d;
-    --color-amber-900: #fde68a;
-    --color-amber-950: #fef3c7;
-    --color-orange-50: #33200d;
-    --color-orange-800: #fdba74;
-    --color-orange-900: #fed7aa;
-    --color-sky-50: #0f2633;
-    --color-sky-100: #15334a;
-    --color-sky-800: #7dd3fc;
-    --color-sky-900: #bae6fd;
-    --color-sky-950: #e0f2fe;
-    --color-green-50: #12301f;
-    --color-green-200: #1f5236;
-    --color-green-600: #4ade80;
-    --color-green-700: #86efac;
-    --color-green-800: #bbf7d0;
-    --color-slate-50: #1a2420;
-    --color-slate-100: #22302a;
-    --color-slate-200: #2d3d36;
-    --color-slate-300: #4a5e55;
-    --color-slate-500: #8a9a92;
-    --color-slate-700: #cbd5d0;
-    --color-indigo-50: #1e1b3a;
-    --color-indigo-200: #3a3570;
-    --color-indigo-800: #c7c2ff;
-    --color-indigo-950: #e8e6ff;
-    --color-violet-50: #261a3a;
-    --color-violet-800: #d8c8ff;
+    --color-late: #f87171;
+    --color-late-soft: #3a1616;
   }
-  /* Hero cards (today, item header, "day done") stay deep green/purple with white text. */
+  /* Hero cards (today, item header, "day done") stay deep green with white text. */
   html.theme-dark .tnufa-hero {
     --color-white: #ffffff;
+    --color-ink: #1f2421;
     --color-brand-900: #0f3d2e;
     --color-brand-800: #166534;
-    --color-idea-600: #4a3fb8;
   }
   html.theme-dark.a11y-contrast {
     --color-muted: #ffffff;
     --color-line: #ffffff;
     --color-ink: #ffffff;
     --color-surface: #000000;
+    --color-wash: #000000;
+    --color-late: #ffb4b4;
     --color-white: #000000;
     --color-brand-700: #86efac;
     --color-brand-800: #bbf7d0;

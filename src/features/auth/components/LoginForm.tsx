@@ -65,7 +65,7 @@ export function LoginForm({ next, initialError, initialNotice, offerResend }: Pr
         error={state?.fieldErrors?.password}
       />
       <div className="text-sm">
-        <Link href="/forgot-password" className="text-brand-700 underline-offset-2 hover:underline">
+        <Link href="/forgot-password" className="text-ink underline-offset-2 hover:underline">
           {he.auth.forgotPassword}
         </Link>
       </div>

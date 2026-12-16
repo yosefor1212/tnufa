@@ -21,9 +21,9 @@ export function PageHeader({
       <div
         className={
           accent === "report"
-            ? "border-s-report-600 border-s-4 ps-3"
+            ? "border-s-ink border-s-4 ps-3"
             : accent === "idea"
-              ? "border-s-idea-600 border-s-4 ps-3"
+              ? "border-s-ink border-s-4 ps-3"
               : undefined
         }
       >

@@ -4,7 +4,7 @@ export function ProgressRing({
   size = 88,
   stroke = 9,
   trackClass = "stroke-white/15",
-  barClass = "stroke-lime",
+  barClass = "stroke-white",
   children,
 }: {
   /** 0–1 */

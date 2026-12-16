@@ -58,7 +58,7 @@ export function MemberControls({
       ) : (
         <Button
           variant="ghost"
-          className="text-red-700"
+          className="text-late"
           aria-label={m.removeLabel(name)}
           onClick={() => setConfirm(true)}
         >

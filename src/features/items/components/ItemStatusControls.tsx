@@ -55,7 +55,7 @@ export function ItemStatusControls({ item }: { item: ItemRow }) {
         </SelectField>
       </div>
       {item.is_paused ? (
-        <p className="rounded-xl bg-orange-50 px-3 py-2 text-orange-900">
+        <p className="bg-wash text-ink rounded-xl px-3 py-2">
           {he.items.pausedNotice(he.items.stages[item.stage])}
         </p>
       ) : null}

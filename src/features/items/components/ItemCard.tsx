@@ -13,14 +13,14 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
     <li>
       <Link
         href={`/items/${item.id}`}
-        className={`border-line hover:border-brand-600/40 focus-visible:outline-brand-600 block rounded-3xl border border-s-4 bg-white p-4 shadow-sm transition-colors focus-visible:outline-2 ${item.type === "idea" ? "border-s-idea-600" : "border-s-brand-900"}`}
+        className={`border-line hover:border-brand-600/40 focus-visible:outline-brand-600 block rounded-3xl border border-s-4 bg-white p-4 shadow-sm transition-colors focus-visible:outline-2 ${item.type === "idea" ? "border-s-ink" : "border-s-brand-900"}`}
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="min-w-0 text-lg font-semibold break-words">{item.name}</h2>
           <span className="text-muted flex shrink-0 flex-col items-end text-sm tabular-nums">
             <span>{he.items.tasksProgress(doneCount, totalCount)}</span>
             {total !== null ? (
-              <span className="text-brand-800 font-medium">{he.scorecard.chip(total)}</span>
+              <span className="text-ink font-medium">{he.scorecard.chip(total)}</span>
             ) : null}
           </span>
         </div>
@@ -38,7 +38,7 @@ export function ItemCard({ entry }: { entry: ItemListEntry }) {
               <span className="text-muted">{he.goals.section}: </span>
               {goal.text}
               {goal.overdue ? (
-                <span className="ms-2 font-medium text-red-700">{he.items.goalOverdue}</span>
+                <span className="text-late ms-2 font-medium">{he.items.goalOverdue}</span>
               ) : null}
             </p>
             {goal.percent !== null ? (

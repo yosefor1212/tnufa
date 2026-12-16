@@ -14,7 +14,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
         <>
           {he.auth.haveAccount}{" "}
           <Link
-            className="text-brand-700 font-medium underline"
+            className="text-ink font-medium underline"
             href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"}
           >
             {he.auth.toLogin}

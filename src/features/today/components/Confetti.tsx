@@ -1,5 +1,5 @@
 /** A few falling pieces over the "day done" card (17ג). Decorative only (aria-hidden). */
-const COLORS = ["bg-lime", "bg-white", "bg-amber-300", "bg-idea-600"];
+const COLORS = ["bg-brand-600", "bg-white", "bg-muted", "bg-line"];
 
 export function Confetti() {
   return (

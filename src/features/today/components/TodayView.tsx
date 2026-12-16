@@ -93,10 +93,7 @@ export function TodayView({
         <NextUpCard key={next.entry.task.id} next={next} today={today} weekStart={data.weekStart} />
       ) : null}
       {planned !== null ? (
-        <p
-          role="status"
-          className="bg-brand-50 text-brand-800 mb-4 rounded-xl px-4 py-3 font-medium"
-        >
+        <p role="status" className="bg-wash text-ink mb-4 rounded-xl px-4 py-3 font-medium">
           {he.planning.planner.saved(planned)}
         </p>
       ) : null}
@@ -163,7 +160,7 @@ export function TodayView({
                   <p aria-hidden="true" className="text-4xl">
                     🎉
                   </p>
-                  <p className="text-lime mt-2 text-xl font-bold">{d.dayDoneTitle}</p>
+                  <p className="mt-2 text-xl font-bold text-white">{d.dayDoneTitle}</p>
                   <p className="mt-1">{d.dayDoneBody}</p>
                 </div>
               )}

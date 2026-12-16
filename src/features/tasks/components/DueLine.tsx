@@ -5,9 +5,7 @@ import { he } from "@/lib/i18n/he";
 export function DueLine({ dueOn, timeZone }: { dueOn: string; timeZone: string }) {
   const today = todayIn(timeZone);
   if (isOverdue(dueOn, today)) {
-    return (
-      <p className="text-sm font-medium text-red-700">{he.tasks.overdue(formatDate(dueOn))}</p>
-    );
+    return <p className="text-late text-sm font-medium">{he.tasks.overdue(formatDate(dueOn))}</p>;
   }
   return (
     <p className="text-muted text-sm">

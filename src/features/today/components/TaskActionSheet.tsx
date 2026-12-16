@@ -123,7 +123,7 @@ export function TaskActionSheet({
           ) : (
             <button
               type="button"
-              className={`${ACTION} text-red-700`}
+              className={`${ACTION} text-late`}
               onClick={() => setConfirm(true)}
             >
               {s.delete}

@@ -164,7 +164,7 @@ export function CalendarFeedSettings({
               href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal ?? "")}`}
               target="_blank"
               rel="noreferrer"
-              className="text-brand-700 inline-flex min-h-11 items-center font-medium underline"
+              className="text-ink inline-flex min-h-11 items-center font-medium underline"
             >
               {t.googleOpen}
             </a>
@@ -178,7 +178,7 @@ export function CalendarFeedSettings({
             </ol>
             <a
               href={webcal}
-              className="text-brand-700 inline-flex min-h-11 items-center font-medium underline"
+              className="text-ink inline-flex min-h-11 items-center font-medium underline"
             >
               {t.appleOpen}
             </a>

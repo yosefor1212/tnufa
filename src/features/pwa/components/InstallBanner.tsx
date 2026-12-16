@@ -60,7 +60,7 @@ export function InstallBanner() {
   return (
     <aside
       aria-labelledby="install-banner-title"
-      className="border-brand-100 bg-brand-50 mb-4 rounded-2xl border px-4 py-3 md:hidden print:hidden"
+      className="border-line bg-wash mb-4 rounded-2xl border px-4 py-3 md:hidden print:hidden"
     >
       <p id="install-banner-title" className="font-semibold">
         {b.title}

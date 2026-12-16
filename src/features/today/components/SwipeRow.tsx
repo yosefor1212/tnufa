@@ -67,12 +67,12 @@ export function SwipeRow({
       {enabled && dx !== 0 ? (
         <div aria-hidden="true" className="absolute inset-0 flex items-stretch">
           {dx > 0 ? (
-            <span className="flex flex-1 items-center justify-end gap-2 bg-green-700 px-4 font-semibold text-white">
+            <span className="bg-brand-700 flex flex-1 items-center justify-end gap-2 px-4 font-semibold text-white">
               <span className="text-xl">✓</span>
               {s.done}
             </span>
           ) : (
-            <span className="flex flex-1 items-center justify-start gap-2 bg-amber-500 px-4 font-semibold text-black">
+            <span className="bg-muted flex flex-1 items-center justify-start gap-2 px-4 font-semibold text-white">
               <TomorrowIcon width={20} height={20} />
               {s.tomorrow}
             </span>

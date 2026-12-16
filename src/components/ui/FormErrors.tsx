@@ -13,7 +13,7 @@ export function FormErrors({ result }: { result: FormResult | undefined | null }
         role="alert"
         data-form-error
         tabIndex={-1}
-        className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
+        className="border-late bg-late-soft text-late rounded-xl border px-3 py-2 text-sm"
       >
         <p className="font-semibold">{he.forms.summary(errors.length)}</p>
         <ul className="mt-1 list-disc ps-5">
@@ -42,7 +42,7 @@ export function FormErrors({ result }: { result: FormResult | undefined | null }
       role="alert"
       data-form-error
       tabIndex={-1}
-      className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800"
+      className="bg-late-soft text-late rounded-xl px-3 py-2 text-sm"
     >
       {result.error}
     </p>

@@ -7,7 +7,7 @@ export function UpgradeLink({ show }: { show?: boolean }) {
   return (
     <Link
       href="/pricing"
-      className="text-brand-700 inline-flex min-h-11 items-center font-medium underline"
+      className="text-ink inline-flex min-h-11 items-center font-medium underline"
     >
       {he.billing.limits.upgradeLink}
     </Link>

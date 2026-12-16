@@ -10,8 +10,8 @@ const frame = {
 export function IdeaIllustration() {
   return (
     <svg {...frame}>
-      <rect x="20" y="14" width="160" height="92" rx="16" fill="#ecfdf3" />
-      <circle cx="100" cy="52" r="22" fill="#fde68a" />
+      <rect x="20" y="14" width="160" height="92" rx="16" fill="#f6f6f4" />
+      <circle cx="100" cy="52" r="22" fill="#e3e4e0" />
       <path d="M90 76h20M92 84h16" stroke="#0f3d2e" strokeWidth="4" strokeLinecap="round" />
       <path d="M100 40v24M88 52h24" stroke="#0f3d2e" strokeWidth="4" strokeLinecap="round" />
       <path
@@ -28,7 +28,7 @@ export function ScoreIllustration() {
   const rows = [5, 3, 4];
   return (
     <svg {...frame}>
-      <rect x="20" y="14" width="160" height="92" rx="16" fill="#ecfdf3" />
+      <rect x="20" y="14" width="160" height="92" rx="16" fill="#f6f6f4" />
       {rows.map((n, r) =>
         [0, 1, 2, 3, 4].map((i) => (
           <circle
@@ -36,7 +36,7 @@ export function ScoreIllustration() {
             cx={128 - i * 16}
             cy={38 + r * 22}
             r="6"
-            fill={i < n ? "#16a34a" : "#d1fae1"}
+            fill={i < n ? "#16a34a" : "#e3e4e0"}
           />
         )),
       )}
@@ -50,10 +50,10 @@ export function ScoreIllustration() {
 export function TodayIllustration() {
   return (
     <svg {...frame}>
-      <rect x="20" y="14" width="160" height="92" rx="16" fill="#ecfdf3" />
+      <rect x="20" y="14" width="160" height="92" rx="16" fill="#f6f6f4" />
       {[0, 1, 2].map((r) => (
         <g key={r}>
-          <rect x="62" y={32 + r * 24} width="86" height="10" rx="5" fill="#d1fae1" />
+          <rect x="62" y={32 + r * 24} width="86" height="10" rx="5" fill="#e3e4e0" />
           <rect
             x="152"
             y={28 + r * 24}
@@ -75,7 +75,7 @@ export function TodayIllustration() {
           ) : null}
         </g>
       ))}
-      <circle cx="40" cy="40" r="10" fill="#fde68a" />
+      <circle cx="40" cy="40" r="10" fill="#e3e4e0" />
     </svg>
   );
 }
@@ -84,7 +84,7 @@ export function WeekIllustration() {
   const bars = [30, 46, 22, 54, 38, 60, 26];
   return (
     <svg {...frame}>
-      <rect x="20" y="14" width="160" height="92" rx="16" fill="#ecfdf3" />
+      <rect x="20" y="14" width="160" height="92" rx="16" fill="#f6f6f4" />
       {bars.map((h, i) => (
         <rect
           key={i}
@@ -93,7 +93,7 @@ export function WeekIllustration() {
           width="12"
           height={h}
           rx="4"
-          fill={i === 5 ? "#16a34a" : "#86efac"}
+          fill={i === 5 ? "#16a34a" : "#c9ccc8"}
         />
       ))}
       <path

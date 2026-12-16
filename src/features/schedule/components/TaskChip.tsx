@@ -6,9 +6,9 @@ import { cn } from "@/components/ui";
 import type { ScheduleTask } from "../types";
 
 const TONE: Record<string, string> = {
-  urgent: "border-s-red-600",
-  medium: "border-s-amber-600",
-  general: "border-s-slate-500",
+  urgent: "border-s-ink",
+  medium: "border-s-muted",
+  general: "border-s-line",
 };
 
 /** One task in the calendar: title, hour and item, and the "move" button (13א). */
@@ -40,7 +40,7 @@ export function TaskChip({
       style={style}
       data-task-id={task.id}
       className={cn(
-        "bg-brand-50 border-line flex min-h-11 w-full min-w-0 items-start gap-1 overflow-hidden rounded-lg border border-s-4 py-0.5 ps-2 pe-1 text-start text-sm",
+        "bg-wash border-line flex min-h-11 w-full min-w-0 items-start gap-1 overflow-hidden rounded-lg border border-s-4 py-0.5 ps-2 pe-1 text-start text-sm",
         draggable &&
           "hover:border-brand-700 focus-visible:outline-brand-700 focus-visible:outline-2 focus-visible:outline-offset-1",
         task.urgency ? TONE[task.urgency] : "border-s-brand-700",

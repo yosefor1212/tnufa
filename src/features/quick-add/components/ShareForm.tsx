@@ -69,7 +69,7 @@ export function ShareForm({
             ))}
           </SelectField>
         ) : (
-          <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-900">{s.noItems}</p>
+          <p className="bg-wash text-ink rounded-xl px-3 py-2">{s.noItems}</p>
         )
       ) : null}
       <TextField

@@ -14,7 +14,7 @@ export function AuthCard({
   return (
     <div className="mx-auto w-full max-w-sm">
       <div className="mb-8 text-center">
-        <div className="text-brand-700 inline-flex items-center gap-2 text-3xl font-bold">
+        <div className="text-ink inline-flex items-center gap-2 text-3xl font-bold">
           <LogoMark height={40} />
           {he.app.name}
         </div>

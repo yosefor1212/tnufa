@@ -18,7 +18,7 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
       ) : (
         <p>
           {u.invalid}{" "}
-          <Link href="/settings" className="text-brand-700 underline">
+          <Link href="/settings" className="text-ink underline">
             {u.settingsLink}
           </Link>
         </p>

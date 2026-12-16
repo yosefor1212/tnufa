@@ -122,7 +122,7 @@ export function FocusTimer({
         <div
           className={cn(
             "tnufa-hero rounded-3xl p-6 text-center text-white",
-            isBreak ? "bg-idea-600" : "bg-brand-900",
+            isBreak ? "bg-ink" : "bg-brand-900",
           )}
         >
           {isBreak ? (
@@ -143,7 +143,7 @@ export function FocusTimer({
             className="mx-auto h-2 max-w-xs overflow-hidden rounded-full bg-white/20"
             aria-hidden="true"
           >
-            <div className="bg-lime h-full" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="h-full bg-white" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -186,7 +186,7 @@ export function FocusTimer({
   return (
     <div className="space-y-4">
       {offerBreak ? (
-        <div className="flex flex-wrap gap-2 rounded-2xl bg-sky-50 p-3">
+        <div className="bg-wash flex flex-wrap gap-2 rounded-2xl p-3">
           <Button onClick={startBreak}>{f.breakStart}</Button>
           <Button variant="secondary" onClick={() => setOfferBreak(false)}>
             {f.breakSkip}

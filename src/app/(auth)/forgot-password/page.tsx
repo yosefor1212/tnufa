@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
     <AuthCard
       title={he.auth.forgotTitle}
       footer={
-        <Link className="text-brand-700 underline" href="/login">
+        <Link className="text-ink underline" href="/login">
           {he.auth.toLogin}
         </Link>
       }

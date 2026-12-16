@@ -70,7 +70,7 @@ export function SettingsView({
           {group ? (
             <Link
               href="/settings"
-              className="text-brand-700 inline-flex min-h-11 items-center font-medium md:hidden"
+              className="text-ink inline-flex min-h-11 items-center font-medium md:hidden"
             >
               {t.backToGroups}
             </Link>

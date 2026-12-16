@@ -25,9 +25,7 @@ export function MarketingSettings({ phone, email, whatsapp, sms, trialUntil }: P
     <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
       <p className="text-muted">{t.intro}</p>
       {trialUntil && (
-        <p className="bg-brand-50 text-brand-800 rounded-2xl p-3 font-medium">
-          {t.trialUntil(trialUntil)}
-        </p>
+        <p className="bg-wash text-ink rounded-2xl p-3 font-medium">{t.trialUntil(trialUntil)}</p>
       )}
       <FormErrors result={state} />
       <fieldset>

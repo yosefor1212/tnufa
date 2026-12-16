@@ -30,7 +30,7 @@ export function AccessibilityPanel({
   const [drag, setDrag] = useState(0);
   useEffect(() => closeRef.current?.focus(), []);
   const big = prefs.bigMenu;
-  const link = "text-brand-800 inline-flex min-h-11 items-center underline";
+  const link = "text-ink inline-flex min-h-11 items-center underline";
 
   return (
     <div

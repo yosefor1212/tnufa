@@ -136,7 +136,7 @@ test("focus timer: the chosen length is clear, one big start button follows it",
   await chosen.click();
   await expect(chosen).toHaveAttribute("aria-pressed", "true");
   await expect(chosen).toContainText("✓");
-  await expect(chosen).toHaveCSS("background-color", "rgb(211, 240, 220)"); // light green
+  await expect(chosen).toHaveCSS("background-color", "rgb(238, 238, 235)"); // gray wash + green border
   await expect(start).toHaveText("התחלה · 45 דקות");
   await expect(lengths.getByRole("button", { name: /^25 דקות/ })).toHaveAttribute(
     "aria-pressed",

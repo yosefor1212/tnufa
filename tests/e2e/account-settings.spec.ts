@@ -110,7 +110,7 @@ test("weekly review: sections, focus for next week, weekly email", async ({ page
       await box.uncheck();
     }
     await focus.getByRole("checkbox", { name: new RegExp(name) }).check();
-    await expect(focus.getByText("נבחרו 1 מתוך 3")).toBeVisible();
+    await expect(focus.getByText("נבחר אחד מתוך 3")).toBeVisible();
     await focus.getByRole("button", { name: "שמירת 3 החשובים" }).click();
     await expect(focus.getByText("נשמר", { exact: true })).toBeVisible();
     await page.reload();

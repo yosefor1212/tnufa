@@ -43,7 +43,7 @@ export function TaskChecklist({ taskId, itemId, taskTitle, entries, canEdit, def
 
   return (
     <details open={defaultOpen} className="mt-1">
-      <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center gap-1 text-sm font-medium">
+      <summary className="text-ink inline-flex min-h-11 cursor-pointer items-center gap-1 text-sm font-medium">
         <span aria-hidden="true">☑</span>
         <span>{c.legend}</span>
         {total ? (

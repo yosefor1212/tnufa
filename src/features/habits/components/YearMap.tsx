@@ -5,7 +5,7 @@ import { mapLevel, type MapCell } from "@/lib/planning";
 
 const LEVEL = [
   "bg-surface border-line border",
-  "bg-brand-100 border border-brand-600/40",
+  "bg-wash border border-brand-600/40",
   "bg-brand-600",
   "bg-brand-900",
 ];

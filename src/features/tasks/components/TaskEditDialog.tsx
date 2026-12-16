@@ -234,7 +234,7 @@ function TaskEditForm({
         ) : (
           <Button
             variant="ghost"
-            className="text-red-700"
+            className="text-late"
             aria-label={he.tasks.deleteLabel(task.title)}
             onClick={() => setConfirmDelete(true)}
           >

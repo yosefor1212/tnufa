@@ -45,7 +45,7 @@ export function ItemOwnerActions({ item }: { item: ItemRow }) {
             </div>
           </div>
         ) : (
-          <Button variant="ghost" className="text-red-700" onClick={() => setConfirming(true)}>
+          <Button variant="ghost" className="text-late" onClick={() => setConfirming(true)}>
             {he.items.deleteItem}
           </Button>
         )}

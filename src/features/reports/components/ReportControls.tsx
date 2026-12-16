@@ -117,11 +117,7 @@ export function ReportControls({ data }: { data: ReportData }) {
       </div>
       {!isCurrentPeriod ? (
         <p className="text-center">
-          <Link
-            href={reportHref(params, { date: today })}
-            replace
-            className="text-brand-700 underline"
-          >
+          <Link href={reportHref(params, { date: today })} replace className="text-ink underline">
             {r.backToNow}
           </Link>
         </p>

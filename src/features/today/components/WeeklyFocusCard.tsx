@@ -8,7 +8,7 @@ export function WeeklyFocusCard({ focus }: { focus: { id: string; name: string }
   return (
     <section
       aria-labelledby="weekly-focus-title"
-      className="border-brand-100 bg-brand-50 mb-4 rounded-2xl border px-4 py-3 print:hidden"
+      className="border-line bg-wash mb-4 rounded-2xl border px-4 py-3 print:hidden"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center">
@@ -17,7 +17,7 @@ export function WeeklyFocusCard({ focus }: { focus: { id: string; name: string }
           </h2>
           <Explain term="top3" />
         </div>
-        <Link href="/review" className="text-brand-700 inline-flex min-h-11 items-center text-sm">
+        <Link href="/review" className="text-ink inline-flex min-h-11 items-center text-sm">
           {he.review.todayFocusEdit}
         </Link>
       </div>
@@ -26,7 +26,7 @@ export function WeeklyFocusCard({ focus }: { focus: { id: string; name: string }
           <li key={f.id}>
             <Link
               href={`/items/${f.id}`}
-              className="border-brand-100 text-ink inline-flex min-h-11 items-center rounded-xl border bg-white px-3"
+              className="border-line text-ink inline-flex min-h-11 items-center rounded-xl border bg-white px-3"
             >
               {f.name}
             </Link>

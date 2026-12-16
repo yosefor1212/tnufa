@@ -18,7 +18,7 @@ export function ItemHeader({ item, children }: { item: ItemRow; children?: React
       data-tour="item-header"
       className={cn(
         "tnufa-hero rounded-3xl p-5 text-white print:bg-white print:p-0 print:text-black",
-        item.type === "idea" ? "bg-idea-600" : "bg-brand-900",
+        item.type === "idea" ? "bg-ink" : "bg-brand-900",
       )}
     >
       <div className="flex items-start justify-between gap-4">
@@ -34,7 +34,7 @@ export function ItemHeader({ item, children }: { item: ItemRow; children?: React
             size={64}
             stroke={6}
             trackClass="stroke-white/25"
-            barClass="stroke-lime"
+            barClass="stroke-white"
           >
             <span className="text-center text-sm leading-tight font-bold">
               <span className="sr-only">{he.scorecard.section}: </span>

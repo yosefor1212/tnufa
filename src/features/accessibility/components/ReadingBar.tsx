@@ -27,7 +27,7 @@ export function ReadingBar() {
     <div
       aria-hidden="true"
       data-reading-bar
-      className="pointer-events-none fixed inset-x-0 z-[45] h-12 -translate-y-1/2 border-y-4 border-amber-600 bg-amber-200/25 print:hidden"
+      className="border-muted bg-line pointer-events-none fixed inset-x-0 z-[45] h-12 -translate-y-1/2 border-y-4 print:hidden"
       style={{ top: y ?? "40vh" }}
     />
   );

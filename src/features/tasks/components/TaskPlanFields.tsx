@@ -228,16 +228,16 @@ function ChipGroup({ legend, children }: { legend: string; children: ReactNode }
 /** A radio that looks like a chip. The native radio stays (keyboard, screen readers). */
 function Chip({
   children,
-  checkedClass = "has-[:checked]:bg-brand-50 has-[:checked]:text-brand-800 has-[:checked]:ring-brand-700",
+  checkedClass = "has-[:checked]:bg-wash has-[:checked]:text-ink has-[:checked]:ring-brand-700",
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { checkedClass?: string; children: ReactNode }) {
   return (
     <label
       className={cn(
-        "text-ink inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full bg-white px-4 text-base ring-1 ring-slate-300 ring-inset",
+        "text-ink ring-line inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full bg-white px-4 text-base ring-1 ring-inset",
         "has-[:focus-visible]:outline-brand-700 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2",
         "has-[:checked]:font-semibold has-[:checked]:ring-2",
-        "has-[:disabled]:text-muted has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-slate-50",
+        "has-[:disabled]:text-muted has-[:disabled]:bg-wash has-[:disabled]:cursor-not-allowed",
         checkedClass,
       )}
     >

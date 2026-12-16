@@ -39,12 +39,12 @@ export function BottomNavView({
           href={href}
           data-tour={href.slice(1)}
           aria-current={active ? "page" : undefined}
-          className={cn(ITEM, active ? "text-brand-800 font-semibold" : "text-muted")}
+          className={cn(ITEM, active ? "text-ink font-semibold" : "text-muted")}
         >
           <span
             className={cn(
               "flex h-7 w-12 items-center justify-center rounded-full",
-              active && "bg-brand-100",
+              active && "bg-wash",
             )}
           >
             <Icon width={22} height={22} />

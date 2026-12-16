@@ -47,7 +47,7 @@ export function BoardCard({
       data-item-id={item.id}
       className={cn(
         "border-line rounded-2xl border border-s-4 bg-white p-3 shadow-sm",
-        item.type === "idea" ? "border-s-idea-600" : "border-s-brand-900",
+        item.type === "idea" ? "border-s-ink" : "border-s-brand-900",
         editable && "cursor-grab touch-none select-none",
         dragging && "opacity-40",
       )}
@@ -60,15 +60,9 @@ export function BoardCard({
       </Link>
       <p className="text-muted mt-1 text-sm">
         {he.items.types[item.type]} · {he.items.tasksProgress(entry.doneCount, entry.totalCount)}
-        {item.parked ? (
-          <span className="font-medium text-indigo-800"> · {he.parking.badge}</span>
-        ) : null}
-        {item.is_paused ? (
-          <span className="font-medium text-orange-800"> · {he.items.paused}</span>
-        ) : null}
-        {entry.isStuck ? (
-          <span className="font-medium text-red-700"> · {he.items.stuck}</span>
-        ) : null}
+        {item.parked ? <span className="text-ink font-medium"> · {he.parking.badge}</span> : null}
+        {item.is_paused ? <span className="text-ink font-medium"> · {he.items.paused}</span> : null}
+        {entry.isStuck ? <span className="text-late font-medium"> · {he.items.stuck}</span> : null}
         {!editable ? <span> · {b.viewOnly}</span> : null}
       </p>
       {editable && (prev || next) ? (

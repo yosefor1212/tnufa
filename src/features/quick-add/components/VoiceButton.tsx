@@ -104,8 +104,8 @@ export function VoiceButton({
         className={cn(
           "focus-visible:outline-brand-700 inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border-2 px-4 font-semibold focus-visible:outline-2",
           listening
-            ? "border-red-700 bg-red-50 text-red-800"
-            : "border-brand-700 bg-brand-50 text-brand-800 hover:bg-brand-100",
+            ? "border-late bg-late-soft text-late"
+            : "border-brand-700 bg-wash text-ink hover:bg-wash",
         )}
       >
         <MicIcon />

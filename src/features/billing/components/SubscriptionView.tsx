@@ -14,7 +14,7 @@ export async function SubscriptionView() {
     getMyPayments(),
   ]);
   const t = he.billing.subscription;
-  const link = "text-brand-700 inline-flex min-h-11 items-center font-medium underline";
+  const link = "text-ink inline-flex min-h-11 items-center font-medium underline";
   return (
     <>
       <PageHeader title={t.title} />
@@ -29,7 +29,7 @@ export async function SubscriptionView() {
           </p>
           {billing.plan === "founder" ? <p>{t.founder}</p> : null}
           {billing.trialEndsAt ? (
-            <p className="bg-brand-50 text-brand-800 rounded-2xl p-3">
+            <p className="bg-wash text-ink rounded-2xl p-3">
               {t.trial(formatDate(toLocalDate(billing.trialEndsAt, profile.timezone)))}
             </p>
           ) : null}

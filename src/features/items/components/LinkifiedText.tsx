@@ -12,7 +12,7 @@ export function LinkifiedText({ text }: { text: string }) {
             target="_blank"
             rel="noopener noreferrer"
             dir="ltr"
-            className="text-brand-700 underline underline-offset-2"
+            className="text-ink underline underline-offset-2"
           >
             {part.value}
           </a>

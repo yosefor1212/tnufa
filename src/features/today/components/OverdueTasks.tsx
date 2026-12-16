@@ -20,11 +20,11 @@ export function OverdueTasks({ tasks }: { tasks: PickerTask[] }) {
   return (
     <section
       aria-label={t.overdueTitle(tasks.length)}
-      className="mb-6 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3 print:hidden"
+      className="border-late/30 bg-late-soft/60 mb-6 rounded-2xl border px-4 py-3 print:hidden"
       aria-busy={pending}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold text-red-900">{t.overdueTitle(tasks.length)}</h2>
+        <h2 className="text-late font-semibold">{t.overdueTitle(tasks.length)}</h2>
         {tasks.length > 1 ? (
           <Button
             variant="secondary"
@@ -36,7 +36,7 @@ export function OverdueTasks({ tasks }: { tasks: PickerTask[] }) {
           </Button>
         ) : null}
       </div>
-      <p className="text-sm text-red-900/80">{t.overdueBody}</p>
+      <p className="text-late text-sm">{t.overdueBody}</p>
       <ul className="mt-2">
         {tasks.slice(0, 8).map((task) => (
           <li key={task.id} className="flex items-center justify-between gap-2 py-1">
@@ -49,9 +49,7 @@ export function OverdueTasks({ tasks }: { tasks: PickerTask[] }) {
                 >
                   {task.itemName}
                 </Link>
-                <span className="text-red-700">
-                  {he.tasks.overdue(formatDate(task.dueOn ?? ""))}
-                </span>
+                <span className="text-late">{he.tasks.overdue(formatDate(task.dueOn ?? ""))}</span>
               </span>
             </span>
             <Button

@@ -16,7 +16,7 @@ function WithEmail({ text }: { text: string }) {
     return (
       <>
         <WithEmail text={text.slice(0, i)} />
-        <a href={href} className="text-brand-700 underline" dir="ltr">
+        <a href={href} className="text-ink underline" dir="ltr">
           {value}
         </a>
         <WithEmail text={text.slice(i + value.length)} />
@@ -34,12 +34,12 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <main id="main" className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">
-        <Link href="/" className="text-brand-700 inline-flex min-h-11 items-center underline">
+        <Link href="/" className="text-ink inline-flex min-h-11 items-center underline">
           {he.legal.backHome}
         </Link>
         <h1 className="mt-4 text-2xl font-bold">{doc.title}</h1>
         {kind === "accessibility" ? null : (
-          <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-950" role="note">
+          <p className="bg-wash text-ink mt-3 rounded-xl px-3 py-2" role="note">
             {he.legal.draftNotice}
           </p>
         )}

@@ -54,7 +54,7 @@ export function WelcomeDialog({ onClose, onStart }: { onClose: () => void; onSta
               key={s.title}
               className={cn(
                 "size-2.5 rounded-full transition-colors motion-reduce:transition-none",
-                i === index ? "bg-brand-600" : "bg-brand-100",
+                i === index ? "bg-brand-600" : "bg-wash",
               )}
             />
           ))}

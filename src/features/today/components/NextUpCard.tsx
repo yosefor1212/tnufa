@@ -38,9 +38,9 @@ export function NextUpCard({
   return (
     <section
       aria-labelledby="next-up-title"
-      className="border-brand-100 mb-4 rounded-3xl border-2 bg-white p-4 shadow-sm print:hidden"
+      className="border-line mb-4 rounded-3xl border-2 bg-white p-4 shadow-sm print:hidden"
     >
-      <h2 id="next-up-title" className="text-brand-800 text-sm font-semibold">
+      <h2 id="next-up-title" className="text-ink text-sm font-semibold">
         {n.title}
       </h2>
       <p className="text-ink mt-1 text-lg font-bold break-words">{task.title}</p>
@@ -55,7 +55,7 @@ export function NextUpCard({
         {task.urgency ? <UrgencyChip urgency={task.urgency} /> : null}
         <Link
           href={`/items/${itemId}`}
-          className="hover:text-brand-700 inline-flex min-h-11 items-center underline underline-offset-2"
+          className="hover:text-ink inline-flex min-h-11 items-center underline underline-offset-2"
         >
           {itemName}
         </Link>

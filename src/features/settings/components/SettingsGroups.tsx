@@ -28,7 +28,7 @@ export const SETTINGS_GROUPS = [
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 const LINK =
-  "text-brand-700 inline-flex min-h-11 items-center font-medium underline-offset-2 hover:underline";
+  "text-ink inline-flex min-h-11 items-center font-medium underline-offset-2 hover:underline";
 
 function Section({
   title,
@@ -40,11 +40,9 @@ function Section({
   danger?: boolean;
 }) {
   return (
-    <Card className={danger ? "border-red-200" : undefined}>
+    <Card className={danger ? "border-late/30" : undefined}>
       <h3
-        className={
-          danger ? "mb-2 text-lg font-semibold text-red-800" : "mb-3 text-lg font-semibold"
-        }
+        className={danger ? "text-late mb-2 text-lg font-semibold" : "mb-3 text-lg font-semibold"}
       >
         {title}
       </h3>

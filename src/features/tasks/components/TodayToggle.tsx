@@ -10,7 +10,7 @@ import type { TaskActionResult } from "../types";
 export function AddToTodayButton({ taskId, inToday }: { taskId: string; inToday: boolean }) {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<TaskActionResult>();
-  if (inToday) return <p className="text-brand-800 text-sm">✓ {he.tasks.inToday}</p>;
+  if (inToday) return <p className="text-ink text-sm">✓ {he.tasks.inToday}</p>;
   return (
     <div>
       <Button

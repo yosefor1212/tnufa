@@ -12,7 +12,7 @@ export default function NotFound() {
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="border-line w-full max-w-md rounded-3xl border bg-white px-6 py-10 text-center shadow-sm">
           <LogoMark height={48} className="mx-auto" />
-          <p className="text-brand-800 mt-4 text-sm font-semibold" dir="ltr">
+          <p className="text-ink mt-4 text-sm font-semibold" dir="ltr">
             404
           </p>
           <h1 className="mt-1 text-2xl font-bold">{he.errors.notFoundTitle}</h1>

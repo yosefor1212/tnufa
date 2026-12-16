@@ -90,12 +90,12 @@ export function FeasibilityWizard({
                 className={cn(
                   "focus-visible:outline-brand-700 flex min-h-12 w-full items-center rounded-2xl border-2 px-4 text-start text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2",
                   chosen === i
-                    ? "border-brand-700 bg-brand-50"
+                    ? "border-brand-700 bg-wash"
                     : "border-line hover:bg-surface bg-white",
                 )}
               >
                 {chosen === i ? (
-                  <span aria-hidden="true" className="text-brand-800 me-2 font-bold">
+                  <span aria-hidden="true" className="text-ink me-2 font-bold">
                     ✓
                   </span>
                 ) : null}

@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <>
           {he.auth.noAccount}{" "}
           <Link
-            className="text-brand-700 font-medium underline"
+            className="text-ink font-medium underline"
             href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}
           >
             {he.auth.toSignup}

@@ -43,7 +43,7 @@ export function A11yTile({
         "focus-visible:outline-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2",
         big ? "min-h-32 text-lg" : "min-h-26 text-sm",
         active
-          ? "border-brand-700 bg-brand-50 text-ink"
+          ? "border-brand-700 bg-wash text-ink"
           : "border-line text-ink hover:bg-surface bg-white",
       )}
     >
@@ -55,7 +55,7 @@ export function A11yTile({
           ✓
         </span>
       ) : null}
-      <span className={active ? "text-brand-800" : "text-ink"}>
+      <span className={active ? "text-ink" : "text-ink"}>
         <TileIcon name={name} />
       </span>
       {/* the ":" is inline (sr-only is absolute, and Chrome adds a space before it), so the accessible name reads "גודל טקסט: רגיל" */}
@@ -63,7 +63,7 @@ export function A11yTile({
         {label}
         <span className="text-[0px]">:</span>
       </span>
-      <span className={cn("leading-tight", active ? "text-brand-800 font-semibold" : "text-muted")}>
+      <span className={cn("leading-tight", active ? "text-ink font-semibold" : "text-muted")}>
         {state}
       </span>
       {graded && steps > 1 ? (

@@ -49,7 +49,7 @@ export function FocusPicker({
               className={cn(
                 "focus-visible:outline-brand-600 inline-flex min-h-11 flex-col items-center justify-center rounded-xl border px-2 text-base leading-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2",
                 chosen === m
-                  ? "border-brand-700 bg-brand-100 text-brand-900 ring-brand-700 font-semibold ring-2"
+                  ? "border-brand-700 bg-wash text-ink ring-brand-700 font-semibold ring-2"
                   : "border-line text-ink hover:bg-surface bg-white font-medium",
               )}
             >
@@ -88,14 +88,14 @@ export function FocusPicker({
             className={cn(
               "focus:border-brand-600 focus:ring-brand-600/20 min-h-11 w-32 rounded-xl border px-3 text-base focus:ring-2 focus:outline-none",
               invalid
-                ? "border-red-600 bg-white"
+                ? "border-late bg-white"
                 : chosen === "other"
-                  ? "border-brand-700 bg-brand-100"
+                  ? "border-brand-700 bg-wash"
                   : "border-line bg-white",
             )}
           />
           {invalid ? (
-            <p id="focus-other-error" role="alert" className="mt-1 text-sm text-red-700">
+            <p id="focus-other-error" role="alert" className="text-late mt-1 text-sm">
               {f.otherInvalid}
             </p>
           ) : null}

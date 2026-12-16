@@ -50,10 +50,10 @@ export function TipCard({ tip }: { tip: Tip }) {
   return (
     <aside
       aria-labelledby="tip-title"
-      className="mb-6 rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3 text-sky-950 print:hidden"
+      className="border-line bg-wash text-ink mb-6 rounded-2xl border px-4 py-3 print:hidden"
       aria-busy={pending}
     >
-      <p className="text-sm font-medium text-sky-800">{he.tips.label}</p>
+      <p className="text-ink text-sm font-medium">{he.tips.label}</p>
       <h2 id="tip-title" className="font-semibold">
         {c.title}
       </h2>
@@ -62,7 +62,7 @@ export function TipCard({ tip }: { tip: Tip }) {
         {c.href ? (
           <Link
             href={c.href}
-            className="inline-flex min-h-11 items-center font-medium text-sky-900 underline underline-offset-2"
+            className="text-ink inline-flex min-h-11 items-center font-medium underline underline-offset-2"
           >
             {c.action}
           </Link>

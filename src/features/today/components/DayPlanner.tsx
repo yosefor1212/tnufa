@@ -72,7 +72,7 @@ export function DayPlanner({ data }: { data: PlanData }) {
     <form ref={ref} onSubmit={onSubmit} className="space-y-6">
       <p className="text-muted">
         {t.intro(data.workStart, data.workEnd)}{" "}
-        <Link href="/settings" className="text-brand-800 underline">
+        <Link href="/settings" className="text-ink underline">
           {t.workHoursLink}
         </Link>
       </p>
@@ -95,7 +95,7 @@ export function DayPlanner({ data }: { data: PlanData }) {
       {plan.overflow.length ? (
         <section
           aria-labelledby="plan-overflow"
-          className="rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2"
+          className="border-line bg-wash rounded-2xl border px-3 py-2"
         >
           <h2 id="plan-overflow" className="text-ink px-1 pt-1 font-semibold">
             {t.overflowTitle}

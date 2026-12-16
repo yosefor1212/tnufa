@@ -68,7 +68,7 @@ export function AddTaskForm({
         className="group"
         open={Object.keys(errors).some((k) => k !== "new-task") ? true : undefined}
       >
-        <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
+        <summary className="text-ink inline-flex min-h-11 cursor-pointer items-center font-medium">
           {he.planning.moreOptions}
         </summary>
         <div className="space-y-4 pt-2">

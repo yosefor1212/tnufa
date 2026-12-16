@@ -9,7 +9,7 @@ export function FocusView({ data }: { data: FocusPageData }) {
     <div className="space-y-5">
       <PageHeader title={f.title} subtitle={f.subtitle} />
       {data.todayMinutes === null ? (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-900" data-tour="focus-totals">
+        <p className="bg-wash text-ink rounded-xl px-3 py-2" data-tour="focus-totals">
           {f.notReady}
         </p>
       ) : (

@@ -116,7 +116,7 @@ export function TaskItem({
             }
             className={cn(
               "focus-visible:outline-brand-700 flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-lg px-1 text-xs focus-visible:outline-2",
-              isNext ? "text-amber-700" : "text-muted hover:text-ink",
+              isNext ? "text-muted" : "text-muted hover:text-ink",
             )}
           >
             <span aria-hidden="true" className="text-xl leading-none">

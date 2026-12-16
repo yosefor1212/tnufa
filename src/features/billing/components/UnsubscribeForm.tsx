@@ -13,7 +13,7 @@ export function UnsubscribeForm({ token, channel }: { token: string; channel: Ma
   return (
     <form ref={ref} onSubmit={onSubmit} className="space-y-4">
       {state?.error && (
-        <p role="alert" data-form-error tabIndex={-1} className="text-red-800">
+        <p role="alert" data-form-error tabIndex={-1} className="text-late">
           {t.invalid}{" "}
           <Link href="/settings" className="underline">
             {t.settingsLink}

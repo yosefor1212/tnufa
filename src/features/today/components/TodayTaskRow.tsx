@@ -91,7 +91,7 @@ export function TodayTaskRow({
       <div
         className={cn(
           "relative flex items-start gap-1 rounded-2xl border px-2 py-1",
-          done ? "border-brand-100 bg-brand-50" : "border-line bg-white shadow-sm",
+          done ? "border-line bg-wash" : "border-line bg-white shadow-sm",
         )}
         aria-busy={pending}
       >
@@ -105,7 +105,7 @@ export function TodayTaskRow({
         />
         <div className="min-w-0 flex-1">
           <TaskRowButton label={he.tasks.editLabel(task.title)} onClick={() => setEditing(true)}>
-            <p className={cn("break-words", done ? "text-brand-900 line-through" : "font-medium")}>
+            <p className={cn("break-words", done ? "text-ink line-through" : "font-medium")}>
               {task.title}
             </p>
             {!done ? <TaskMeta task={task} today={today} /> : null}
@@ -113,7 +113,7 @@ export function TodayTaskRow({
           <p className="text-muted flex flex-wrap items-center gap-x-3 px-1 text-sm">
             <Link
               href={`/items/${entry.itemId}`}
-              className="hover:text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
+              className="hover:text-ink inline-flex min-h-11 items-center underline-offset-2 hover:underline"
             >
               {entry.itemName}
             </Link>
@@ -121,7 +121,7 @@ export function TodayTaskRow({
             {entry.assigneeName ? <span>{t.assignee(entry.assigneeName)}</span> : null}
             {!done && task.due_on ? (
               isOverdue(task.due_on, today) ? (
-                <span className="font-medium text-red-700">
+                <span className="text-late font-medium">
                   {he.tasks.overdue(formatDate(task.due_on))}
                 </span>
               ) : (
@@ -133,7 +133,7 @@ export function TodayTaskRow({
               )
             ) : null}
             {!done && entry.selectedOn < today ? (
-              <span className="text-amber-800">
+              <span className="text-ink">
                 {t.selectedOn(
                   formatShortDate(entry.selectedOn),
                   entry.selectedOn === addDays(today, -1),

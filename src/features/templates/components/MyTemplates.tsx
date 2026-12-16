@@ -23,7 +23,7 @@ export function MyTemplates({ templates }: { templates: MyTemplate[] }) {
             </span>
             <Button
               variant="ghost"
-              className="text-red-700"
+              className="text-late"
               aria-label={t.removeLabel(tpl.name)}
               disabled={pending}
               onClick={() => start(async () => setError((await deleteTemplate(tpl.id)).error))}

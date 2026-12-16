@@ -25,7 +25,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
           <p className="text-muted mt-0.5 text-sm md:mt-1 md:text-base">
             {formatLongDate(data.today)}
             {data.streak > 0 ? (
-              <span className="text-brand-900 font-semibold md:hidden">
+              <span className="text-ink font-semibold md:hidden">
                 {" · "}
                 <span aria-hidden="true">🔥 </span>
                 {d.streak(data.streak)}
@@ -39,7 +39,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
               value={done / total}
               size={48}
               stroke={5}
-              trackClass="stroke-brand-100"
+              trackClass="stroke-white/25"
               barClass="stroke-brand-700"
             >
               <span className="text-ink text-xs font-bold">
@@ -53,7 +53,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
         ) : null}
         {data.streak > 0 ? (
           <div className="hidden items-center md:flex">
-            <p className="bg-brand-100 text-brand-900 rounded-full px-3 py-1 text-sm font-semibold">
+            <p className="bg-wash text-ink rounded-full px-3 py-1 text-sm font-semibold">
               <span aria-hidden="true">🔥 </span>
               {d.streak(data.streak)}
             </p>
@@ -73,7 +73,7 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
           </span>
         </ProgressRing>
         <div className="min-w-0">
-          <p className="text-lime font-semibold">{d.ring(done, total)}</p>
+          <p className="font-semibold text-white">{d.ring(done, total)}</p>
           <p className="mt-1 text-white">{progressSentence(done, total)}</p>
         </div>
       </section>

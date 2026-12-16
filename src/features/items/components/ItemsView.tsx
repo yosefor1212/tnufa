@@ -87,7 +87,7 @@ export function ItemsView({
           />
         ) : null}
         {!filters.archive && activeCount > activeLimit ? (
-          <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
+          <p className="bg-wash text-ink mb-4 rounded-xl px-3 py-2">
             {he.parking.overLimit(activeCount, activeLimit)}
           </p>
         ) : null}

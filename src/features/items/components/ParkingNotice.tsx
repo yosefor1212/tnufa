@@ -28,7 +28,7 @@ export function ParkingNotice({
   return (
     <section
       aria-label={p.banner}
-      className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-indigo-950"
+      className="border-line bg-wash text-ink space-y-2 rounded-xl border px-4 py-3"
     >
       <div className="flex items-center gap-1">
         <h2 className="font-semibold">{p.banner}</h2>

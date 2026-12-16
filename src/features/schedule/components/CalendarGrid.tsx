@@ -122,7 +122,7 @@ export function CalendarGrid({
               key={d}
               className={cn(
                 "border-line border-s border-b px-2 py-2 text-center",
-                d === today && "bg-brand-50",
+                d === today && "bg-wash",
               )}
             >
               <Link
@@ -149,7 +149,7 @@ export function CalendarGrid({
               role="group"
               className={cn(
                 "border-line min-h-14 space-y-1 border-s border-b p-1",
-                drag?.target?.date === d && drag.target.time === null && "bg-brand-100",
+                drag?.target?.date === d && drag.target.time === null && "bg-wash",
               )}
             >
               {tasks.filter((t) => t.date === d && !t.at).map((t) => chip(t))}
@@ -187,7 +187,7 @@ export function CalendarGrid({
                 aria-label={`${formatWeekdayShort(d)} ${formatShortDate(d)}`}
                 className={cn(
                   "border-line relative border-s",
-                  drag?.target?.date === d && drag.target.time && "bg-brand-50",
+                  drag?.target?.date === d && drag.target.time && "bg-wash",
                 )}
                 style={{
                   height: (gridEnd - gridStart) * PX,

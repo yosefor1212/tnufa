@@ -23,7 +23,7 @@ export function TodayHabits({ data }: { data: HabitsData }) {
         <h2 id="today-habits-title" className="font-semibold">
           {h.todayTitle}
         </h2>
-        <Link href="/habits" className="text-brand-700 inline-flex min-h-11 items-center text-sm">
+        <Link href="/habits" className="text-ink inline-flex min-h-11 items-center text-sm">
           {h.allHabits}
         </Link>
       </div>

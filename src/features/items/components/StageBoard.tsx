@@ -114,7 +114,7 @@ export function StageBoard({ entries }: { entries: ItemListEntry[] }) {
             aria-labelledby={`stage-${stage}`}
             className={cn(
               "bg-surface min-w-0 rounded-3xl p-3 transition-colors",
-              drag?.target === stage && "bg-brand-100 ring-brand-600 ring-2",
+              drag?.target === stage && "bg-wash ring-brand-600 ring-2",
             )}
           >
             <h2 id={`stage-${stage}`} className="mb-2 px-1 font-semibold">

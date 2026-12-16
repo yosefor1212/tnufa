@@ -6,10 +6,10 @@ import type { ItemRow } from "@/types/database";
 const pill = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm";
 
 const STAGE_COLORS: Record<ItemRow["stage"], string> = {
-  idea: "bg-slate-100 text-slate-700",
-  validating: "bg-amber-50 text-amber-800",
-  building: "bg-sky-50 text-sky-800",
-  active: "bg-brand-50 text-brand-800",
+  idea: "bg-wash text-muted",
+  validating: "bg-wash text-ink",
+  building: "bg-wash text-ink",
+  active: "bg-wash text-ink",
 };
 
 export function ItemBadges({
@@ -33,7 +33,7 @@ export function ItemBadges({
         </span>
       ) : null}
       {!withTypeAndStage ? null : item.is_paused ? (
-        <span className={cn(pill, "bg-orange-50 text-orange-800")}>
+        <span className={cn(pill, "bg-wash text-ink")}>
           {he.items.paused} · {he.items.stagePrefix} {he.items.stages[item.stage]}
         </span>
       ) : (
@@ -42,21 +42,21 @@ export function ItemBadges({
         </span>
       )}
       {item.parked && !item.archived_at ? (
-        <span className={cn(pill, "bg-indigo-50 text-indigo-800")}>{he.parking.badge}</span>
+        <span className={cn(pill, "bg-wash text-ink")}>{he.parking.badge}</span>
       ) : null}
       {stuckDays ? (
         <span
-          className={cn(pill, "bg-red-50 font-medium text-red-800")}
+          className={cn(pill, "bg-wash text-ink font-medium")}
           title={he.items.stuckLabel(stuckDays)}
         >
           {he.items.stuck}
         </span>
       ) : null}
       {item.archived_at ? (
-        <span className={cn(pill, "bg-slate-200 text-slate-700")}>{he.items.archived}</span>
+        <span className={cn(pill, "bg-line text-muted")}>{he.items.archived}</span>
       ) : null}
       {isShared ? (
-        <span className={cn(pill, "bg-violet-50 text-violet-800")} title={he.items.sharedLabel}>
+        <span className={cn(pill, "bg-wash text-ink")} title={he.items.sharedLabel}>
           <UsersIcon width={16} height={16} />
           {he.items.shared}
         </span>

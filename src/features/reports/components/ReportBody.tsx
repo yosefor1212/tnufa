@@ -70,12 +70,10 @@ export function ReportBody({ data }: { data: ReportData }) {
           <li key={t.id} className="py-2">
             <p className="break-words">{t.title}</p>
             <p className="text-muted flex flex-wrap gap-x-3 text-sm">
-              <span className="font-medium text-red-700">
-                {he.tasks.overdue(formatDate(t.dueOn))}
-              </span>
+              <span className="text-late font-medium">{he.tasks.overdue(formatDate(t.dueOn))}</span>
               <Link
                 href={`/items/${t.itemId}`}
-                className="hover:text-brand-700 inline-flex min-h-11 items-center hover:underline"
+                className="hover:text-ink inline-flex min-h-11 items-center hover:underline"
               >
                 {itemName.get(t.itemId)}
               </Link>
@@ -128,7 +126,7 @@ export function ReportBody({ data }: { data: ReportData }) {
       {bars ? <ReportChart bars={bars} year={params.period === "year"} /> : null}
       <Card>
         <p className="text-muted text-sm">{r.totalLabel}</p>
-        <p className="text-brand-700 text-4xl font-bold" data-testid="report-total">
+        <p className="text-ink text-4xl font-bold" data-testid="report-total">
           {tasks.length}
         </p>
         <p className="mt-1">
@@ -145,7 +143,7 @@ export function ReportBody({ data }: { data: ReportData }) {
               <li key={line.id}>
                 <Link
                   href={`/items/${line.id}`}
-                  className="hover:text-brand-700 inline-flex min-h-11 items-center underline-offset-2 hover:underline"
+                  className="hover:text-ink inline-flex min-h-11 items-center underline-offset-2 hover:underline"
                 >
                   {r.byItemLine(line.count, when, line.label)}
                 </Link>
@@ -174,14 +172,14 @@ export function ReportBody({ data }: { data: ReportData }) {
                 <span>{formatDateTime(t.completedAt, timeZone)}</span>
                 <Link
                   href={`/items/${t.itemId}`}
-                  className="hover:text-brand-700 inline-flex min-h-11 items-center hover:underline"
+                  className="hover:text-ink inline-flex min-h-11 items-center hover:underline"
                 >
                   {itemName.get(t.itemId)}
                 </Link>
                 <span>
                   {r.colWho}: {actorName(t.completedBy, ctx)}
                 </span>
-                {t.late ? <span className="text-amber-800">{r.completedLate}</span> : null}
+                {t.late ? <span className="text-ink">{r.completedLate}</span> : null}
               </p>
             </li>
           ))}

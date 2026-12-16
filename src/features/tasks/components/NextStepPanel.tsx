@@ -22,11 +22,7 @@ export function NextStepPanel({ next, openTasks, inToday, canEdit }: Props) {
 
   return (
     <div
-      className={
-        nextDone
-          ? "space-y-3 rounded-xl bg-amber-50 p-3"
-          : "bg-brand-50/60 space-y-3 rounded-xl p-3"
-      }
+      className={nextDone ? "bg-wash space-y-3 rounded-xl p-3" : "bg-wash space-y-3 rounded-xl p-3"}
     >
       {nextDone ? (
         <div role="status">

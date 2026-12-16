@@ -265,7 +265,7 @@ export function QuickAdd({ variant }: { variant: "fab" | "sidebar" }) {
           ) : null}
           {mode === "task" && target?.items.length ? (
             <details>
-              <summary className="text-brand-700 inline-flex min-h-11 cursor-pointer items-center font-medium">
+              <summary className="text-ink inline-flex min-h-11 cursor-pointer items-center font-medium">
                 {he.planning.moreOptions}
               </summary>
               <div className="pt-2">
