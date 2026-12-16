@@ -35,6 +35,12 @@ export type Recurrence = {
   perDay?: number;
   /** 17ז: a weekly target (1–7 times a week), on a daily rule; the streak is counted in weeks. */
   perWeek?: number;
+  /** Stage 1 part 2: the series is paused: finishing an occurrence creates no next one. */
+  paused?: boolean;
+  /** Stage 1 part 2: the last day the series may have an occurrence (inclusive). Later = it ended. */
+  until?: LocalDate;
+  /** Stage 1 part 2: an occurrence for every day or week, even when the previous one was not done. */
+  each?: boolean;
 };
 
 export type Occurrence = { date: LocalDate; time: string | null };
@@ -171,5 +177,10 @@ export function parseRecurrence(raw: unknown): Recurrence | null {
     ...(r.habit === true ? { habit: true } : {}),
     ...(intIn(r.perDay, 2, 12) ? { perDay: r.perDay as number } : {}),
     ...(freq === "daily" && intIn(r.perWeek, 1, 7) ? { perWeek: r.perWeek as number } : {}),
+    ...(r.paused === true ? { paused: true } : {}),
+    ...(typeof r.until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.until)
+      ? { until: r.until }
+      : {}),
+    ...(r.each === true ? { each: true } : {}),
   };
 }

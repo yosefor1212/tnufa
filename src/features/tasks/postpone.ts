@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { addDays, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
+import { withColumnFallback } from "@/lib/supabase/missing-column";
 import { requireProfile } from "@/features/auth";
 import type { TaskActionResult } from "./types";
 import { addToToday } from "./actions";
@@ -26,11 +27,19 @@ export async function postponeToTomorrow(taskId: string): Promise<TaskActionResu
     .eq("task_id", taskId)
     .is("removed_at", null);
   if (error) return { error: he.common.genericError };
-  const { data, error: planError } = await supabase
+  // Stage 1 part 2: count the postponement (migration 0033), so "postponed" differs from "not done".
+  const { data: before } = await supabase
     .from("tasks")
-    .update({ scheduled_on: addDays(today, 1) })
+    .select("postponed_count")
     .eq("id", taskId)
-    .select("item_id");
+    .maybeSingle();
+  const patch = (values: object) =>
+    supabase.from("tasks").update(values).eq("id", taskId).select("item_id");
+  const moved = { scheduled_on: addDays(today, 1) };
+  const { data, error: planError } = await withColumnFallback([
+    () => patch({ ...moved, postponed_count: (before?.postponed_count ?? 0) + 1 }),
+    () => patch(moved),
+  ]);
   if (planError && planError.code !== "42501") return { error: he.common.genericError };
   revalidatePath("/today");
   revalidatePath("/calendar");

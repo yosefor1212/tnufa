@@ -50,7 +50,7 @@ test("manual importance order and focus now", async ({ page }, info) => {
     await page.getByRole("heading", { name: a, level: 2 }).click();
     await page.waitForURL(/\/items\/[0-9a-f-]{36}$/);
     await openTab(page, "פרטים ומטרה");
-    await page.getByRole("button", { name: "הכניסו לפוקוס" }).click();
+    await page.getByRole("button", { name: "הכנס לפוקוס" }).click();
     await expect(page.getByText("בפוקוס עכשיו").first()).toBeVisible();
     await page.goto("/items");
     await expect(page.getByRole("heading", { name: b, level: 2 })).toBeVisible();

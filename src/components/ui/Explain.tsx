@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { cn } from "./cn";
+import { ScreenTourButton } from "./ScreenTourButton";
 
 /**
  * 17ז: a small "?" next to a concept ("שלב", "בהמתנה", "הצעד הבא"...). A click (or Enter) opens a
@@ -13,8 +14,11 @@ export function Explain({
   term,
   className,
   onDark = false,
+  tour = false,
 }: {
   term: keyof typeof he.explain.terms;
+  /** In a page header: also offers the screen's short tour. */
+  tour?: boolean;
   className?: string;
   /** On a dark (hero) card: a white circle. */
   onDark?: boolean;
@@ -69,6 +73,11 @@ export function Explain({
       >
         <span className="block font-semibold">{name}</span>
         {text}
+        {tour ? (
+          <span className="mt-2 block" onClickCapture={() => setOpen(false)}>
+            <ScreenTourButton inPopover />
+          </span>
+        ) : null}
       </span>
     </span>
   );

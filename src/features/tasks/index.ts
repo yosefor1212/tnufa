@@ -5,6 +5,7 @@ export { UrgencyChip, URGENCY_TONE } from "./components/UrgencyChip";
 export { addTask, addToToday, deleteTask, removeFromToday, setTaskDone } from "./actions";
 export { MoveToItem } from "./components/MoveToItem";
 export { RecurrenceFields } from "./components/RecurrenceFields";
+export { rollMissedOccurrences } from "./roll-actions";
 export { postponeToTomorrow, undoPostpone } from "./postpone";
 export { moveTaskToItem } from "./move";
 export { TaskEditDialog } from "./components/TaskEditDialog";

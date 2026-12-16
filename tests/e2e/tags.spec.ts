@@ -38,14 +38,17 @@ test("tag an item, filter by the tag, save the filter", async ({ page }, info) =
   ).toHaveCount(1);
 
   // Save it, leave it, come back with one tap.
+  await openFilters(page);
   await page.getByRole("button", { name: "שמירת המסנן" }).click();
   await page.getByRole("textbox", { name: "שם למסנן" }).fill(stamp);
   await page.getByRole("button", { name: "שמירת המסנן" }).click();
   await expect(page.getByText("המסנן נשמר")).toBeVisible();
   const chip = page.getByRole("link", { name: stamp, exact: true });
   await expect(chip).toHaveAttribute("aria-current", "true");
+  if (page.viewportSize()!.width < 768) await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "ניקוי סינון" }).click();
   await expect(page).toHaveURL(/\/items$/);
+  await openFilters(page);
   await chip.click();
   await expect(page).toHaveURL(new RegExp(`tag=${encodeURIComponent(tag)}`));
   await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();

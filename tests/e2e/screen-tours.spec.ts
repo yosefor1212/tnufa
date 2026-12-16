@@ -61,8 +61,21 @@ async function expectCardBesideElement(page: Page, where: string) {
     });
 }
 
+/** The tour entry: the small "?" next to the title (compact), or inside the title's explanation popover. */
+async function startTour(page: Page) {
+  const button = page.getByRole("button", { name: "איך זה עובד?" }).filter({ visible: true });
+  if (!(await button.count())) {
+    await page
+      .locator('[data-tour="page-header"]')
+      .getByRole("button", { name: /^מה זה/ })
+      .first()
+      .click();
+  }
+  await button.first().click();
+}
+
 async function walkTour(page: Page, where: string) {
-  await page.getByRole("button", { name: "איך זה עובד?" }).filter({ visible: true }).click();
+  await startTour(page);
   const tour = page.getByTestId("tour");
   await expect(tour).toBeVisible();
   for (let step = 0; step < 6; step++) {
@@ -95,7 +108,7 @@ test("every screen's tour finds each of its steps", async ({ page }, info) => {
   try {
     await walkTour(page, "item");
     // Esc ends a tour
-    await page.getByRole("button", { name: "איך זה עובד?" }).filter({ visible: true }).click();
+    await startTour(page);
     await expect(page.getByTestId("tour")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("tour")).toHaveCount(0);

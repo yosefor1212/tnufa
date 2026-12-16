@@ -311,6 +311,8 @@ export type TaskRow = {
   /** Recurring tasks (11a, migration 0022): the rule and template (parseRecurrence), the series, and
    *  the occurrence this one was created from. Missing before the migration runs. */
   recurrence?: Json | null;
+  /** Missing before migration 0033: how many times this occurrence was moved to another day. */
+  postponed_count?: number;
   /** Missing before migration 0032. */
   project_id?: string | null;
   series_id?: string | null;

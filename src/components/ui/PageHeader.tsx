@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { ScreenTourButton } from "./ScreenTourButton";
 
 export function PageHeader({
@@ -27,20 +27,18 @@ export function PageHeader({
               : undefined
         }
       >
-        {explain ? (
-          <div className="flex items-center gap-1">
-            <h1 className="text-ink text-2xl font-bold">{title}</h1>
-            {explain}
-          </div>
-        ) : (
+        {/* 18: one small "?" next to the title; the screen tour is inside it (or it is the tour itself) */}
+        <div className="flex items-center gap-1">
           <h1 className="text-ink text-2xl font-bold">{title}</h1>
-        )}
+          {isValidElement(explain) ? (
+            cloneElement(explain as ReactElement<{ tour?: boolean }>, { tour: true })
+          ) : (
+            <ScreenTourButton compact />
+          )}
+        </div>
         {subtitle ? <p className="text-muted mt-1">{subtitle}</p> : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <ScreenTourButton />
-        {actions}
-      </div>
+      <div className="flex flex-wrap items-center gap-2">{actions}</div>
     </header>
   );
 }

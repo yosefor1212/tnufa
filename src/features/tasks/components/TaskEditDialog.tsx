@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
-import { parseChecklist, parseRecurrence } from "@/lib/planning";
+import { parseChecklist, parseRecurrence, type SeriesStats } from "@/lib/planning";
 import {
   Button,
   Dialog,
@@ -19,6 +19,7 @@ import type { TaskActionResult } from "../types";
 import { KindField } from "./KindField";
 import { MoveToItem } from "./MoveToItem";
 import { RecurrenceFields } from "./RecurrenceFields";
+import { SeriesStatsLine } from "./SeriesStatsLine";
 import { TaskChecklist } from "./TaskChecklist";
 import { TaskPlanFields } from "./TaskPlanFields";
 
@@ -32,6 +33,8 @@ export type TaskEditProps = {
   projects?: ProjectInfo[] | null;
   /** Offer "set as next step" (item page, when it isn't already). */
   canSetNext?: boolean;
+  /** Stage 1 part 2: how this series is going (recurring tasks on the item page). */
+  stats?: SeriesStats | null;
 };
 
 /**
@@ -46,6 +49,7 @@ export function TaskEditDialog({
   members = null,
   projects = null,
   canSetNext = false,
+  stats = null,
   open,
   onClose,
 }: TaskEditProps & { open: boolean; onClose: () => void }) {
@@ -59,6 +63,7 @@ export function TaskEditDialog({
           members={members}
           projects={projects}
           canSetNext={canSetNext}
+          stats={stats}
           onClose={onClose}
         />
       ) : null}
@@ -73,6 +78,7 @@ function TaskEditForm({
   members,
   projects = null,
   canSetNext,
+  stats = null,
   onClose,
 }: TaskEditProps & { onClose: () => void }) {
   const [pending, startTransition] = useTransition();
@@ -145,6 +151,7 @@ function TaskEditForm({
         </div>
         <KindField initial={task.kind} />
         <TaskPlanFields initial={task} today={today} weekStart={weekStart} />
+        <SeriesStatsLine stats={stats} />
         <RecurrenceFields
           suffix={task.id}
           initial={parseRecurrence(task.recurrence)}

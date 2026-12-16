@@ -78,15 +78,17 @@ export function ItemsView({
               filters={filters}
               hasFilters={filtered}
               tags={allTags(entries.map((e) => e.item.tags))}
+              extra={
+                savedFilters ? (
+                  <SavedFilters
+                    saved={savedFilters}
+                    query={filtersToQuery(filters)}
+                    canSave={filtered || filters.sort === "score"}
+                  />
+                ) : null
+              }
             />
           </div>
-        ) : null}
-        {savedFilters && entries.length > 0 ? (
-          <SavedFilters
-            saved={savedFilters}
-            query={filtersToQuery(filters)}
-            canSave={filtered || filters.sort === "score"}
-          />
         ) : null}
         {!filters.archive && activeCount > activeLimit ? (
           <p className="bg-wash text-ink mb-4 rounded-xl px-3 py-2">
@@ -112,7 +114,6 @@ export function ItemsView({
                     </h2>
                     <Explain term="waiting" />
                   </div>
-                  <p className="text-muted mb-3 text-sm">{he.parking.intro}</p>
                   <ul className="space-y-3" aria-label={he.parking.title}>
                     {parked.map((entry) => (
                       <ItemCard key={entry.item.id} entry={entry} />

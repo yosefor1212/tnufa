@@ -72,6 +72,10 @@ export function TaskMeta({
           text={`${he.planning.recurrence.badge}: ${recurrenceLabel(rule)}`}
         />
       ) : null}
+      {rule?.paused ? <span>{he.planning.recurrence.pausedBadge}</span> : null}
+      {rule?.until ? (
+        <span>{he.planning.recurrence.endsBadge(rule.until.split("-").reverse().join("."))}</span>
+      ) : null}
       {progress ? (
         <span>
           <span aria-hidden="true">

@@ -34,6 +34,7 @@ export function RecurrenceFields({
     days: `repeat-days-${suffix}`,
     monthDay: `repeat-month-day-${suffix}`,
     times: `repeat-times-${suffix}`,
+    until: `repeat-until-${suffix}`,
   };
 
   return (
@@ -178,6 +179,58 @@ export function RecurrenceFields({
               </p>
             </div>
           )}
+          <div className="space-y-1">
+            <label htmlFor={ids.until} className="block text-sm font-medium">
+              {r.until}
+            </label>
+            <input
+              id={ids.until}
+              type="date"
+              name="repeat_until"
+              defaultValue={initial?.until ?? ""}
+              aria-invalid={errors[ids.until] ? true : undefined}
+              aria-describedby={describedBy(ids.until, `${ids.until}-hint`, errors[ids.until])}
+              className={fieldClasses(errors[ids.until], "w-auto")}
+            />
+            <p id={`${ids.until}-hint`} className="text-muted text-sm">
+              {r.untilHint}
+            </p>
+            <FieldError id={ids.until} error={errors[ids.until]} />
+          </div>
+          <div>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                name="repeat_each"
+                value="1"
+                defaultChecked={initial?.each}
+                aria-describedby={`repeat-each-${suffix}-hint`}
+                className="accent-brand-700 size-5"
+              />
+              {r.each}
+            </label>
+            <p id={`repeat-each-${suffix}-hint`} className="text-muted text-sm">
+              {r.eachHint}
+            </p>
+          </div>
+          {editingSeries ? (
+            <div>
+              <label className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="repeat_paused"
+                  value="1"
+                  defaultChecked={initial?.paused}
+                  aria-describedby={`repeat-paused-${suffix}-hint`}
+                  className="accent-brand-700 size-5"
+                />
+                {r.paused}
+              </label>
+              <p id={`repeat-paused-${suffix}-hint`} className="text-muted text-sm">
+                {r.pausedHint}
+              </p>
+            </div>
+          ) : null}
           {!editingSeries ? <p className="text-muted text-sm">{r.startsToday}</p> : null}
         </>
       ) : null}

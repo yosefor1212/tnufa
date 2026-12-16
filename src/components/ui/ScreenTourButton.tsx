@@ -7,9 +7,54 @@ import { he } from "@/lib/i18n/he";
 import { screenOf } from "@/lib/screen-tours";
 import { cn } from "./cn";
 
-function Inner({ className, onDark }: { className?: string; onDark?: boolean }) {
+function Inner({
+  className,
+  onDark,
+  compact,
+  inPopover,
+}: {
+  className?: string;
+  onDark?: boolean;
+  compact?: boolean;
+  inPopover?: boolean;
+}) {
   const screen = screenOf(usePathname());
   if (!screen) return null;
+  if (inPopover) {
+    return (
+      <button
+        type="button"
+        data-testid="screen-tour-button"
+        onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SCREEN_TOUR_EVENT))}
+        className="text-ink inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+      >
+        {he.tours.button}
+      </button>
+    );
+  }
+  // The small "?" next to a title (the only "how does it work" entry in a page header).
+  if (compact) {
+    return (
+      <button
+        type="button"
+        data-testid="screen-tour-button"
+        aria-label={he.tours.button}
+        data-icon-ok="a question mark: a familiar symbol"
+        onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SCREEN_TOUR_EVENT))}
+        className={cn(
+          "group focus-visible:outline-brand-700 inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 print:hidden",
+          className,
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className="border-brand-700 text-ink group-hover:bg-wash flex size-6 items-center justify-center rounded-full border text-sm font-bold"
+        >
+          ?
+        </span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -44,14 +89,19 @@ function Inner({ className, onDark }: { className?: string; onDark?: boolean }) 
 export function ScreenTourButton({
   className,
   onDark = false,
+  compact = false,
+  inPopover = false,
 }: {
   className?: string;
   /** On a dark (hero) header: white outline, like the header's links. */
   onDark?: boolean;
+  /** Just the small "?" (page headers without an explanation of their own). */
+  compact?: boolean;
+  inPopover?: boolean;
 }) {
   return (
     <Suspense fallback={null}>
-      <Inner className={className} onDark={onDark} />
+      <Inner className={className} onDark={onDark} compact={compact} inPopover={inPopover} />
     </Suspense>
   );
 }

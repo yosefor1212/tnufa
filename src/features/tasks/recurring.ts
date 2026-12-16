@@ -6,6 +6,7 @@ import {
   parseChecklist,
   parseRecurrence,
   resetChecklist,
+  seriesAllows,
   parseRecurrenceFields,
   type Occurrence,
   type PlanFields,
@@ -53,6 +54,8 @@ export async function createNextOccurrence(
     doneOnDate = count ?? undefined;
   }
   const next = upcoming(rule, { date, time: task.scheduled_at ?? null }, today, doneOnDate);
+  // Stage 1 part 2: a paused series, or one past its end day, creates nothing more.
+  if (!seriesAllows(rule, next.date)) return;
   const { error } = await supabase.from("tasks").insert({
     item_id: task.item_id,
     title: rule.template.title,

@@ -1,6 +1,6 @@
 import { he } from "@/lib/i18n/he";
 import { Disclosure } from "@/components/ui";
-import { compareTasks } from "@/lib/planning";
+import { compareTasks, parseRecurrence, seriesStats, type SeriesStats } from "@/lib/planning";
 import { ProjectsPanel, groupTasksByProject } from "@/features/projects";
 import type { ItemTasks } from "../types";
 import { AddTaskForm } from "./AddTaskForm";
@@ -24,6 +24,21 @@ export function TaskSection({ data }: { data: ItemTasks }) {
       : p.archived
         ? `${p.name} (${he.items.archived})`
         : p.name;
+  // Stage 1 part 2: per series, how many occurrences were done, not done, postponed.
+  const statsBySeries = new Map<string, SeriesStats>();
+  for (const id of new Set(
+    tasks.flatMap((t) => (t.series_id && t.recurrence ? [t.series_id] : [])),
+  )) {
+    statsBySeries.set(
+      id,
+      seriesStats(
+        tasks.filter((t) => t.series_id === id),
+        data.today,
+      ),
+    );
+  }
+  const statsOf = (t: ItemTasks["tasks"][number]) =>
+    t.series_id && parseRecurrence(t.recurrence) ? (statsBySeries.get(t.series_id) ?? null) : null;
   const renderRow = (t: ItemTasks["tasks"][number]) => (
     <TaskItem
       key={taskKey(t)}
@@ -36,6 +51,7 @@ export function TaskSection({ data }: { data: ItemTasks }) {
       assigneeName={assigneeName(t.assignee_id)}
       members={shared ? data.members : null}
       projects={grouped ? data.projects.filter((p) => !p.archived) : null}
+      stats={statsOf(t)}
     />
   );
   const assigneeName = (userId: string | null) =>
@@ -106,6 +122,7 @@ export function TaskSection({ data }: { data: ItemTasks }) {
                 weekStart={data.weekStart}
                 assigneeName={assigneeName(t.assignee_id)}
                 members={shared ? data.members : null}
+                stats={statsOf(t)}
               />
             ))}
           </ul>

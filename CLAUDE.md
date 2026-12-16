@@ -35,6 +35,7 @@ src/app/            נתיבים בלבד, דקים. עמוד רק מרכיב ר
 src/features/<x>/   תחום: components/, actions.ts (server actions), queries.ts, types.ts, index.ts
   tasks/            משימות בדף פריט + פעולות "היום" (addToToday, removeFromToday). בלי queries:
                     הנתונים מגיעים מ־getItemDetail, כך שרכיבי לקוח יכולים לייבא את ה־index
+                    סדרה (שלב 1 חלק 2): paused / until / each בחוק, series.ts (טהור: seriesAllows, seriesStats), roll-actions.ts (מופעים חסרים ב"היום"), SeriesStatsLine
                     משימות חוזרות (11א): recurring.ts יוצר את המופע הבא בסימון "בוצע". החוק והתבנית ב־tasks.recurrence,
                     החישוב (טהור) ב־lib/planning/recurrence.ts, קריאת הטופס ב־recurrence-form.ts
                     תת־משימות (12ב): tasks.checklist (jsonb), שינוי רק דרך edit_task_checklist (אטומי, RLS של המשימה).

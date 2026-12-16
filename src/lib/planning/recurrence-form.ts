@@ -65,6 +65,10 @@ export function parseRecurrenceFields(
   };
   const perDay = count("repeat_per_day", 2, 12);
   const perWeek = freq === "daily" && every === 1 ? count("repeat_per_week", 1, 7) : undefined;
+  const until = get("repeat_until");
+  if (until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < start)) {
+    return { error: e.until, field: `repeat-until-${suffix}` };
+  }
   return {
     rule: {
       freq,
@@ -77,6 +81,9 @@ export function parseRecurrenceFields(
       ...(fd.get("repeat_habit") === "1" ? { habit: true } : {}),
       ...(perDay && !perWeek ? { perDay } : {}),
       ...(perWeek ? { perWeek } : {}),
+      ...(fd.get("repeat_each") === "1" ? { each: true } : {}),
+      ...(fd.get("repeat_paused") === "1" ? { paused: true } : {}),
+      ...(until ? { until } : {}),
     },
   };
 }

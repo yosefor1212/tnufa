@@ -30,10 +30,17 @@ export function NewItemForm({
 
   if (!open) {
     return (
-      <Button onClick={() => setOpen(true)}>
-        <PlusIcon width={20} height={20} />
-        {he.items.add}
-      </Button>
+      <>
+        {/* 18: on a phone the "+" in the bottom bar is the main way in, so here it is a quiet button */}
+        <Button variant="secondary" className="md:hidden" onClick={() => setOpen(true)}>
+          <PlusIcon width={20} height={20} />
+          {he.items.add}
+        </Button>
+        <Button className="max-md:hidden" onClick={() => setOpen(true)}>
+          <PlusIcon width={20} height={20} />
+          {he.items.add}
+        </Button>
+      </>
     );
   }
   return (

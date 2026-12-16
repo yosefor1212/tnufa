@@ -151,6 +151,7 @@ export function hasPlanFields(fd: FormData): boolean {
 export * from "./day";
 export * from "./recurrence";
 export * from "./recurrence-form";
+export * from "./series";
 export * from "./kind";
 export * from "./parse-text";
 export * from "./checklist";

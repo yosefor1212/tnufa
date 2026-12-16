@@ -2,7 +2,7 @@
 
 import Form from "next/form";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { he } from "@/lib/i18n/he";
 import { buttonClasses } from "@/components/ui";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
@@ -61,11 +61,14 @@ export function ItemsToolbar({
   filters,
   hasFilters,
   tags,
+  extra,
 }: {
   filters: ItemFilters;
   hasFilters: boolean;
   /** Every tag in the list (12ג); the filter shows only when there are some. */
   tags: string[];
+  /** Shown at the bottom of the filter sheet (saved filters). */
+  extra?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -87,36 +90,38 @@ export function ItemsToolbar({
   }, [open]);
 
   return (
-    <Form action="/items" replace className="mb-5 space-y-3" role="search">
-      {filters.archive ? <input type="hidden" name="view" value="archive" /> : null}
-      <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon
-            className="text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-            width={20}
-            height={20}
-          />
-          <input
-            type="search"
-            name="q"
-            defaultValue={filters.q}
-            placeholder={he.items.search}
-            aria-label={he.items.search}
-            className={`${control} w-full pr-10`}
-          />
+    <div className="mb-5 space-y-3">
+      <Form id="items-filters" action="/items" replace className="space-y-3" role="search">
+        {filters.archive ? <input type="hidden" name="view" value="archive" /> : null}
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <SearchIcon
+              className="text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+              width={20}
+              height={20}
+            />
+            <input
+              type="search"
+              name="q"
+              defaultValue={filters.q}
+              placeholder={he.items.search}
+              aria-label={he.items.search}
+              className={`${control} w-full pr-10`}
+            />
+          </div>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+            className={buttonClasses("secondary", "shrink-0 md:hidden")}
+          >
+            {f.sheetButton}
+            {chips.length ? (
+              <span className="bg-ink rounded-full px-2 text-sm text-white">{chips.length}</span>
+            ) : null}
+          </button>
         </div>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-          className={buttonClasses("secondary", "shrink-0 md:hidden")}
-        >
-          {f.sheetButton}
-          {chips.length ? (
-            <span className="bg-ink rounded-full px-2 text-sm text-white">{chips.length}</span>
-          ) : null}
-        </button>
-      </div>
+      </Form>
 
       {chips.length ? (
         <ul className="flex flex-wrap gap-2 md:hidden" aria-label={f.active}>
@@ -132,6 +137,18 @@ export function ItemsToolbar({
               </Link>
             </li>
           ))}
+          {hasFilters ? (
+            <li>
+              <Link
+                href={filters.archive ? "/items?view=archive" : "/items"}
+                aria-label={f.clear}
+                data-icon-ok="a small x: clears the filters"
+                className="text-muted hover:text-ink inline-flex size-11 items-center justify-center rounded-full"
+              >
+                <CloseIcon width={18} height={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ) : null}
         </ul>
       ) : null}
 
@@ -165,6 +182,7 @@ export function ItemsToolbar({
           <label className={field}>
             <span>{f.type}</span>
             <select
+              form="items-filters"
               name="type"
               defaultValue={filters.type ?? ""}
               onChange={submit}
@@ -182,6 +200,7 @@ export function ItemsToolbar({
           <label className={field}>
             <span>{f.stage}</span>
             <select
+              form="items-filters"
               name="stage"
               defaultValue={filters.stage ?? ""}
               onChange={submit}
@@ -199,6 +218,7 @@ export function ItemsToolbar({
           <label className={field}>
             <span>{f.status}</span>
             <select
+              form="items-filters"
               name="status"
               defaultValue={filters.status ?? ""}
               onChange={submit}
@@ -213,6 +233,7 @@ export function ItemsToolbar({
           <label className={field}>
             <span>{f.ownership}</span>
             <select
+              form="items-filters"
               name="own"
               defaultValue={filters.ownership ?? ""}
               onChange={submit}
@@ -227,6 +248,7 @@ export function ItemsToolbar({
           <label className={field}>
             <span>{f.sort}</span>
             <select
+              form="items-filters"
               name="sort"
               defaultValue={filters.sort === "score" ? "score" : ""}
               onChange={submit}
@@ -241,6 +263,7 @@ export function ItemsToolbar({
             <label className={field}>
               <span>{f.tag}</span>
               <select
+                form="items-filters"
                 name="tag"
                 defaultValue={filters.tag ?? ""}
                 onChange={submit}
@@ -259,15 +282,16 @@ export function ItemsToolbar({
             </label>
           ) : null}
         </div>
+        {extra}
       </div>
       {hasFilters ? (
         <Link
           href={filters.archive ? "/items?view=archive" : "/items"}
-          className={buttonClasses("ghost", "text-sm")}
+          className={buttonClasses("ghost", "text-sm max-md:hidden")}
         >
           {f.clear}
         </Link>
       ) : null}
-    </Form>
+    </div>
   );
 }
