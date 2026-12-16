@@ -1,11 +1,18 @@
 import { expect, test } from "@playwright/test";
 
-/* Stage 8g: legal pages are public, marked as drafts, and say what the app really does. */
+/* Stage 8g: legal pages are public and say what the app really does. Privacy and terms are drafts. */
 test("accessibility statement, privacy and terms", async ({ page }) => {
   await page.goto("/legal/accessibility");
   await expect(page.getByRole("heading", { name: "הצהרת נגישות", level: 1 })).toBeVisible();
-  await expect(page.getByRole("note")).toContainText("טיוטה");
-  await expect(page.getByText(/רכז הנגישות: יוסף אור/)).toBeVisible();
+  // 17ה: the statement is final (no draft note), names the standard, describes the menu
+  await expect(page.getByRole("note")).toHaveCount(0);
+  await expect(page.getByText(/ת״י 5568, המבוסס על הנחיות WCAG 2\.0 ברמה AA/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "תפריט הנגישות" })).toBeVisible();
+  await expect(page.getByText(/רכז הנגישות: יוסף אור\. טלפון: 050-6322110/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "050-6322110" })).toHaveAttribute(
+    "href",
+    "tel:+972506322110",
+  );
   await expect(
     page.getByRole("link", { name: "yosefoved19999@gmail.com" }).first(),
   ).toHaveAttribute("href", "mailto:yosefoved19999@gmail.com");

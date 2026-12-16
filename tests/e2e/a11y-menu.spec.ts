@@ -120,6 +120,10 @@ test("accessibility button on the login page", async ({ page }) => {
     "href",
     /^mailto:/,
   );
+  await expect(panel.getByRole("link", { name: "טלפון: 050-6322110" })).toHaveAttribute(
+    "href",
+    "tel:+972506322110",
+  );
 
   // kept on the device, applied before the page shows
   await page.reload();

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, cn } from "@/components/ui";
+import { ACCESSIBILITY_COORDINATOR } from "@/lib/accessibility-config";
 import { DEFAULT_PREFS, type A11yPrefs } from "../prefs";
 import { TILE_ORDER, activeSummary, pressTile } from "../tiles";
 import { A11yTile } from "./A11yTile";
@@ -151,6 +152,11 @@ export function AccessibilityPanel({
               className={link}
             >
               {t.contact}
+            </a>
+          </li>
+          <li>
+            <a href={`tel:${ACCESSIBILITY_COORDINATOR.phoneIntl}`} className={link}>
+              {t.phone(ACCESSIBILITY_COORDINATOR.phone)}
             </a>
           </li>
         </ul>

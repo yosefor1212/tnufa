@@ -1,7 +1,9 @@
 /*
  * Legal pages (Hebrew). Part of the UI texts (src/lib/i18n), kept in their own file for length.
- * DRAFTS: each page says so at the top. A lawyer should review them before a public launch.
+ * Privacy and terms are DRAFTS (they say so at the top): a lawyer should review them before a
+ * public launch. The accessibility statement is final (17ה).
  */
+import { ACCESSIBILITY_COORDINATOR } from "@/lib/accessibility-config";
 
 export type LegalSection = { heading: string; paragraphs?: string[]; items?: string[] };
 export type LegalDocument = {
@@ -11,7 +13,8 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-const CONTACT_EMAIL = "yosefoved19999@gmail.com";
+const COORDINATOR = ACCESSIBILITY_COORDINATOR;
+const CONTACT_EMAIL = COORDINATOR.email;
 const OPERATOR = "יוסף אור";
 const UPDATED = "15 בדצמבר 2026";
 
@@ -27,10 +30,31 @@ export const heLegal = {
 
   accessibility: {
     title: "הצהרת נגישות",
-    updated: UPDATED,
+    updated: "16 בדצמבר 2026",
     intro:
-      "תנופה היא אפליקציית ווב לניהול רעיונות, מיזמים ועסקים. חשוב לנו שכל אחד ואחת יוכלו להשתמש בה, כולל אנשים עם מוגבלות, ואנחנו פועלים להנגיש אותה לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע״ג–2013, והתקן הישראלי ת״י 5568, המבוסס על הנחיות WCAG 2.1 ברמה AA.",
+      "תנופה היא אפליקציית ווב לניהול רעיונות, מיזמים ועסקים. חשוב לנו שכל אחד ואחת יוכלו להשתמש בה, כולל אנשים עם מוגבלות, ואנחנו פועלים להנגיש אותה לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע״ג–2013.",
     sections: [
+      {
+        heading: "רמת הנגישות",
+        paragraphs: [
+          "האתר מונגש לפי התקן הישראלי ת״י 5568, המבוסס על הנחיות WCAG 2.0 ברמה AA. אנחנו שואפים לעמוד גם בהנחיות WCAG 2.1 ברמה AA, ובודקים לפיהן כל מסך.",
+        ],
+      },
+      {
+        heading: "תפריט הנגישות",
+        paragraphs: [
+          "בכל עמוד יש כפתור עגול עם סמל הנגישות (בפינה השמאלית התחתונה; בטלפון גם בתפריט ״עוד״). אפשר לפתוח אותו גם במקלדת: Alt+A. במחשב התפריט נפתח בצד המסך, ובטלפון מלמטה, והעמוד נשאר גלוי כך שכל שינוי נראה מיד. Esc סוגר את התפריט.",
+          "ההגדרות נשמרות במכשיר, ואם התחברת גם בחשבון, כך שהן חוזרות גם במכשיר אחר. ״איפוס כל ההתאמות״ מחזיר הכול למצב הרגיל.",
+        ],
+        items: [
+          "גודל טקסט: רגיל, 125%, 150% או 200%.",
+          "צבעים: לפי המכשיר, בהיר או כהה; ניגודיות גבוהה; רוויית צבעים מופחתת או גווני אפור.",
+          "הדגשת קישורים, גופן קריא, ריווח טקסט, גובה שורה ויישור טקסט לימין.",
+          "עצירת אנימציות והסתרת תמונות.",
+          "סמן עכבר גדול, סרגל קריאה שעוקב אחרי העכבר, והדגשה חזקה של המיקוד במקלדת.",
+          "״תפריט מוגדל״: אריחים וטקסט גדולים יותר בתפריט עצמו.",
+        ],
+      },
       {
         heading: "מה הונגש",
         items: [
@@ -64,7 +88,7 @@ export const heLegal = {
         heading: "פנייה בנושא נגישות",
         paragraphs: [
           "נתקלת בבעיה או בתוכן שאינו נגיש? נשמח לדעת ולתקן. כדאי לציין באיזה מסך מדובר, מה ניסית לעשות, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשת.",
-          `רכז הנגישות: ${OPERATOR}. אימייל: ${CONTACT_EMAIL}`,
+          `רכז הנגישות: ${COORDINATOR.name}. טלפון: ${COORDINATOR.phone}. אימייל: ${CONTACT_EMAIL}`,
           "נשתדל להשיב תוך 14 ימים.",
         ],
       },

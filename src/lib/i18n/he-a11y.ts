@@ -30,5 +30,6 @@ export const heA11y = {
   reset: "איפוס כל ההתאמות",
   statement: "הצהרת נגישות",
   contact: "פנייה לרכז הנגישות",
+  phone: (phone: string) => `טלפון: ${phone}`,
   contactSubject: "פנייה בנושא נגישות בתנופה",
 };

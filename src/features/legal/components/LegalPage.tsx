@@ -2,26 +2,33 @@ import Link from "next/link";
 import { he } from "@/lib/i18n/he";
 import type { LegalDocument } from "@/lib/i18n/he-legal";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ACCESSIBILITY_COORDINATOR } from "@/lib/accessibility-config";
 
-/** Turns the contact address inside a sentence into a mailto link. */
+/** Turns the contact address and the coordinator's phone inside a sentence into links. */
 function WithEmail({ text }: { text: string }) {
-  const email = he.legal.contactEmail;
-  const i = text.indexOf(email);
-  if (i < 0) return text;
-  return (
-    <>
-      {text.slice(0, i)}
-      <a href={`mailto:${email}`} className="text-brand-700 underline" dir="ltr">
-        {email}
-      </a>
-      {text.slice(i + email.length)}
-    </>
-  );
+  const links = [
+    { value: he.legal.contactEmail, href: `mailto:${he.legal.contactEmail}` },
+    { value: ACCESSIBILITY_COORDINATOR.phone, href: `tel:${ACCESSIBILITY_COORDINATOR.phoneIntl}` },
+  ];
+  for (const { value, href } of links) {
+    const i = text.indexOf(value);
+    if (i < 0) continue;
+    return (
+      <>
+        <WithEmail text={text.slice(0, i)} />
+        <a href={href} className="text-brand-700 underline" dir="ltr">
+          {value}
+        </a>
+        <WithEmail text={text.slice(i + value.length)} />
+      </>
+    );
+  }
+  return text;
 }
 
 export type LegalKind = "privacy" | "terms" | "accessibility";
 
-/** A legal document (draft): title, update date, sections. Public, no sign-in needed. */
+/** A legal document (privacy and terms are drafts; 17ה: the statement is not): title, update date, sections. Public, no sign-in needed. */
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const doc: LegalDocument = he.legal[kind];
   return (
@@ -31,9 +38,11 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           {he.legal.backHome}
         </Link>
         <h1 className="mt-4 text-2xl font-bold">{doc.title}</h1>
-        <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-950" role="note">
-          {he.legal.draftNotice}
-        </p>
+        {kind === "accessibility" ? null : (
+          <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-950" role="note">
+            {he.legal.draftNotice}
+          </p>
+        )}
         <p className="text-muted mt-3 text-sm">
           {he.legal.updatedLabel} {doc.updated}
         </p>
