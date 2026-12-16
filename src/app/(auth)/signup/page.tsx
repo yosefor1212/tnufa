@@ -5,7 +5,7 @@ import { AuthCard, GoogleButton, OrDivider, SignupForm } from "@/features/auth";
 export const metadata = { title: he.auth.signupTitle };
 
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
-  const { next, email } = await searchParams;
+  const { next, email, ref } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
   return (
     <AuthCard
@@ -24,7 +24,11 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
     >
       <GoogleButton next={nextPath} />
       <OrDivider />
-      <SignupForm next={nextPath} email={typeof email === "string" ? email : undefined} />
+      <SignupForm
+        next={nextPath}
+        email={typeof email === "string" ? email : undefined}
+        referral={typeof ref === "string" && /^[a-z0-9]{8}$/.test(ref) ? ref : undefined}
+      />
     </AuthCard>
   );
 }

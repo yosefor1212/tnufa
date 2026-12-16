@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CONSENT_VERSION, normalizePhone } from "@/lib/billing/consent";
 import { getSiteUrl } from "@/lib/env";
 import { fieldErrors } from "@/lib/forms";
+import { cleanRef } from "@/lib/referral";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage, isEmailNotConfirmed, safeNextPath } from "./errors";
@@ -97,7 +98,12 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     email: field(formData, "email"),
     password,
     options: {
-      data: { display_name: field(formData, "displayName"), ...consent },
+      // 17ז: a "שיתוף תנופה" code is only kept with the account (user metadata)
+      data: {
+        display_name: field(formData, "displayName"),
+        ...consent,
+        ...(cleanRef(field(formData, "ref")) ? { ref: cleanRef(field(formData, "ref")) } : {}),
+      },
       emailRedirectTo: callbackUrl(next),
     },
   });

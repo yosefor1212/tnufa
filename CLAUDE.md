@@ -89,6 +89,9 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     רצף, שיא ומפת שנה מחושבים ב־lib/planning/habits.ts (טהור) מהמופעים שהושלמו באותה סדרה (series_id)
                     17ז: perDay (כמה פעמים ביום) ו־perWeek (יעד שבועי, רצף בשבועות) בחוק. HabitFrequency, Stepper, +1 (HabitPlusOne),
                     TodayHabits במסך היום. שעות: TimeChips (components/ui), גם במשימה חוזרת רגילה
+  referral/         "שיתוף תנופה" (17ז): ShareAppHost (חלון אחד, OPEN_SHARE_APP_EVENT), getShareLink. הקוד ב־lib/referral.ts
+                    (hash, נשמר ב־metadata בהרשמה). תמונת השיתוף: src/app/opengraph-image.tsx (גופנים ב־assets/fonts,
+                    עברית הפוכה ידנית כי Satori מסדר משמאל לימין)
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
                     Explain ("?" ליד מושג, הטקסטים ב־he.explain), TimeChips, ScreenTourButton

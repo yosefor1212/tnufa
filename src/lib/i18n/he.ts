@@ -6,6 +6,7 @@ import { heBoard } from "./he-board";
 import { heFocus } from "./he-focus";
 import { heHabits } from "./he-habits";
 import { heTours } from "./he-tours";
+import { heShareApp } from "./he-share-app";
 import { heA11y } from "./he-a11y";
 import { heShare } from "./he-share";
 import { heLegal } from "./he-legal";
@@ -125,7 +126,7 @@ export const he = {
       subscription: { title: "מנוי", hint: "התוכנית שלי" },
       accessibility: { title: "נגישות", hint: "גודל טקסט, ניגודיות ומצב כהה" },
       data: { title: "הנתונים שלי", hint: "ייצוא, תבניות ומחיקת חשבון" },
-      help: { title: "עזרה ומידע משפטי", hint: "איך משתמשים, סיור, פרטיות ותנאים" },
+      help: { title: "עזרה ומידע משפטי", hint: "איך משתמשים, שיתוף תנופה, פרטיות ותנאים" },
     },
     workSection: "איך אני עובד/ת",
     weeklyEmailSection: "מייל שבועי",
@@ -1286,6 +1287,7 @@ export const he = {
   focus: heFocus,
   habits: heHabits,
   tours: heTours,
+  shareApp: heShareApp,
   share: heShare,
   legal: heLegal,
   planning: hePlanning,

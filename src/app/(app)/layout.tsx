@@ -5,6 +5,7 @@ import { CurrentUserName } from "@/features/auth";
 import { QuickAdd } from "@/features/quick-add";
 import { Onboarding } from "@/features/onboarding";
 import { A11yProfileSync } from "@/features/accessibility";
+import { ShareAppHost } from "@/features/referral";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -24,6 +25,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <A11yProfileSync />
       </Suspense>
+      <ShareAppHost />
     </AppShell>
   );
 }

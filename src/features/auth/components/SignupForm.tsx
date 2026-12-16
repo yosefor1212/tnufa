@@ -5,13 +5,23 @@ import { he } from "@/lib/i18n/he";
 import { FormErrors, FormMessage, SubmitButton, TextField, useFormAction } from "@/components/ui";
 import { signUp } from "../actions";
 
-export function SignupForm({ next, email }: { next?: string; email?: string }) {
+export function SignupForm({
+  next,
+  email,
+  referral,
+}: {
+  next?: string;
+  email?: string;
+  /** 17ז: ?ref= from a "שיתוף תנופה" link, kept with the new account. */
+  referral?: string;
+}) {
   const { state, pending, onSubmit, ref } = useFormAction(signUp);
   if (state?.success) return <FormMessage tone="success" message={state.success} />;
   return (
     <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-4">
       <FormErrors result={state} />
       <input type="hidden" name="next" value={next ?? ""} />
+      {referral ? <input type="hidden" name="ref" value={referral} /> : null}
       <TextField
         id="displayName"
         label={he.auth.displayName}

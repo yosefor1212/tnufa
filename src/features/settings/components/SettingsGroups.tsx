@@ -9,6 +9,7 @@ import { CalendarFeedSection } from "@/features/calendar";
 import { DataExportSection } from "@/features/export";
 import { InstallAppCard } from "@/features/pwa";
 import { PushSettings } from "@/features/push";
+import { ShareAppButton } from "@/features/referral";
 import { MyTemplates, type MyTemplate } from "@/features/templates";
 import type { ProfileRow } from "@/types/database";
 import { DeleteAccountForm } from "./DeleteAccountForm";
@@ -168,6 +169,10 @@ export function SettingsGroupBody({
     case "help":
       return (
         <>
+          <Section title={he.shareApp.title}>
+            <p className="text-muted mb-3">{he.shareApp.settingsIntro}</p>
+            <ShareAppButton />
+          </Section>
           <Section title={t.helpSection}>
             <Links
               links={[

@@ -5,8 +5,8 @@ import { useState } from "react";
 import { he } from "@/lib/i18n/he";
 import { cn } from "@/components/ui/cn";
 import { Dialog } from "@/components/ui/Dialog";
-import { AccessibilityIcon, MoreIcon } from "@/components/ui/icons";
-import { OPEN_A11Y_EVENT } from "@/lib/events";
+import { AccessibilityIcon, MoreIcon, ShareIcon } from "@/components/ui/icons";
+import { OPEN_A11Y_EVENT, OPEN_SHARE_APP_EVENT } from "@/lib/events";
 import { MORE_ITEMS, isActive } from "./nav-items";
 
 const TILE =
@@ -68,6 +68,19 @@ export function MoreSheet({ pathname, className }: { pathname: string | null; cl
             >
               <AccessibilityIcon width={24} height={24} />
               <span className="text-sm leading-tight">{he.nav.accessibility}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className={TILE}
+              onClick={() => {
+                close();
+                window.dispatchEvent(new CustomEvent(OPEN_SHARE_APP_EVENT));
+              }}
+            >
+              <ShareIcon width={24} height={24} />
+              <span className="text-sm leading-tight">{he.shareApp.open}</span>
             </button>
           </li>
         </ul>
