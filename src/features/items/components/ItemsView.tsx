@@ -65,83 +65,93 @@ export function ItemsView({
         explain={<Explain term="item" />}
       />
       {!filters.archive && entries.length > 0 ? (
-        <div className="mb-5">
+        <div className="mb-5" data-tour="items-new">
           <NewItemForm templates={templates} />
         </div>
       ) : null}
-      {entries.length > 0 ? (
-        <ItemsToolbar
-          filters={filters}
-          hasFilters={filtered}
-          tags={allTags(entries.map((e) => e.item.tags))}
-        />
-      ) : null}
-      {savedFilters && entries.length > 0 ? (
-        <SavedFilters
-          saved={savedFilters}
-          query={filtersToQuery(filters)}
-          canSave={filtered || filters.sort === "score"}
-        />
-      ) : null}
-      {!filters.archive && activeCount > activeLimit ? (
-        <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
-          {he.parking.overLimit(activeCount, activeLimit)}
-        </p>
-      ) : null}
+      <div data-tour="items-body">
+        {entries.length > 0 ? (
+          <div data-tour="items-toolbar">
+            <ItemsToolbar
+              filters={filters}
+              hasFilters={filtered}
+              tags={allTags(entries.map((e) => e.item.tags))}
+            />
+          </div>
+        ) : null}
+        {savedFilters && entries.length > 0 ? (
+          <SavedFilters
+            saved={savedFilters}
+            query={filtersToQuery(filters)}
+            canSave={filtered || filters.sort === "score"}
+          />
+        ) : null}
+        {!filters.archive && activeCount > activeLimit ? (
+          <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
+            {he.parking.overLimit(activeCount, activeLimit)}
+          </p>
+        ) : null}
 
-      {visible.length > 0 || parked.length > 0 ? (
-        <>
-          {visible.length > 0 ? (
-            <ul className="space-y-3">
-              {visible.map((entry) => (
-                <ItemCard key={entry.item.id} entry={entry} />
-              ))}
-            </ul>
-          ) : null}
-          {parked.length > 0 ? (
-            <section aria-labelledby="parking-title" className="mt-8">
-              <div className="flex items-center gap-1">
-                <h2 id="parking-title" className="text-lg font-semibold">
-                  {he.parking.title} ({parked.length})
-                </h2>
-                <Explain term="waiting" />
-              </div>
-              <p className="text-muted mb-3 text-sm">{he.parking.intro}</p>
-              <ul className="space-y-3" aria-label={he.parking.title}>
-                {parked.map((entry) => (
-                  <ItemCard key={entry.item.id} entry={entry} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </>
-      ) : filtered ? (
-        <EmptyState
-          title={he.items.noResultsTitle}
-          body={he.items.noResultsBody}
-          action={
-            <Link href="/items" className={buttonClasses("secondary")}>
-              {he.items.noResultsAction}
-            </Link>
-          }
-        />
-      ) : filters.archive ? (
-        <EmptyState
-          title={he.items.archiveEmptyTitle}
-          body={he.items.archiveEmptyBody}
-          action={
-            <Link href="/items" className={buttonClasses("secondary")}>
-              {he.items.archiveEmptyAction}
-            </Link>
-          }
-        />
-      ) : (
-        <EmptyState
-          title={he.items.emptyTitle}
-          body={he.items.emptyBody}
-          action={<NewItemForm templates={templates} />}
-        />
-      )}
+        <div data-tour="items-list">
+          {visible.length > 0 || parked.length > 0 ? (
+            <>
+              {visible.length > 0 ? (
+                <ul className="space-y-3">
+                  {visible.map((entry) => (
+                    <ItemCard key={entry.item.id} entry={entry} />
+                  ))}
+                </ul>
+              ) : null}
+              {parked.length > 0 ? (
+                <section aria-labelledby="parking-title" className="mt-8">
+                  <div className="flex items-center gap-1">
+                    <h2 id="parking-title" className="text-lg font-semibold">
+                      {he.parking.title} ({parked.length})
+                    </h2>
+                    <Explain term="waiting" />
+                  </div>
+                  <p className="text-muted mb-3 text-sm">{he.parking.intro}</p>
+                  <ul className="space-y-3" aria-label={he.parking.title}>
+                    {parked.map((entry) => (
+                      <ItemCard key={entry.item.id} entry={entry} />
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </>
+          ) : filtered ? (
+            <EmptyState
+              title={he.items.noResultsTitle}
+              body={he.items.noResultsBody}
+              action={
+                <Link href="/items" className={buttonClasses("secondary")}>
+                  {he.items.noResultsAction}
+                </Link>
+              }
+            />
+          ) : filters.archive ? (
+            <EmptyState
+              title={he.items.archiveEmptyTitle}
+              body={he.items.archiveEmptyBody}
+              action={
+                <Link href="/items" className={buttonClasses("secondary")}>
+                  {he.items.archiveEmptyAction}
+                </Link>
+              }
+            />
+          ) : (
+            <EmptyState
+              title={he.items.emptyTitle}
+              body={he.items.emptyBody}
+              action={
+                <div data-tour="items-new">
+                  <NewItemForm templates={templates} />
+                </div>
+              }
+            />
+          )}
+        </div>
+      </div>
     </>
   );
 }

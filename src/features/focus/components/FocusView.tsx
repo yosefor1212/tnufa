@@ -9,13 +9,19 @@ export function FocusView({ data }: { data: FocusPageData }) {
     <div className="space-y-5">
       <PageHeader title={f.title} subtitle={f.subtitle} />
       {data.todayMinutes === null ? (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-900">{f.notReady}</p>
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-900" data-tour="focus-totals">
+          {f.notReady}
+        </p>
       ) : (
-        <p className="font-medium">{f.today(data.todayMinutes)}</p>
+        <p className="font-medium" data-tour="focus-totals">
+          {f.today(data.todayMinutes)}
+        </p>
       )}
-      <Card>
-        <FocusTimer items={data.items} defaultItemId={data.defaultItemId} />
-      </Card>
+      <div data-tour="focus-picker">
+        <Card>
+          <FocusTimer items={data.items} defaultItemId={data.defaultItemId} />
+        </Card>
+      </div>
       {data.todayMinutes === null ? null : (
         <Card>
           <h2 className="text-lg font-semibold">{f.week}</h2>

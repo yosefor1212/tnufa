@@ -30,12 +30,13 @@ export function SettingsView({
   return (
     <>
       <PageHeader title={t.title} actions={<SignOutButton />} />
-      <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:items-start md:gap-6">
+      <div className="space-y-6">
         <nav
+          data-tour="settings-groups"
           aria-label={t.groupsLabel}
-          className={cn(group && "max-md:hidden", "md:sticky md:top-4")}
+          className={cn(group && "max-md:hidden")}
         >
-          <ul className="border-line divide-line divide-y overflow-hidden rounded-3xl border bg-white">
+          <ul className="border-line divide-line divide-y overflow-hidden rounded-3xl border bg-white md:flex md:flex-wrap md:gap-2 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent">
             {SETTINGS_GROUPS.map((g) => {
               const current = g === open;
               return (
@@ -44,13 +45,14 @@ export function SettingsView({
                     href={`/settings?section=${g}`}
                     aria-current={g === group ? "page" : undefined}
                     className={cn(
-                      "hover:bg-surface flex min-h-14 items-center gap-3 px-4 py-2",
-                      current && "md:bg-brand-50 md:text-brand-900",
+                      "hover:bg-surface md:border-line flex min-h-14 items-center gap-3 px-4 py-2 md:min-h-11 md:rounded-full md:border md:bg-white md:py-1",
+                      current &&
+                        "md:bg-brand-900 md:border-brand-900 md:hover:bg-brand-900 md:text-white",
                     )}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{t.groups[g].title}</span>
-                      <span className="text-muted block text-sm">{t.groups[g].hint}</span>
+                      <span className="text-muted block text-sm md:hidden">{t.groups[g].hint}</span>
                     </span>
                     <span aria-hidden="true" className="text-muted text-xl md:hidden">
                       ‹

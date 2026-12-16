@@ -2,7 +2,7 @@ import Link from "next/link";
 import { todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { canDo } from "@/lib/permissions";
-import { Card, Disclosure, Explain, Tabs } from "@/components/ui";
+import { Card, Disclosure, Explain, ScreenTourButton, Tabs } from "@/components/ui";
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { MembersSection } from "@/features/members";
@@ -170,6 +170,7 @@ export function ItemDetailView({
           <FeasibilityButton item={item} autoOpen={checkNow} />
         ) : null}
         <ItemReportLink itemId={item.id} />
+        <ScreenTourButton onDark />
         {item.archived_at ? null : (
           <Link href={`/focus?item=${item.id}`} className={HEADER_LINK}>
             {he.focus.itemLink}
@@ -198,20 +199,22 @@ export function ItemDetailView({
         <p className="rounded-xl bg-sky-50 px-3 py-2 text-sky-900">{he.items.readOnly}</p>
       ) : null}
 
-      <Tabs
-        label={t.label}
-        tabs={[
-          { id: "tasks", label: t.tasks, content: tasks },
-          { id: "details", label: t.details, content: details },
-          {
-            id: "sharing",
-            label: t.sharing,
-            badge: members.length > 1 ? members.length : undefined,
-            content: sharing,
-          },
-          { id: "history", label: t.history, badge: detail.events.length, content: history },
-        ]}
-      />
+      <div data-tour="item-tabs">
+        <Tabs
+          label={t.label}
+          tabs={[
+            { id: "tasks", label: t.tasks, content: tasks },
+            { id: "details", label: t.details, content: details },
+            {
+              id: "sharing",
+              label: t.sharing,
+              badge: members.length > 1 ? members.length : undefined,
+              content: sharing,
+            },
+            { id: "history", label: t.history, badge: detail.events.length, content: history },
+          ]}
+        />
+      </div>
     </article>
   );
 }

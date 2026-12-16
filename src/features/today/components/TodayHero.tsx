@@ -1,6 +1,6 @@
 import { formatLongDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
-import { Explain, ProgressRing } from "@/components/ui";
+import { Explain, ProgressRing, ScreenTourButton } from "@/components/ui";
 import type { TodayData } from "../types";
 import { progressSentence } from "../day-view";
 
@@ -14,7 +14,10 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
   const total = data.open.length + done;
   return (
     <header className="mb-4 space-y-3 md:mb-6 md:space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 md:items-end">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 md:items-end"
+        data-tour="today-hero"
+      >
         <div className="min-w-0 flex-1">
           <h1 className="text-ink text-xl font-bold md:text-2xl">
             {d.hello(data.greeting, data.userName.split(" ")[0] ?? "")}
@@ -74,7 +77,10 @@ export function TodayHero({ data, actions }: { data: TodayData; actions: React.R
           <p className="mt-1 text-white">{progressSentence(done, total)}</p>
         </div>
       </section>
-      <div className="flex flex-wrap gap-2 print:hidden">{actions}</div>
+      <div className="flex flex-wrap gap-2 print:hidden" data-tour="today-actions">
+        <ScreenTourButton />
+        {actions}
+      </div>
     </header>
   );
 }

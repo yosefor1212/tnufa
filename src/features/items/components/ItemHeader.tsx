@@ -15,6 +15,7 @@ export function ItemHeader({ item, children }: { item: ItemRow; children?: React
     : `${he.items.stagePrefix} ${he.items.stages[item.stage]}`;
   return (
     <header
+      data-tour="item-header"
       className={cn(
         "tnufa-hero rounded-3xl p-5 text-white print:bg-white print:p-0 print:text-black",
         item.type === "idea" ? "bg-idea-600" : "bg-brand-900",

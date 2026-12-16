@@ -98,87 +98,89 @@ export function TodayView({
       <TodayAlerts alerts={data.alerts} />
       <OverdueTasks tasks={data.overdue} />
 
-      {nothingSelected ? (
-        suggestions.length ? (
-          <TodaySuggestions tasks={suggestions} more={addButton} />
+      <div data-tour="today-list">
+        {nothingSelected ? (
+          suggestions.length ? (
+            <TodaySuggestions tasks={suggestions} more={addButton} />
+          ) : (
+            <EmptyState
+              title={he.today.emptyTitle}
+              body={picker.length ? he.today.emptyBody : he.today.emptyNoTasksBody}
+              action={
+                addButton ?? (
+                  <Link href="/items" className={buttonClasses("primary")}>
+                    {he.today.toItems}
+                  </Link>
+                )
+              }
+            />
+          )
         ) : (
-          <EmptyState
-            title={he.today.emptyTitle}
-            body={picker.length ? he.today.emptyBody : he.today.emptyNoTasksBody}
-            action={
-              addButton ?? (
-                <Link href="/items" className={buttonClasses("primary")}>
-                  {he.today.toItems}
-                </Link>
-              )
-            }
-          />
-        )
-      ) : (
-        <div className="space-y-6">
-          <section>
-            <h2 className="sr-only">{he.today.openSection}</h2>
-            {open.length ? <SwipeHint /> : null}
-            {open.length ? (
-              <ul aria-label={he.today.openSection} className="space-y-3">
-                {groupByDayPart(open).map((g) => (
-                  <li key={g.part}>
-                    <details open className="group">
-                      <summary className="text-muted flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                        <ChevronIcon
-                          width={16}
-                          height={16}
-                          className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
-                        />
-                        <span>{d.parts[g.part]}</span>
-                        <span className="font-normal">({g.entries.length})</span>
-                      </summary>
-                      <ul className="space-y-2">
-                        {g.entries.map((e) => (
-                          <TodayTaskRow
-                            key={`${e.task.id}-${e.task.status}`}
-                            entry={e}
-                            today={today}
-                            weekStart={data.weekStart}
-                          />
-                        ))}
-                      </ul>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div
-                className="tnufa-pop tnufa-hero bg-brand-900 relative overflow-hidden rounded-3xl px-5 py-8 text-center text-white"
-                role="status"
-              >
-                <Confetti />
-                <p aria-hidden="true" className="text-4xl">
-                  🎉
-                </p>
-                <p className="text-lime mt-2 text-xl font-bold">{d.dayDoneTitle}</p>
-                <p className="mt-1">{d.dayDoneBody}</p>
-              </div>
-            )}
-          </section>
-
-          {done.length ? (
+          <div className="space-y-6">
             <section>
-              <h2 className="text-muted mb-2 text-sm font-semibold">{he.today.doneSection}</h2>
-              <ul aria-label={he.today.doneSection} className="space-y-2">
-                {done.map((e) => (
-                  <TodayTaskRow
-                    key={`${e.task.id}-${e.task.status}`}
-                    entry={e}
-                    today={today}
-                    weekStart={data.weekStart}
-                  />
-                ))}
-              </ul>
+              <h2 className="sr-only">{he.today.openSection}</h2>
+              {open.length ? <SwipeHint /> : null}
+              {open.length ? (
+                <ul aria-label={he.today.openSection} className="space-y-3">
+                  {groupByDayPart(open).map((g) => (
+                    <li key={g.part}>
+                      <details open className="group">
+                        <summary className="text-muted flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                          <ChevronIcon
+                            width={16}
+                            height={16}
+                            className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
+                          />
+                          <span>{d.parts[g.part]}</span>
+                          <span className="font-normal">({g.entries.length})</span>
+                        </summary>
+                        <ul className="space-y-2">
+                          {g.entries.map((e) => (
+                            <TodayTaskRow
+                              key={`${e.task.id}-${e.task.status}`}
+                              entry={e}
+                              today={today}
+                              weekStart={data.weekStart}
+                            />
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div
+                  className="tnufa-pop tnufa-hero bg-brand-900 relative overflow-hidden rounded-3xl px-5 py-8 text-center text-white"
+                  role="status"
+                >
+                  <Confetti />
+                  <p aria-hidden="true" className="text-4xl">
+                    🎉
+                  </p>
+                  <p className="text-lime mt-2 text-xl font-bold">{d.dayDoneTitle}</p>
+                  <p className="mt-1">{d.dayDoneBody}</p>
+                </div>
+              )}
             </section>
-          ) : null}
-        </div>
-      )}
+
+            {done.length ? (
+              <section>
+                <h2 className="text-muted mb-2 text-sm font-semibold">{he.today.doneSection}</h2>
+                <ul aria-label={he.today.doneSection} className="space-y-2">
+                  {done.map((e) => (
+                    <TodayTaskRow
+                      key={`${e.task.id}-${e.task.status}`}
+                      entry={e}
+                      today={today}
+                      weekStart={data.weekStart}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        )}
+      </div>
       {/* 17ו: below the list, so the tasks come first */}
       <div className="mt-6">
         {habits}

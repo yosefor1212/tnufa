@@ -192,9 +192,12 @@ test("quick add on a phone: a bottom sheet with one-tap chips", async ({ page },
   test.skip(info.project.name !== "iphone", "phone");
   await login(page);
   await page.goto("/today");
-  await page.getByRole("button", { name: "הוספה מהירה" }).click();
   const sheet = page.getByRole("dialog", { name: "הוספה מהירה" });
-  await expect(sheet).toBeVisible();
+  // a tap before the page is ready does nothing: tap again
+  await expect(async () => {
+    await page.getByRole("button", { name: "הוספה מהירה" }).click();
+    await expect(sheet).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
   // at the bottom of the screen, with a close button in words, the text field focused
   const box = await sheet.boundingBox();
   const height = page.viewportSize()?.height ?? 0;

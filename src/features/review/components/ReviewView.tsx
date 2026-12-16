@@ -14,7 +14,10 @@ function Block({
   hint,
   empty,
   children,
+  tour,
 }: {
+  /** 17ז: the screen tour's mark. */
+  tour?: string;
   id: string;
   title: string;
   hint?: string;
@@ -23,7 +26,7 @@ function Block({
 }) {
   return (
     <Card>
-      <section aria-labelledby={id}>
+      <section aria-labelledby={id} data-tour={tour}>
         <h2 id={id} className="text-lg font-semibold">
           {title}
         </h2>
@@ -69,6 +72,7 @@ export function ReviewView({ data }: { data: ReviewData & { weeklyEmail: boolean
       </p>
 
       <Block
+        tour="review-week"
         id="review-progressed"
         title={r.progressed}
         empty={data.progressed.length ? null : r.progressedEmpty}
@@ -142,7 +146,7 @@ export function ReviewView({ data }: { data: ReviewData & { weeklyEmail: boolean
         </ul>
       </Block>
 
-      <Block id="review-focus" title={r.focus} hint={r.focusHint} empty={null}>
+      <Block id="review-top3" tour="review-top3" title={r.focus} hint={r.focusHint} empty={null}>
         <p className="mb-3 text-sm">
           {r.focusFor}
           <bdi dir="ltr">{formatDate(data.focusWeekOf)}</bdi>

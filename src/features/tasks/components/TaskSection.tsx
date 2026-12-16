@@ -23,13 +23,15 @@ export function TaskSection({ data }: { data: ItemTasks }) {
 
   return (
     <div className="space-y-4">
-      <NextStepPanel
-        key={`${data.nextTaskId}-${next?.status}`}
-        next={next}
-        openTasks={open}
-        inToday={next ? today.has(next.id) : false}
-        canEdit={canEdit}
-      />
+      <div data-tour="item-next">
+        <NextStepPanel
+          key={`${data.nextTaskId}-${next?.status}`}
+          next={next}
+          openTasks={open}
+          inToday={next ? today.has(next.id) : false}
+          canEdit={canEdit}
+        />
+      </div>
 
       {tasks.length ? (
         <p className="text-muted text-sm">{he.tasks.progress(done.length, tasks.length)}</p>
@@ -55,9 +57,9 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         </ul>
       ) : null}
 
-      {/* 17ו: under the open tasks; on a phone it stays at the bottom, above the bottom bar */}
+      {/* 17ו: under the open tasks; on a phone it stays at the bottom, above the bottom bar (not while "עוד אפשרויות" is open: then it would cover the list) */}
       {canEdit ? (
-        <div className="bg-surface/95 sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 -mx-4 px-4 py-2 backdrop-blur md:static md:mx-0 md:p-0 md:backdrop-blur-none">
+        <div className="bg-surface/95 sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 -mx-4 px-4 py-2 backdrop-blur has-[details[open]]:static md:static md:mx-0 md:p-0 md:backdrop-blur-none">
           <AddTaskForm itemId={data.itemId} today={data.today} weekStart={data.weekStart} />
         </div>
       ) : null}

@@ -63,7 +63,7 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
           ) : undefined
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2" data-tour="calendar-views">
         <nav aria-label={s.viewsLabel} className="bg-surface flex rounded-xl p-1">
           {(["day", "week"] as const).map((v) => (
             <Link
@@ -112,6 +112,7 @@ export function ScheduleView({ data }: { data: ScheduleData }) {
         ) : null}
       </div>
       <div
+        data-tour="calendar-body"
         onPointerDown={(e) => {
           if (e.pointerType === "touch") swipeStart.current = { x: e.clientX, y: e.clientY };
         }}

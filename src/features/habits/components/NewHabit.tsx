@@ -25,7 +25,7 @@ export function NewHabit() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button data-tour="habits-new" onClick={() => setOpen(true)}>
         <PlusIcon width={20} height={20} />
         {h.new}
       </Button>

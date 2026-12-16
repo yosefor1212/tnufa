@@ -60,9 +60,11 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     saved-filters.ts / saved-filter-actions.ts, SavedFilters. filtersToQuery = אותם שמות כמו parseItemFilters
   items/board.ts    לוח שלבים (13ב): /items/board, עמודה לכל שלב (StageBoard, BoardCard). גרירה במצביע + כפתורי
                     "השלב הקודם/הבא" בכל כרטיס (החלופה הנגישה). השינוי דרך setItemStage, כמו בדף הפריט
-  items/scorecard.ts  כרטיס ציון: 7 שאלות, ציון כולל, חוזקות/חולשות, מיון. מסך /ranking (RankingView)
+  items/scorecard.ts  בדיקת כדאיות (17ז): 7 שאלות, 4 תשובות (1/2/4/5), ציון מתוך 100, המלצה וצעד הבא. אשף: FeasibilityWizard,
+                    תוצאה: FeasibilityResult. מסך "איזה רעיון הכי שווה" /ranking (RankingView), ?check=1 בדף פריט פותח את האשף
   review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל
   onboarding/       מסך פתיחה (פופאפ), סיור מודרך (data-tour על התפריטים), דף /help. ?welcome=1 / ?tour=1 פותחים
+                    סיור לכל מסך (17ז): "איך זה עובד?" בכותרת, הצעה פעם אחת בביקור הראשון (localStorage), ScreenTourOffer
   cron/             המשימה היומית (/api/cron/daily, vercel.json): מייל שבועי ביום שישי. מוגן ב־CRON_SECRET
   push/             התראות Web Push: הפעלה בהגדרות (PushSettings), הודעות בוקר ואיחור (messages.ts, daily.ts)
   reminders/        תזכורות למשימות: /api/cron/reminders כל 5 דקות מ־pg_cron של Supabase (docs/sql/reminders-cron.template.sql)
@@ -85,8 +87,11 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     סיכומים: getMyFocusTotals בדוחות, focus ב־loadReview (הסיכום השבועי)
   habits/           הרגלים (14ב): /habits. הרגל = משימה חוזרת עם habit: true בחוק (tasks.recurrence), בלי migration.
                     רצף, שיא ומפת שנה מחושבים ב־lib/planning/habits.ts (טהור) מהמופעים שהושלמו באותה סדרה (series_id)
+                    17ז: perDay (כמה פעמים ביום) ו־perWeek (יעד שבועי, רצף בשבועות) בחוק. HabitFrequency, Stepper, +1 (HabitPlusOne),
+                    TodayHabits במסך היום. שעות: TimeChips (components/ui), גם במשימה חוזרת רגילה
   reports/          getReport, הגדרות בכתובת (params.ts), ספירות (logic.ts). תקופות ב־lib/dates/periods.ts
 src/components/ui/  רכיבים כלליים (Button, TextField, Card, EmptyState, CheckButton, Dialog...)
+                    Explain ("?" ליד מושג, הטקסטים ב־he.explain), TimeChips, ScreenTourButton
 src/components/layout/  SideNav (מחשב, צד ימין), BottomNav + MoreSheet ("עוד") + MobileTopBar (נייד), AppShell
 src/lib/supabase/   server.ts, client.ts, session.ts (רענון סשן והפניה ללוגין), admin.ts (מפתח סודי, רק ל־cron)
 src/lib/dates/      כל חישובי התאריכים ואזורי הזמן (שעות ביום: time.ts). רק כאן
@@ -100,6 +105,8 @@ src/lib/inbound-email/  משימות מהמייל (15ג, כבוי): flag.ts (INB
 src/lib/csv/        toCsv (BOM, הגנה מנוסחאות) ו־csvHeaders (שם קובץ בעברית)
 src/lib/push/       שליחת Web Push (web-push). המפתח הציבורי בקוד, הפרטי ב־VAPID_PRIVATE_KEY
 src/lib/email/      שליחת מיילים ב־SMTP (לא חובה: בלי הגדרות מוצג קישור להעתקה)
+src/lib/accessibility-config.ts  רכז הנגישות (שם וטלפון) להצהרת הנגישות ולתפריט
+src/app/not-found.tsx  דף 404 בעברית
 src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן (המסמכים המשפטיים ב־he-legal.ts, שלב 9 ב־he-planning.ts)
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
 supabase/migrations/  כל שינוי בבסיס הנתונים, כקובץ ממוספר חדש
@@ -141,6 +148,10 @@ tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
 - **נייד קודם (17ו):** אין כפתור אייקון־בלבד בנייד (מילה קצרה ליד/מתחת לאייקון). אזור מגע 44px, שדות 16px לפחות.
   חלון = `Dialog` (גיליון תחתון בנייד). מסך חדש נכנס ל־`tests/e2e/mobile.spec.ts` (360/375/390 ולרוחב). הודעה קצרה
   עם "בטל": `showToast` מ־components/ui. ניווט בנייד: `BOTTOM_ITEMS` + `MORE_ITEMS` ב־nav-items.ts (גיליון "עוד").
+- **סיור לכל מסך (17ז):** כל שינוי במסך מעדכן את הסיור שלו ואת "איך משתמשים". הצעדים ב־`SCREEN_ANCHORS`
+  (`lib/screen-tours.ts`), הטקסטים ב־`he-tours.ts`, וכל צעד מצביע על אלמנט עם `data-tour`. "איך משתמשים" ב־`he.help.screens`
+  (שורה קצרה ואייקון). מסך חדש מקבל סיור ונכנס ל־`tests/e2e/screen-tours.spec.ts`, שבודק שכל צעד מוצא את האלמנט שלו.
+  כפתור "איך זה עובד?" (`ScreenTourButton`) כבר נמצא ב־`PageHeader`.
 - כשהמבנה משתנה, לעדכן את הקובץ הזה.
 
 ## פקודות

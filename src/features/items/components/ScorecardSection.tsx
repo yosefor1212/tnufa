@@ -51,7 +51,12 @@ export function FeasibilityButton({ item, autoOpen }: { item: ItemRow; autoOpen:
   const [open, setOpen] = useState(autoOpen);
   return (
     <>
-      <button type="button" className={HEADER_LINK} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        data-tour="item-check"
+        className={HEADER_LINK}
+        onClick={() => setOpen(true)}
+      >
         {he.scorecard.open}
       </button>
       <FeasibilityWizard

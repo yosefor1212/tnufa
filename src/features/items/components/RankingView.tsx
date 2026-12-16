@@ -22,67 +22,69 @@ export function RankingView({ entries }: { entries: ItemListEntry[] }) {
   return (
     <>
       <PageHeader title={r.title} subtitle={r.subtitle} />
-      {scored.length ? (
-        <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={r.title}>
-          {scored.map(({ entry, card }, index) => (
-            <li
-              key={entry.item.id}
-              className="border-line flex flex-col gap-3 rounded-3xl border bg-white p-4"
-            >
-              <div className="min-w-0">
-                <p className="text-muted text-sm">{r.rank(index + 1)}</p>
-                <Link
-                  href={`/items/${entry.item.id}`}
-                  className="inline-flex min-h-11 items-center text-lg font-semibold break-words underline-offset-2 hover:underline"
-                >
-                  {entry.item.name}
-                </Link>
-              </div>
-              <FeasibilityResult card={card} itemId={entry.item.id} canEdit={false} compact />
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <EmptyState
-          title={r.emptyTitle}
-          body={r.emptyBody}
-          action={
-            <Link href="/items" className={buttonClasses("primary")}>
-              {he.items.emptyGoToItems}
-            </Link>
-          }
-        />
-      )}
-
-      {unscored.length ? (
-        <section className="mt-8" aria-labelledby="unscored-title">
-          <h2 id="unscored-title" className="mb-2 text-lg font-semibold">
-            {r.unscored}
-          </h2>
-          <ul className="space-y-2">
-            {unscored.map(({ entry }) => (
+      <div data-tour="ranking-list" className="space-y-6">
+        {scored.length ? (
+          <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={r.title}>
+            {scored.map(({ entry, card }, index) => (
               <li
                 key={entry.item.id}
-                className="border-line flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-white px-4 py-2"
+                className="border-line flex flex-col gap-3 rounded-3xl border bg-white p-4"
               >
-                <Link
-                  href={`/items/${entry.item.id}`}
-                  className="inline-flex min-h-11 items-center font-medium break-words"
-                >
-                  {entry.item.name}
-                </Link>
-                <Link
-                  href={`/items/${entry.item.id}?check=1`}
-                  aria-label={r.checkNowLabel(entry.item.name)}
-                  className={buttonClasses("secondary", "text-sm")}
-                >
-                  {r.checkNow}
-                </Link>
+                <div className="min-w-0">
+                  <p className="text-muted text-sm">{r.rank(index + 1)}</p>
+                  <Link
+                    href={`/items/${entry.item.id}`}
+                    className="inline-flex min-h-11 items-center text-lg font-semibold break-words underline-offset-2 hover:underline"
+                  >
+                    {entry.item.name}
+                  </Link>
+                </div>
+                <FeasibilityResult card={card} itemId={entry.item.id} canEdit={false} compact />
               </li>
             ))}
-          </ul>
-        </section>
-      ) : null}
+          </ol>
+        ) : (
+          <EmptyState
+            title={r.emptyTitle}
+            body={r.emptyBody}
+            action={
+              <Link href="/items" className={buttonClasses("primary")}>
+                {he.items.emptyGoToItems}
+              </Link>
+            }
+          />
+        )}
+
+        {unscored.length ? (
+          <section className="mt-8" aria-labelledby="unscored-title">
+            <h2 id="unscored-title" className="mb-2 text-lg font-semibold">
+              {r.unscored}
+            </h2>
+            <ul className="space-y-2">
+              {unscored.map(({ entry }) => (
+                <li
+                  key={entry.item.id}
+                  className="border-line flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-white px-4 py-2"
+                >
+                  <Link
+                    href={`/items/${entry.item.id}`}
+                    className="inline-flex min-h-11 items-center font-medium break-words"
+                  >
+                    {entry.item.name}
+                  </Link>
+                  <Link
+                    href={`/items/${entry.item.id}?check=1`}
+                    aria-label={r.checkNowLabel(entry.item.name)}
+                    className={buttonClasses("secondary", "text-sm")}
+                  >
+                    {r.checkNow}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </>
   );
 }

@@ -20,7 +20,7 @@ export async function SubscriptionView() {
       <PageHeader title={t.title} />
       <div className="space-y-6">
         {/* 17ז: my status first: the plan in words, the free month, and what I use */}
-        <Card className="space-y-3">
+        <Card className="space-y-3" data-tour="subscription-status">
           <h2 id="status-title" className="text-lg font-semibold">
             {t.statusTitle}
           </h2>
@@ -70,7 +70,7 @@ export async function SubscriptionView() {
             <p className="text-muted">{t.noPayments}</p>
           )}
         </Card>
-        <Card className="space-y-2">
+        <Card className="space-y-2" data-tour="subscription-cancel">
           <h2 className="text-lg font-semibold">{t.cancelSection}</h2>
           <p>{t.cancelNote}</p>
         </Card>

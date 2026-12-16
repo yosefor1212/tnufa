@@ -7,14 +7,17 @@ import { Button } from "@/components/ui";
 const t = he.tour;
 
 /** Steps point at elements marked with data-tour; a step whose element isn't visible is centered. */
-const STEPS = [
+export const MAIN_STEPS: TourStep[] = [
   { anchor: "today", ...t.steps.today },
+  { anchor: "calendar", ...t.steps.calendar },
   { anchor: "quick-add", ...t.steps.quickAdd },
   { anchor: "items", ...t.steps.items },
   { anchor: "reports", ...t.steps.reports },
   { anchor: "review", ...t.steps.review },
   { anchor: "profile", ...t.steps.profile },
-] as const;
+];
+
+export type TourStep = { anchor: string; title: string; body: string };
 
 type Rect = { top: number; left: number; width: number; height: number };
 
@@ -48,10 +51,14 @@ function placeCard(rect: Rect | null): React.CSSProperties {
       width: CARD_WIDTH,
     };
   }
+  // below it, above it, or (a tall element, e.g. the calendar) at the bottom of the screen,
+  // above the mobile bottom bar
   const vertical =
     rect.top + rect.height + 240 < vh
       ? { top: rect.top + rect.height + 12 }
-      : { bottom: vh - rect.top + 12 };
+      : rect.top - 240 > GAP
+        ? { bottom: vh - rect.top + 12 }
+        : { bottom: vw < 768 ? 96 : GAP };
   return { insetInline: GAP, marginInline: "auto", ...vertical };
 }
 
@@ -59,7 +66,17 @@ function placeCard(rect: Rect | null): React.CSSProperties {
  * A short guided tour over the app's navigation. Non-blocking card with a highlight;
  * Esc or "סיום הסיור" ends it. Focus moves to the card on every step.
  */
-export function Tour({ onClose }: { onClose: () => void }) {
+export function Tour({
+  onClose,
+  steps = MAIN_STEPS,
+  label = t.label,
+}: {
+  onClose: () => void;
+  /** 17ז: a screen's own tour; the main tour (the navigation) by default. */
+  steps?: TourStep[];
+  label?: string;
+}) {
+  const STEPS = steps;
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -104,7 +121,12 @@ export function Tour({ onClose }: { onClose: () => void }) {
   const cardStyle = placeCard(rect);
 
   return (
-    <div className="fixed inset-0 z-50" data-testid="tour">
+    <div
+      className="fixed inset-0 z-50"
+      data-testid="tour"
+      data-anchor={step.anchor}
+      data-anchor-found={rect ? "true" : "false"}
+    >
       {rect ? (
         <div
           aria-hidden="true"
@@ -131,7 +153,7 @@ export function Tour({ onClose }: { onClose: () => void }) {
         style={cardStyle}
       >
         <p className="text-muted text-sm">
-          {t.label} · {t.progress(index + 1, STEPS.length)}
+          {label} · {t.progress(index + 1, STEPS.length)}
         </p>
         <h2 id="tour-title" className="mt-1 text-lg font-bold">
           {step.title}

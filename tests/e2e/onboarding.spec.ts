@@ -14,12 +14,12 @@ test("welcome screens lead into the tour; Esc closes", async ({ page }) => {
   await expect(page).toHaveURL(/\/help$/);
 
   await page.getByRole("button", { name: "הבא" }).click();
-  await expect(page.getByRole("dialog", { name: "ציון ומטרה" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "בדיקת כדאיות ומטרה" })).toBeVisible();
   // keyboard: focus is on the main button
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "משימות להיום" })).toBeVisible();
   await page.getByRole("button", { name: "הקודם" }).click();
-  await expect(page.getByRole("dialog", { name: "ציון ומטרה" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "בדיקת כדאיות ומטרה" })).toBeVisible();
   await page.getByRole("button", { name: "הבא" }).click();
   await page.getByRole("button", { name: "הבא" }).click();
   await expect(page.getByRole("dialog", { name: "סיכום שבועי" })).toBeVisible();
@@ -28,9 +28,9 @@ test("welcome screens lead into the tour; Esc closes", async ({ page }) => {
   // the guided tour
   const tour = page.getByRole("dialog", { name: "היום" });
   await expect(tour).toBeVisible();
-  await expect(tour).toContainText("צעד 1 מתוך 6");
+  await expect(tour).toContainText("צעד 1 מתוך 7");
   await tour.getByRole("button", { name: "הבא" }).click();
-  await expect(page.getByRole("dialog", { name: "הוספה מהירה" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "יומן" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("tour")).toHaveCount(0);
 
@@ -45,12 +45,14 @@ test("the whole tour, from the help page", async ({ page }) => {
   await login(page);
   await page.goto("/help");
   await expect(page.getByRole("heading", { name: "איך משתמשים", level: 1 })).toBeVisible();
-  for (const screen of ["היום", "רעיונות ועסקים", "איזה רעיון הכי שווה", "סיכום שבועי", "הגדרות"]) {
-    await expect(page.getByRole("term").filter({ hasText: screen }).first()).toBeVisible();
+  // 17ז: every feature, each with a short line
+  const features = page.getByRole("list", { name: "איך משתמשים" });
+  for (const name of ["היום", "בדיקת כדאיות", "טיימר ריכוז", "הרגלים", "תפריט נגישות", "מנוי"]) {
+    await expect(features.getByRole("heading", { name, exact: true })).toBeVisible();
   }
   await page.getByRole("link", { name: "הפעלת הסיור המודרך" }).click();
   await expect(page).toHaveURL(/\/today$/);
-  for (const title of ["היום", "הוספה מהירה", "רעיונות ועסקים", "דוחות", "סיכום שבועי"]) {
+  for (const title of ["היום", "יומן", "הוספה מהירה", "רעיונות ועסקים", "דוחות", "סיכום שבועי"]) {
     const step = page.getByRole("dialog", { name: title });
     await expect(step).toBeVisible();
     await step.getByRole("button", { name: "הבא" }).click();

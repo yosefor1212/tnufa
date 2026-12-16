@@ -5,7 +5,18 @@ export const email = process.env.E2E_EMAIL;
 export const password = process.env.E2E_PASSWORD;
 export const hasAccount = Boolean(email && password);
 
+/**
+ * 17ז: the first visit to each screen offers its short tour. Tests mark them all as offered, so
+ * the offer never covers what they click (screen-tours.spec.ts checks the offer itself).
+ */
+export async function skipScreenTours(page: Page) {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("tours-reset")) localStorage.setItem("tnufa-screen-tours", '"all"');
+  });
+}
+
 export async function login(page: Page) {
+  await skipScreenTours(page);
   await page.goto("/login");
   await page.getByLabel("אימייל").fill(email!);
   await page.getByLabel("סיסמה").fill(password!);
@@ -16,6 +27,8 @@ export async function login(page: Page) {
 
 /** A new account sees the welcome once (saved in the profile): skip it so tests can go on. */
 export async function dismissWelcome(page: Page) {
+  await skipScreenTours(page);
+  await page.evaluate(() => localStorage.setItem("tnufa-screen-tours", '"all"'));
   const marker = page.locator("[data-onboarding]");
   await marker.waitFor({ state: "attached" });
   if ((await marker.getAttribute("data-onboarding")) === "welcome") {

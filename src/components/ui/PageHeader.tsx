@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScreenTourButton } from "./ScreenTourButton";
 
 export function PageHeader({
   title,
@@ -16,7 +17,7 @@ export function PageHeader({
   explain?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-3" data-tour="page-header">
       <div
         className={
           accent === "report"
@@ -36,7 +37,10 @@ export function PageHeader({
         )}
         {subtitle ? <p className="text-muted mt-1">{subtitle}</p> : null}
       </div>
-      {actions}
+      <div className="flex flex-wrap items-center gap-2">
+        <ScreenTourButton />
+        {actions}
+      </div>
     </header>
   );
 }
