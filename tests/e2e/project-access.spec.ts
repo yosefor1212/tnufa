@@ -39,6 +39,7 @@ test("the owner restricts a project to chosen participants", async ({ page }, in
     // Alone in the item: nobody else to choose from, and a clear sentence says so.
     await expect(page.getByText("אין עוד משתתפים בפריט")).toBeVisible();
     await page.getByRole("button", { name: "שמירת ההרשאות" }).click();
+    await expect(page.getByText("נשמר").first()).toBeVisible();
 
     await page.reload();
     await page.getByRole("button", { name: /^פרויקטים · / }).click();
