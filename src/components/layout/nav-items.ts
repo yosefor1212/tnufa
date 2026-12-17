@@ -33,6 +33,7 @@ export const BOTTOM_ITEMS = {
 
 export const MORE_ITEMS = [
   { href: "/ceo", label: he.nav.ceo, Icon: CeoIcon },
+  { href: "/planner", label: he.nav.planner, Icon: CalendarIcon },
   { href: "/focus", label: he.focus.link, Icon: FocusIcon },
   { href: "/habits", label: he.habits.nav, Icon: HabitsIcon },
   { href: "/reports", label: he.nav.reports, Icon: ReportsIcon },
@@ -55,6 +56,7 @@ export function screenTitle(pathname: string): string {
 export const SIDE_EXTRA_ITEMS = [
   { href: "/calendar", label: he.schedule.nav, Icon: CalendarIcon, mobile: true },
   { href: "/ceo", label: he.nav.ceo, Icon: CeoIcon, mobile: false },
+  { href: "/planner", label: he.nav.planner, Icon: CalendarIcon, mobile: false },
   { href: "/focus", label: he.focus.link, Icon: FocusIcon, mobile: false },
   { href: "/habits", label: he.habits.nav, Icon: HabitsIcon, mobile: false },
   { href: "/ranking", label: he.nav.ranking, Icon: RankingIcon, mobile: true },

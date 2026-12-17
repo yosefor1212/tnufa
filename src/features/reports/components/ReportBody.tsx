@@ -6,6 +6,7 @@ import { actorName, describeEvent, type HistoryContext } from "@/features/items"
 import type { ReportData } from "../types";
 import { reportBars } from "../chart";
 import { ReportChart } from "./ReportChart";
+import { PeriodComparisonCard } from "./PeriodComparisonCard";
 
 function Section({
   title,
@@ -114,6 +115,13 @@ export function ReportBody({ data }: { data: ReportData }) {
             </Link>
           }
         />
+        {data.comparison ? (
+          <PeriodComparisonCard
+            comparison={data.comparison}
+            period={params.period}
+            showFocus={data.focus !== null}
+          />
+        ) : null}
         {focus}
         {overdue}
         {events.length ? changes : null}
@@ -133,6 +141,14 @@ export function ReportBody({ data }: { data: ReportData }) {
           {r.total(tasks.length)} {when}
         </p>
       </Card>
+
+      {data.comparison ? (
+        <PeriodComparisonCard
+          comparison={data.comparison}
+          period={params.period}
+          showFocus={data.focus !== null}
+        />
+      ) : null}
 
       {focus}
 

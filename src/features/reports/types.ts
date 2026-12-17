@@ -1,5 +1,6 @@
 import type { LocalDate, Period } from "@/lib/dates";
 import type { ItemEventRow } from "@/types/database";
+import type { PeriodComparison } from "./compare";
 
 export type ReportMode = "mine" | "item";
 
@@ -48,6 +49,8 @@ export type ReportData = {
   overdue: OverdueTask[];
   /** My focus-timer minutes in the period (14א). Null before migration 0029. */
   focus: FocusSummary | null;
+  /** Stage 2 part 5: this period against the one before it. */
+  comparison: PeriodComparison | null;
 };
 
 export type FocusSummary = { total: number; byItem: { id: string | null; minutes: number }[] };

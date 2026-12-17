@@ -1,9 +1,10 @@
 import "server-only";
-import { periodInstants, periodRange, toLocalDate, todayIn } from "@/lib/dates";
+import { periodInstants, periodRange, shiftPeriod, toLocalDate, todayIn } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import { getMyFocusTotals } from "@/features/focus";
+import { comparePeriods } from "./compare";
 import { countByItem, countByMember } from "./logic";
 import { parseReportParams } from "./params";
 import type { CompletedTask, ReportData, ReportItem } from "./types";
@@ -68,6 +69,7 @@ export async function getReport(search: Search): Promise<ReportData> {
       names: {},
       overdue: [],
       focus: null,
+      comparison: null,
     };
   }
 
@@ -154,6 +156,42 @@ export async function getReport(search: Search): Promise<ReportData> {
     : { data: [] };
   const names = Object.fromEntries((profiles ?? []).map((p) => [p.id, p.display_name || p.email]));
 
+  // Stage 2 part 5: the same numbers for the period before, for "compared to last week".
+  const prev = periodInstants(
+    params.period,
+    shiftPeriod(params.period, params.date, -1, weekStart),
+    weekStart,
+    profile.timezone,
+  );
+  let prevQuery = supabase
+    .from("tasks")
+    .select("id, completed_at, due_on")
+    .eq("status", "done")
+    .gte("completed_at", prev.from)
+    .lt("completed_at", prev.to)
+    .limit(5000);
+  if (params.mode === "mine") prevQuery = prevQuery.eq("completed_by", profile.id);
+  if (itemId) prevQuery = prevQuery.eq("item_id", itemId);
+  const [{ data: prevRows }, prevFocus] = await Promise.all([
+    prevQuery,
+    getMyFocusTotals(prev.from, prev.to, itemId),
+  ]);
+  const comparison = comparePeriods(
+    {
+      done: tasks.length,
+      late: tasks.filter((t) => t.late).length,
+      focusMinutes: focus?.total ?? 0,
+    },
+    {
+      done: (prevRows ?? []).length,
+      late: (prevRows ?? []).filter(
+        (t) =>
+          t.due_on && t.completed_at && toLocalDate(t.completed_at, profile.timezone) > t.due_on,
+      ).length,
+      focusMinutes: prevFocus?.total ?? 0,
+    },
+  );
+
   const shared = (members.data?.length ?? 0) > 1;
   return {
     ...base,
@@ -174,5 +212,6 @@ export async function getReport(search: Search): Promise<ReportData> {
       dueOn: t.due_on ?? "",
     })),
     focus,
+    comparison,
   };
 }
