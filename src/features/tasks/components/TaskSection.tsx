@@ -9,6 +9,8 @@ import {
 } from "@/lib/planning";
 import { ProjectsPanel, groupTasksByProject } from "@/features/projects";
 import type { ItemTasks } from "../types";
+import { filterByAssignee } from "../assignee-filter";
+import { AssigneeFilterSelect } from "./AssigneeFilterSelect";
 import { AddTaskForm } from "./AddTaskForm";
 import { NextStepPanel } from "./NextStepPanel";
 import { TaskItem } from "./TaskItem";
@@ -16,7 +18,14 @@ import { TaskItem } from "./TaskItem";
 /** Tasks block of the item page. Data comes ready from the item query. */
 export function TaskSection({ data }: { data: ItemTasks }) {
   const { tasks, canEdit, names, currentUserId, timeZone } = data;
-  const open = tasks.filter((t) => t.status === "open").sort(compareTasks);
+  const allOpen = tasks.filter((t) => t.status === "open").sort(compareTasks);
+  // Shared items only: show one person's tasks (siblings and the next step still see all of them).
+  const open = filterByAssignee(
+    allOpen,
+    data.members.length > 1 ? (data.assigneeFilter ?? null) : null,
+    currentUserId,
+    data.members.map((m) => m.userId),
+  );
   const done = tasks
     .filter((t) => t.status === "done")
     .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
@@ -52,7 +61,7 @@ export function TaskSection({ data }: { data: ItemTasks }) {
       key={taskKey(t)}
       blockedBy={openBlockers(t.id, links, tasks).map((b) => b.title)}
       dependsOn={links.filter((l) => l.task_id === t.id).map((l) => l.depends_on_id)}
-      siblings={open.filter((o) => o.id !== t.id).map((o) => ({ id: o.id, title: o.title }))}
+      siblings={allOpen.filter((o) => o.id !== t.id).map((o) => ({ id: o.id, title: o.title }))}
       task={t}
       isNext={t.id === data.nextTaskId}
       canEdit={canEdit}
@@ -77,7 +86,7 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         <NextStepPanel
           key={`${data.nextTaskId}-${next?.status}`}
           next={next}
-          openTasks={open}
+          openTasks={allOpen}
           inToday={next ? today.has(next.id) : false}
           canEdit={canEdit}
         />
@@ -90,6 +99,13 @@ export function TaskSection({ data }: { data: ItemTasks }) {
       ) : (
         <p className="text-muted">{he.tasks.empty}</p>
       )}
+
+      {shared ? (
+        <AssigneeFilterSelect members={data.members} value={data.assigneeFilter ?? ""} />
+      ) : null}
+      {shared && data.assigneeFilter && !open.length ? (
+        <p className="text-muted">{he.stage4.assigneeFilter.empty}</p>
+      ) : null}
 
       {grouped ? (
         groupTasksByProject(open, data.projects).map(({ project, tasks: list }) => (

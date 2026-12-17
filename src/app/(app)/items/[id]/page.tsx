@@ -12,6 +12,12 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/ite
   const { id } = await params;
   const detail = await getItemDetail(id);
   // 17ז: "לבדוק עכשיו" in the ranking opens "בדיקת כדאיות" (?check=1)
-  const checkNow = (await searchParams).check === "1";
-  return detail ? <ItemDetailView detail={detail} checkNow={checkNow} /> : <ItemNotFound />;
+  const query = await searchParams;
+  const checkNow = query.check === "1";
+  const assignee = typeof query.assignee === "string" ? query.assignee : null;
+  return detail ? (
+    <ItemDetailView detail={detail} checkNow={checkNow} assignee={assignee} />
+  ) : (
+    <ItemNotFound />
+  );
 }

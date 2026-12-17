@@ -6,7 +6,7 @@ import { Card, Disclosure, Explain, ScreenTourButton, Tabs } from "@/components/
 import { ChevronIcon } from "@/components/ui/icons";
 import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { MembersSection } from "@/features/members";
-import { TaskSection } from "@/features/tasks";
+import { TaskSection, parseAssigneeFilter } from "@/features/tasks";
 import { SaveAsTemplate } from "@/features/templates";
 import type { ItemDetail } from "../types";
 import { ItemBadges } from "./ItemBadges";
@@ -54,10 +54,13 @@ function Section({
 export function ItemDetailView({
   detail,
   checkNow = false,
+  assignee = null,
 }: {
   detail: ItemDetail;
   /** 17ז: ?check=1 (the ranking's "לבדוק עכשיו"): open "בדיקת כדאיות" right away. */
   checkNow?: boolean;
+  /** ?assignee= filter of the task list. */
+  assignee?: string | null;
 }) {
   const { item, role, members } = detail;
   const canEdit = canDo(role, "editContent");
@@ -82,6 +85,7 @@ export function ItemDetailView({
           weekStart: detail.profile.week_start,
           canEdit,
           isOwner: role === "owner",
+          assigneeFilter: parseAssigneeFilter(assignee ?? undefined),
           projects: detail.projects.map((p) => ({
             id: p.id,
             name: p.name,

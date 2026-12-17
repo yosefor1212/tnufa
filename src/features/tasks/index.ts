@@ -10,4 +10,5 @@ export { postponeToTomorrow, undoPostpone } from "./postpone";
 export { moveTaskToItem } from "./move";
 export { TaskEditDialog } from "./components/TaskEditDialog";
 export { TaskRowButton, UrgencyBar } from "./components/TaskRowButton";
+export { filterByAssignee, parseAssigneeFilter } from "./assignee-filter";
 export type { ItemTasks } from "./types";

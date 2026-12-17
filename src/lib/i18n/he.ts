@@ -11,6 +11,7 @@ import { heDesignBoard } from "./he-design-board";
 import { heStage1 } from "./he-stage1";
 import { heStage2 } from "./he-stage2";
 import { heStage3 } from "./he-stage3";
+import { heStage4 } from "./he-stage4";
 import { heLanding } from "./he-landing";
 import { heFeedback } from "./he-feedback";
 import { heImport } from "./he-import";
@@ -1335,6 +1336,7 @@ export const he = {
   stage1: heStage1,
   stage2: heStage2,
   stage3: heStage3,
+  stage4: heStage4,
   landing: heLanding,
   feedback: heFeedback,
   import: heImport,

@@ -21,6 +21,8 @@ export type ItemTasks = {
   canEdit: boolean;
   /** The item's owner: the only one who can restrict a project to chosen participants. */
   isOwner?: boolean;
+  /** ?assignee= : "me", "none" or a participant id (shared items only). */
+  assigneeFilter?: string | null;
   /** Participants who can be assigned. Assignees are shown only when there is more than one. */
   members: { userId: string; name: string }[];
   /** 18: the item's projects ("כללי" first, always there). */
