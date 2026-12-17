@@ -29,7 +29,7 @@ test("new item is parked, then activated after the scorecard", async ({ page }, 
   const wizard = page.getByRole("dialog", { name: /^בדיקת כדאיות: / });
   for (let i = 0; i < 7; i++) {
     await expect(wizard.getByText(`${i + 1} מתוך 7`, { exact: true })).toBeVisible();
-    await wizard.locator("fieldset button").nth(2).click();
+    await wizard.getByRole("group", { name: "התשובות" }).getByRole("button").nth(2).click();
   }
   await expect(wizard).toBeHidden();
   await openSection(page, "בדיקת כדאיות");

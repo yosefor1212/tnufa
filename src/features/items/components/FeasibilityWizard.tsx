@@ -139,7 +139,7 @@ export function FeasibilityWizard({
               />
             </label>
           </div>
-          <div className="grid gap-2">
+          <div role="group" aria-label={s.barsLabel} className="grid gap-2">
             {q.answers.map((text, i) => (
               <button
                 key={text}
