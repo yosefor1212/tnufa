@@ -15,6 +15,8 @@ import {
   type Table,
 } from "../parse";
 import { ImportRows } from "./ImportRows";
+import { ImportText } from "./ImportText";
+import { textToDrafts } from "../text";
 
 const t = he.import;
 
@@ -81,6 +83,17 @@ export function ImportView({ items }: { items: { id: string; name: string }[] })
     }
   };
 
+  const onText = async (text: string) => {
+    setResult(undefined);
+    setDrafts(null);
+    setExcluded(new Set());
+    const found = textToDrafts(text);
+    if (!found.length) return setMessage(he.import.text.empty);
+    setMessage(found.length >= MAX_ROWS ? t.errors.tooMany(MAX_ROWS) : undefined);
+    setExisting(await getTaskTitles(itemId));
+    setDrafts(found);
+  };
+
   const submit = () =>
     startTransition(async () => {
       const r = await importTasks(
@@ -135,6 +148,7 @@ export function ImportView({ items }: { items: { id: string; name: string }[] })
               {t.fileHint}
             </p>
           </div>
+          <ImportText disabled={!items.length} onRead={onText} />
           <div>
             <label className="flex min-h-11 items-center gap-2">
               <input

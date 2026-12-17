@@ -170,7 +170,7 @@ export const heTours = {
       steps: [
         {
           title: "ייבוא משימות",
-          body: "מכניסים משימות מקובץ Excel, CSV או JSON, בלי להקליד אחת אחת.",
+          body: "מכניסים משימות מקובץ Excel, CSV או JSON, או מטקסט שהדבקת (גם משיחה עם ChatGPT) או הקלטת בקול.",
         },
         {
           title: "לאיזה פריט",

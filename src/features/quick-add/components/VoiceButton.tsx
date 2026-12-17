@@ -38,12 +38,18 @@ export function VoiceButton({
   base,
   onText,
   describedBy,
+  maxLength = 200,
+  separator = " ",
   onStatus,
 }: {
   /** What was in the field when recording started: the speech is added after it. */
   base: string;
   onText: (text: string) => void;
   describedBy?: string;
+  /** Longest text the field takes (default 200: a task title). */
+  maxLength?: number;
+  /** Put between what was there and the speech (default a space; a new line for lists). */
+  separator?: string;
   /** The message under the buttons (listening, done, error): shown by the parent, in a status line. */
   onStatus: (status: string) => void;
 }) {
@@ -69,10 +75,10 @@ export function VoiceButton({
     r.lang = "he-IL";
     r.interimResults = true;
     r.continuous = false;
-    const prefix = base.trim() ? `${base.trim()} ` : "";
+    const prefix = base.trim() ? `${base.trimEnd()}${separator}` : "";
     r.onresult = (e) => {
       const words = Array.from(e.results, (res) => res[0]?.transcript ?? "").join("");
-      onText(`${prefix}${words}`.slice(0, 200));
+      onText(`${prefix}${words}`.slice(0, maxLength));
     };
     r.onerror = (e) =>
       setStatus(

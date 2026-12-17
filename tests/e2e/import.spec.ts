@@ -163,3 +163,37 @@ test("a file without a title column is explained", async ({ page }) => {
   await upload(page, "x.csv", "text/csv", "a,b\n1,2\n", page.getByText(/לא מצאתי עמודה בשם/));
   await expect(page.getByText(/לא מצאתי עמודה בשם/)).toBeVisible();
 });
+
+test("import pasted text (a ChatGPT list): preview first, then approve", async ({ page }, info) => {
+  const name = `ייבוא טקסט ${info.project.name} ${Date.now()}`;
+  await login(page);
+  await createIdea(page, name);
+  const itemUrl = page.url();
+  try {
+    await page.goto("/import");
+    await page.getByLabel("לאיזה פריט להוסיף את המשימות").selectOption({ label: name });
+    const rows = page.getByRole("list", { name: "מה ייכנס" }).getByRole("listitem");
+    const text = [
+      "ChatGPT said:",
+      "הנה תוכנית קצרה:",
+      "1. לרשום דומיין טקסט",
+      "2. לפתוח חשבון עסקי טקסט",
+      "- [x] כבר שאלתי חבר",
+    ].join("\n");
+    await expect(async () => {
+      await page.getByLabel(/^או הדבק טקסט/).fill(text);
+      await page.getByRole("button", { name: "קריאת הטקסט" }).click();
+      await expect(rows.first()).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15_000 });
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText("חדשה");
+    await expect(rows.nth(2)).toContainText("היסטוריה: לא תיובא");
+    await page.getByRole("button", { name: "ייבוא 2 משימות" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "יובאו 2 משימות" })).toBeVisible();
+    await page.goto(itemUrl);
+    await expect(page.getByText("לרשום דומיין טקסט").first()).toBeVisible();
+  } finally {
+    await page.goto(itemUrl);
+    await deleteOpenItem(page);
+  }
+});
