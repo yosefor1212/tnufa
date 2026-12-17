@@ -174,28 +174,31 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
   const dependencies = depError ? [] : (depRows ?? []);
 
   const projectIds = (projectRows ?? []).map((p) => p.id);
-  const [goalsRes, milestonesRes, financeRes, documentsRes, projectMembersRes] = await Promise.all([
-    supabase
-      .from("item_goals")
-      .select("*")
-      .eq("item_id", itemId)
-      .order("position")
-      .order("created_at"),
-    supabase.from("item_milestones").select("*").eq("item_id", itemId),
-    supabase
-      .from("item_finance_entries")
-      .select("*")
-      .eq("item_id", itemId)
-      .order("occurred_on", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(1000),
-    supabase
-      .from("item_documents")
-      .select("*")
-      .eq("item_id", itemId)
-      .order("created_at", { ascending: false }),
-    supabase.from("project_members").select("project_id, user_id").in("project_id", projectIds),
-  ]);
+  const [goalsRes, milestonesRes, financeRes, documentsRes, projectMembersRes, storageRes] =
+    await Promise.all([
+      supabase
+        .from("item_goals")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("position")
+        .order("created_at"),
+      supabase.from("item_milestones").select("*").eq("item_id", itemId),
+      supabase
+        .from("item_finance_entries")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      supabase
+        .from("item_documents")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("created_at", { ascending: false }),
+      supabase.from("project_members").select("project_id, user_id").in("project_id", projectIds),
+      // Before migration 0044 the function is missing: no usage line is shown.
+      supabase.rpc("item_storage", { p_item: itemId }),
+    ]);
 
   const userIds = (memberRows ?? []).map((m) => m.user_id);
   const { data: profiles } = userIds.length
@@ -242,5 +245,9 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     milestones: milestonesRes.error ? [] : (milestonesRes.data ?? []),
     finance: financeRes.error ? [] : (financeRes.data ?? []),
     documents: documentsRes.error ? [] : (documentsRes.data ?? []),
+    storage:
+      storageRes.error || !storageRes.data?.[0]
+        ? null
+        : { used: Number(storageRes.data[0].used), limit: Number(storageRes.data[0].limit) },
   };
 }

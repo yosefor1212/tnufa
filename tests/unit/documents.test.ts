@@ -78,5 +78,6 @@ describe("uploaded files (0043)", () => {
     expect(formatSize(500)).toBe("500 בייט");
     expect(formatSize(2048)).toBe("2 ק״ב");
     expect(formatSize(3 * 1024 * 1024)).toBe("3.0 מ״ב");
+    expect(formatSize(2 * 1024 ** 3)).toBe("2 ג״ב");
   });
 });

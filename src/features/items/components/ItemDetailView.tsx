@@ -145,7 +145,12 @@ export function ItemDetailView({
       </Section>
 
       <Section title={he.stage3.documents.section}>
-        <DocumentsSection itemId={item.id} documents={detail.documents} canEdit={canEdit} />
+        <DocumentsSection
+          itemId={item.id}
+          documents={detail.documents}
+          canEdit={canEdit}
+          storage={detail.storage}
+        />
       </Section>
       {canEdit ? (
         <Section title={he.stage3.finance.section}>

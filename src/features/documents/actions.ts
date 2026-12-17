@@ -103,6 +103,9 @@ export async function prepareUpload(
     });
     if (made.error) return { error: d.errors.storageOff };
   }
+  const space = await supabase.rpc("item_storage", { p_item: itemId });
+  const left = space.data?.[0];
+  if (left && Number(left.used) + file.size > Number(left.limit)) return { error: d.errors.quota };
   const documentId = crypto.randomUUID();
   const path = storagePathFor(itemId, documentId, check.extension);
   const signed = await admin.storage.from(BUCKET).createSignedUploadUrl(path);
@@ -160,6 +163,7 @@ export async function registerUpload(
   });
   if (error) {
     await drop();
+    if (error.message.includes("storage_quota")) return { error: d.errors.quota };
     return {
       error:
         isMissingTable(error) || isMissingColumn(error) ? d.errors.unavailable : d.errors.saveFile,

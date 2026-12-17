@@ -115,3 +115,65 @@ describe("uploaded files in the documents folder (0043)", () => {
     await expect(addFile(viewer, `${item}/v.pdf`, 10)).rejects.toThrow();
   });
 });
+
+describe("file space by plan (0044)", () => {
+  const newOwner = async (email: string, plan?: string) => {
+    const u = await createUser(db, email);
+    if (plan) await db.query("update profiles set plan = $2 where id = $1", [u, plan]);
+    const id = (
+      await asUser(db, u, () =>
+        db.query(
+          "insert into items (owner_id, name, type) values ($1, 'מקום', 'idea') returning id",
+          [u],
+        ),
+      )
+    ).rows[0].id as string;
+    return { u, id };
+  };
+  const put = (u: string, id: string, n: number, bytes: number) =>
+    asUser(db, u, () =>
+      db.query(
+        `insert into item_documents (item_id, title, storage_path, file_name, size_bytes)
+         values ($1, 'f', $2, 'a.pdf', $3)`,
+        [id, `${id}/${n}.pdf`, bytes],
+      ),
+    );
+  const MB = 1024 * 1024;
+
+  it("gives the free plan 50 MB, counted over all the owner's items", async () => {
+    const { u, id } = await newOwner("space-free@example.com");
+    for (let i = 0; i < 5; i += 1) await put(u, id, i, 10 * MB);
+    await expect(put(u, id, 9, 1)).rejects.toThrow(/storage_quota/);
+    const second = (
+      await asUser(db, u, () =>
+        db.query(
+          "insert into items (owner_id, name, type) values ($1, 'עוד', 'idea') returning id",
+          [u],
+        ),
+      )
+    ).rows[0].id;
+    await expect(put(u, second, 1, 1)).rejects.toThrow(/storage_quota/);
+  });
+
+  it("gives a paid plan 2 GB, and a participant sees the owner's space", async () => {
+    const { u, id } = await newOwner("space-pro@example.com", "pro");
+    for (let i = 0; i < 6; i += 1) await put(u, id, i, 10 * MB);
+    const mine = await asUser(db, u, () =>
+      db.query('select used, "limit" from item_storage($1)', [id]),
+    );
+    expect(Number(mine.rows[0].used)).toBe(60 * MB);
+    expect(Number(mine.rows[0].limit)).toBe(2 * 1024 * MB);
+    const stranger = await createUser(db, "space-stranger@example.com");
+    const none = await asUser(db, stranger, () => db.query("select * from item_storage($1)", [id]));
+    expect(none.rowCount).toBe(0);
+  });
+
+  it("frees space when a file is deleted", async () => {
+    const { u, id } = await newOwner("space-free2@example.com");
+    for (let i = 0; i < 5; i += 1) await put(u, id, i, 10 * MB);
+    await asUser(db, u, () =>
+      db.query("delete from item_documents where storage_path = $1", [`${id}/0.pdf`]),
+    );
+    await expect(put(u, id, 7, 10 * MB)).resolves.toBeDefined();
+  });
+});

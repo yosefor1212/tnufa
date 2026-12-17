@@ -519,6 +519,7 @@ export type Database = {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
       ensure_general_item: { Args: Record<string, never>; Returns: string | null };
       consume_ai_request: { Args: Record<string, never>; Returns: number };
+      item_storage: { Args: { p_item: string }; Returns: { used: number; limit: number }[] };
       edit_task_checklist: {
         Args: {
           p_task: string;

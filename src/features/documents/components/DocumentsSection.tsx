@@ -16,10 +16,12 @@ export function DocumentsSection({
   itemId,
   documents,
   canEdit,
+  storage,
 }: {
   itemId: string;
   documents: ItemDocumentRow[];
   canEdit: boolean;
+  storage: { used: number; limit: number } | null;
 }) {
   const [adding, setAdding] = useState<"link" | "file" | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -68,6 +70,11 @@ export function DocumentsSection({
   return (
     <div className="space-y-3">
       <p className="text-muted text-sm">{d.hint}</p>
+      {storage ? (
+        <p className="text-muted text-sm" role="status">
+          {d.storageLine(formatSize(storage.used), formatSize(storage.limit))}
+        </p>
+      ) : null}
       {documents.length ? (
         <ul aria-label={d.section}>
           {documents.map((doc) => (

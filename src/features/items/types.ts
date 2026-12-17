@@ -77,6 +77,8 @@ export type ItemDetail = {
   finance: ItemFinanceRow[];
   /** Stage 3 part 4: documents the user may see (empty before migration 0039). */
   documents: ItemDocumentRow[];
+  /** Migration 0044: the owner's file space, used and total in bytes (null before it). */
+  storage: { used: number; limit: number } | null;
 };
 
 export type ParkingInfo = {

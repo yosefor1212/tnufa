@@ -80,5 +80,6 @@ export function isOwnPath(path: string, itemId: string): boolean {
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} בייט`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} ק״ב`;
+  if (bytes >= 1024 ** 3) return `${Math.round((bytes / 1024 ** 3) * 10) / 10} ג״ב`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} מ״ב`;
 }
