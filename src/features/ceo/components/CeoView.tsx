@@ -22,16 +22,11 @@ function NumberCard({
     <li>
       <Link
         href={href}
-        aria-label={c.numberLabel(label, value)}
         aria-current={active ? "true" : undefined}
-        className={`border-line hover:bg-surface focus-visible:outline-brand-700 flex min-h-11 flex-col rounded-3xl border bg-white p-4 focus-visible:outline-2 ${active ? "border-ink border-2" : ""}`}
+        className={`border-line hover:bg-surface focus-visible:outline-brand-700 flex min-h-11 flex-col-reverse justify-end rounded-3xl border bg-white p-4 focus-visible:outline-2 ${active ? "border-ink border-2" : ""}`}
       >
-        <span className="text-ink text-3xl font-bold" aria-hidden="true">
-          {value}
-        </span>
-        <span className="text-muted text-sm" aria-hidden="true">
-          {label}
-        </span>
+        <span className="text-muted text-sm">{label}</span>
+        <span className="text-ink text-3xl font-bold">{value}</span>
       </Link>
     </li>
   );

@@ -86,6 +86,7 @@ test.describe("signed in", () => {
         "/ranking",
         "/ceo",
         "/planner",
+        "/assistant",
         "/items/order",
         "/import",
         "/review",

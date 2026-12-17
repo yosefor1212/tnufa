@@ -373,6 +373,9 @@ export type ItemDocumentRow = {
   created_at: Timestamp;
 };
 
+/** Migration 0040: AI assistant requests used in a month (Israel time, "YYYY-MM"). */
+export type AiUsageRow = { user_id: string; month: string; used: number };
+
 export type MilestoneKind =
   "spec" | "setup" | "launch" | "first_customer" | "profitability" | "expansion";
 
@@ -454,6 +457,7 @@ export type Database = {
       item_goals: Table<ItemGoalRow, "item_id" | "title">;
       item_milestones: Table<ItemMilestoneRow, "item_id" | "kind">;
       item_documents: Table<ItemDocumentRow, "item_id" | "title" | "url">;
+      ai_usage: Table<AiUsageRow, "user_id" | "month">;
       item_finance_entries: Table<
         ItemFinanceRow,
         "item_id" | "kind" | "amount_agorot" | "occurred_on"
@@ -487,6 +491,7 @@ export type Database = {
     Functions: {
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
       ensure_general_item: { Args: Record<string, never>; Returns: string | null };
+      consume_ai_request: { Args: Record<string, never>; Returns: number };
       edit_task_checklist: {
         Args: {
           p_task: string;

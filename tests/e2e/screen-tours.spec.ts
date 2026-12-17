@@ -18,6 +18,7 @@ const SCREENS = [
   "/ranking",
   "/ceo",
   "/planner",
+  "/assistant",
   "/items/order",
   "/import",
   "/settings",

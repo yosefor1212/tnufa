@@ -65,6 +65,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   planner/          תכנון שבועי וחודשי (שלב 2 חלק 5, /planner, בלי migration): logic.ts טהור (buildPlanPeriod), queries.ts, PlannerView, PlaceTask (שיבוץ משימה בלי יום דרך moveTask של היומן)
   reports/ (שלב 3): ?member= הדוח האישי של משתתף בפריט משותף (memberId ב־ReportParams, focusedMember ב־ReportData)
   reports/compare.ts  השוואה לתקופה הקודמת (change, comparePeriods) בכל דוח: PeriodComparisonCard
+  assistant/        שלב 3 חלק 6 (migration 0040, /assistant): עוזר AI שמציע בלבד ויוצר רק באישור (actions.ts: askAssistant, approveProposals). הליבה ב־lib/ai: proposals.ts (קריאת תשובה, טהור), anthropic.ts (קריאה למודל, ANTHROPIC_API_KEY), quota.ts (מכסה)
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם
   documents/        שלב 3 חלק 4 (migration 0039): תיקיית מסמכים לפריט, קישורים עם "מי רואה" (DocumentsSection בלשונית "פרטים ומטרה"), logic.ts (parseDocumentUrl)
   finance/          שלב 3 חלק 2 (migration 0038): הכנסות והוצאות לפריט (FinanceSection בלשונית "פרטים ומטרה", רק לעורכים), logic.ts טהור (parseAmount באגורות, summarize, byMonth). טקסטים ב־he-stage3.ts

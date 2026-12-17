@@ -73,7 +73,6 @@ export const heStage2 = {
     waiting: "ממתינות",
     blocked: "מחכות למשימה אחרת",
     doneWeek: "הושלמו ב־7 ימים",
-    numberLabel: (name: string, n: number) => `${name}: ${n}`,
     businessesTitle: "פריט אחרי פריט",
     businessesEmpty: "אין עדיין פריטים פעילים. צור רעיון או עסק כדי להתחיל.",
     emptyAction: "לפריטים",

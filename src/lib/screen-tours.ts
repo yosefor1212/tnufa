@@ -16,6 +16,7 @@ export const SCREEN_ANCHORS = {
   review: ["page-header", "review-week", "review-top3"],
   ceo: ["page-header", "ceo-numbers", "ceo-businesses"],
   planner: ["page-header", "planner-period", "planner-days"],
+  assistant: ["page-header", "assistant-text", "assistant-proposals"],
   ranking: ["page-header", "ranking-list", "ranking-list"],
   order: ["page-header", "order-list", "order-list"],
   import: ["page-header", "import-item", "import-file"],
