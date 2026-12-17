@@ -329,6 +329,36 @@ export type TaskRow = {
   created_at: Timestamp;
 };
 
+/** Migration 0035: an extra goal of an item (the item's own goal fields stay the main goal). */
+export type ItemGoalRow = {
+  id: string;
+  item_id: string;
+  project_id: string | null;
+  title: string;
+  target: number | null;
+  current: number;
+  unit: string | null;
+  due_on: string | null;
+  note: string | null;
+  position: number;
+  reached_at: Timestamp | null;
+  created_by: string | null;
+  created_at: Timestamp;
+};
+
+export type MilestoneKind =
+  "spec" | "setup" | "launch" | "first_customer" | "profitability" | "expansion";
+
+/** Migration 0035: one row per reached or planned milestone of an item. */
+export type ItemMilestoneRow = {
+  item_id: string;
+  kind: MilestoneKind;
+  due_on: string | null;
+  done_on: string | null;
+  updated_by: string | null;
+  updated_at: Timestamp;
+};
+
 /** Migration 0034: "task_id waits for depends_on_id" (same item, no cycles). */
 export type TaskDependencyRow = {
   task_id: string;
@@ -392,6 +422,8 @@ export type Database = {
       item_members: Table<ItemMemberRow, "item_id" | "user_id" | "role">;
       invitations: Table<InvitationRow, "item_id" | "email" | "role">;
       tasks: Table<TaskRow, "item_id" | "title">;
+      item_goals: Table<ItemGoalRow, "item_id" | "title">;
+      item_milestones: Table<ItemMilestoneRow, "item_id" | "kind">;
       task_dependencies: Table<TaskDependencyRow, "task_id" | "depends_on_id">;
       projects: Table<ProjectRow, "item_id" | "name">;
       today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;

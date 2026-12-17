@@ -14,6 +14,7 @@ import { HEADER_LINK, ItemHeader, ItemReportLink } from "./ItemHeader";
 import { scorecard } from "../scorecard";
 import { FocusControl } from "./FocusControl";
 import { GoalSection } from "./GoalSection";
+import { ExtraGoals, Milestones, milestoneViews } from "@/features/goals";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
 import { ItemOwnerActions } from "./ItemOwnerActions";
@@ -124,6 +125,17 @@ export function ItemDetailView({
           timeZone={detail.profile.timezone}
         />
       </Section>
+      <Section title={he.stage2.goals.section}>
+        <ExtraGoals itemId={item.id} goals={detail.extraGoals} canEdit={canEdit} />
+      </Section>
+      <Section title={he.stage2.milestones.section}>
+        <Milestones
+          itemId={item.id}
+          views={milestoneViews(detail.milestones, todayIn(detail.profile.timezone))}
+          canEdit={canEdit}
+        />
+      </Section>
+
       <Section title={he.items.detailsSection}>
         <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />
       </Section>

@@ -150,11 +150,10 @@ export function TaskStatePanel({
                     type="checkbox"
                     className="size-5"
                     checked={picked.includes(t.id)}
-                    onChange={(e) =>
-                      setPicked((p) =>
-                        e.currentTarget.checked ? [...p, t.id] : p.filter((x) => x !== t.id),
-                      )
-                    }
+                    onChange={(e) => {
+                      const on = e.currentTarget.checked;
+                      setPicked((p) => (on ? [...p, t.id] : p.filter((x) => x !== t.id)));
+                    }}
                   />
                   <span className="break-words">{t.title}</span>
                 </label>

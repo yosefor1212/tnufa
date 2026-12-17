@@ -173,6 +173,16 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     : { data: [], error: null };
   const dependencies = depError ? [] : (depRows ?? []);
 
+  const [goalsRes, milestonesRes] = await Promise.all([
+    supabase
+      .from("item_goals")
+      .select("*")
+      .eq("item_id", itemId)
+      .order("position")
+      .order("created_at"),
+    supabase.from("item_milestones").select("*").eq("item_id", itemId),
+  ]);
+
   const userIds = (memberRows ?? []).map((m) => m.user_id);
   const { data: profiles } = userIds.length
     ? await supabase.from("profiles").select("id, display_name, email").in("id", userIds)
@@ -213,5 +223,7 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     inFocus: isInFocus(item, todayIn(profile.timezone)),
     projects: projectRows ?? [],
     dependencies,
+    extraGoals: goalsRes.error ? [] : (goalsRes.data ?? []),
+    milestones: milestonesRes.error ? [] : (milestonesRes.data ?? []),
   };
 }

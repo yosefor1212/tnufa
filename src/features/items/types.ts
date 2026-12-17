@@ -3,6 +3,8 @@ import type { GoalStatus } from "./goals";
 import type { ParkingStatus } from "./parking";
 import type {
   ItemEventRow,
+  ItemGoalRow,
+  ItemMilestoneRow,
   ItemRow,
   ItemStage,
   ItemType,
@@ -64,6 +66,9 @@ export type ItemDetail = {
   projects: ProjectRow[];
   /** Stage 2: task dependencies (empty before migration 0034). */
   dependencies: { task_id: string; depends_on_id: string }[];
+  /** Stage 2 part 2: extra goals and milestones (empty before migration 0035). */
+  extraGoals: ItemGoalRow[];
+  milestones: ItemMilestoneRow[];
 };
 
 export type ParkingInfo = {
