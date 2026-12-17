@@ -97,6 +97,22 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
     owner.getByRole("listitem").getByText("בודק ב הצטרף/ה לפריט (עורך/ת)"),
   ).toBeVisible();
 
+  // stage 4: an area of responsibility, visible to the participant (needs migration 0045)
+  await openTab(owner, "שיתוף");
+  await owner.getByRole("textbox", { name: "תחום אחריות של בודק ב" }).fill("שיווק");
+  await owner.getByRole("button", { name: "שמור: תחום אחריות של בודק ב" }).click();
+  const saved = owner.getByText("תחום האחריות נשמר");
+  const notReady = owner.getByText("תחומי אחריות עוד לא הופעלו");
+  await expect(saved.or(notReady)).toBeVisible();
+  if (await saved.isVisible()) {
+    await guest.reload();
+    await openTab(guest, "שיתוף");
+    await expect(guest.getByText("אחראי על: שיווק")).toBeVisible();
+    await guest.goto(itemUrl);
+    await openTab(guest, "משימות");
+  }
+  await owner.goto(itemUrl);
+
   // stage 3: the personal report of one participant shows only what they completed
   await owner.goto(`/reports?mode=item&item=${itemId}&period=day`);
   await owner.getByRole("link", { name: "הדוח האישי של בודק ב" }).click();

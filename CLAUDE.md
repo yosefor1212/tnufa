@@ -46,7 +46,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     עריכה (17ב): לחיצה על השורה (TaskRowButton) פותחת TaskEditDialog, בדף הפריט ובהיום. "דחייה למחר": postpone.ts
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
                     "סדר לי את היום": /today/plan (DayPlanner, plan-queries.ts, plan-actions.ts), הכללים ב־lib/planning/day.ts
-  members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts)
+  members/          משתתפים והזמנות: MembersSection, דף /invite/[token], מייל הזמנה (email.ts). תחום אחריות למשתתף (migration 0045, setResponsibility). סינון משימות לפי אחראי: tasks/assignee-filter.ts (?assignee=)
   quick-add/        כפתור "הוספה מהירה" (צף בנייד, בתפריט במחשב): רעיון או משימה. טקסט חופשי (12א): "מחר ב־17:00 ... דחוף"
                     נקרא ב־lib/planning/parse-text.ts (טהור, בלי AI), תצוגה מקדימה ב־FreeTextPreview, השרת ממלא רק שדות ריקים
                     שיתוף מאפליקציות (15ב): share_target ב־manifest → /share (ShareView, parseShared ב־share.ts, saveShared).

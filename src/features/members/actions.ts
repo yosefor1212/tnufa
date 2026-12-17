@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/features/auth";
 import { getMyBilling } from "@/features/billing";
 import { canAddMember } from "@/lib/permissions";
+import { isMissingColumn } from "@/lib/supabase/missing-column";
 import { sendInviteEmail } from "./email";
 import { inviteLink } from "./links";
 import type { MembersActionResult } from "./types";
@@ -128,6 +129,33 @@ export async function changeRole(
   if (error || !data?.length) return { error: he.members.errors.noPermission };
   refresh(itemId);
   return undefined;
+}
+
+/** Owner sets a participant's area of responsibility (up to 60 characters; empty clears it). */
+export async function setResponsibility(
+  itemId: string,
+  userId: string,
+  text: string,
+): Promise<MembersActionResult> {
+  const value = text.replace(/\s+/g, " ").trim();
+  if (value.length > 60) return { error: he.members.responsibilityTooLong };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("item_members")
+    .update({ responsibility: value || null })
+    .eq("item_id", itemId)
+    .eq("user_id", userId)
+    .neq("role", "owner")
+    .select("user_id");
+  if (error || !data?.length) {
+    return {
+      error: isMissingColumn(error)
+        ? he.members.responsibilityNotReady
+        : he.members.errors.noPermission,
+    };
+  }
+  refresh(itemId);
+  return { success: he.members.responsibilitySaved };
 }
 
 export async function removeMember(itemId: string, userId: string): Promise<MembersActionResult> {

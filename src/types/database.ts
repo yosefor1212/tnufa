@@ -264,6 +264,8 @@ export type ItemMemberRow = {
   user_id: string;
   role: MemberRole;
   added_at: Timestamp;
+  /** Area of responsibility (migration 0045), up to 60 characters. */
+  responsibility: string | null;
 };
 
 export type InvitationRow = {

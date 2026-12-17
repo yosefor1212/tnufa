@@ -207,11 +207,19 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
   const nameOf = new Map((profiles ?? []).map((p) => [p.id, p.display_name || p.email]));
   const emailOf = new Map((profiles ?? []).map((p) => [p.id, p.email]));
 
+  // Before migration 0045 the column is missing: the query errors and nobody has an area.
+  const { data: areaRows } = await supabase
+    .from("item_members")
+    .select("user_id, responsibility")
+    .eq("item_id", itemId);
+  const areaOf = new Map((areaRows ?? []).map((r) => [r.user_id, r.responsibility ?? ""]));
+
   const members: MemberInfo[] = (memberRows ?? []).map((m) => ({
     userId: m.user_id,
     role: m.role,
     displayName: nameOf.get(m.user_id) ?? "",
     email: emailOf.get(m.user_id) ?? "",
+    responsibility: areaOf.get(m.user_id) ?? "",
   }));
   const role = members.find((m) => m.userId === profile.id)?.role ?? "viewer";
   const taskTitles = Object.fromEntries((tasks ?? []).map((t) => [t.id, t.title]));

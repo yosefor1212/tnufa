@@ -43,7 +43,14 @@ export type ItemFilters = {
   tag: string | null;
 };
 
-export type MemberInfo = { userId: string; role: MemberRole; displayName: string; email: string };
+export type MemberInfo = {
+  userId: string;
+  role: MemberRole;
+  displayName: string;
+  email: string;
+  /** Area of responsibility (migration 0045); empty before it runs. */
+  responsibility: string;
+};
 
 export type ItemDetail = {
   item: ItemRow;

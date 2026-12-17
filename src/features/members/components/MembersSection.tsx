@@ -8,7 +8,13 @@ import { LeaveItemButton } from "./LeaveItemButton";
 import { MemberControls } from "./MemberControls";
 import { PendingInviteRow } from "./PendingInviteRow";
 
-type Member = { userId: string; role: MemberRole; displayName: string; email: string };
+type Member = {
+  userId: string;
+  role: MemberRole;
+  displayName: string;
+  email: string;
+  responsibility: string;
+};
 
 /** Participants of an item. The owner manages them; others can leave. */
 export async function MembersSection({
@@ -46,6 +52,9 @@ export async function MembersSection({
                 <p className="text-muted text-sm break-all" dir="ltr">
                   {p.email}
                 </p>
+                {p.responsibility && !(manage && p.role !== "owner") ? (
+                  <p className="text-sm">{m.responsibilityLine(p.responsibility)}</p>
+                ) : null}
               </div>
               {manage && p.role !== "owner" ? (
                 <MemberControls
@@ -53,6 +62,7 @@ export async function MembersSection({
                   userId={p.userId}
                   name={p.displayName}
                   role={p.role}
+                  responsibility={p.responsibility}
                 />
               ) : (
                 <span className="bg-surface rounded-full px-3 py-1 text-sm">{m.roles[p.role]}</span>

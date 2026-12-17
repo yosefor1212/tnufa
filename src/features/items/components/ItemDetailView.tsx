@@ -102,9 +102,9 @@ export function ItemDetailView({
           members: members.map((m) => ({
             userId: m.userId,
             name:
-              m.userId === detail.currentUserId
+              (m.userId === detail.currentUserId
                 ? `${m.displayName} ${he.members.you}`
-                : m.displayName,
+                : m.displayName) + (m.responsibility ? ` · ${m.responsibility}` : ""),
           })),
         }}
       />
