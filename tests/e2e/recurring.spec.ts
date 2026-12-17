@@ -27,7 +27,7 @@ test("a daily task repeats; only-this edits stay with one occurrence", async ({ 
   await page.getByRole("combobox", { name: "חזרה" }).selectOption({ label: "שבועי" });
   await page.getByRole("button", { name: "הוספה", exact: true }).click();
   await expect(page.getByRole("group", { name: "באילו ימים" })).toHaveAccessibleDescription(
-    "בחרו לפחות יום אחד בשבוע.",
+    "בחר לפחות יום אחד בשבוע.",
   );
   await expect(page.getByRole("textbox", { name: "הוספת משימה" })).toHaveValue(title);
 

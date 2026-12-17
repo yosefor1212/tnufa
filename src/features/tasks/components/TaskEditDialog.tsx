@@ -251,7 +251,7 @@ function TaskEditForm({
         )}
       </div>
       {/* 18: always visible at the bottom of the sheet, whatever is scrolled */}
-      <div className="border-line sticky bottom-0 z-10 -mx-4 -mb-3 flex flex-wrap gap-2 border-t bg-white px-4 py-3">
+      <div className="border-line sticky -bottom-3 z-10 -mx-4 -mb-3 flex flex-wrap gap-2 border-t bg-white px-4 py-3">
         <Button type="submit" form={`task-edit-${task.id}`} disabled={pending}>
           {he.common.save}
         </Button>

@@ -25,7 +25,23 @@ const SCREENS = [
 /** 17ט: the card sits right next to the highlighted element (an arrow between them), on screen. */
 async function expectCardBesideElement(page: Page, where: string) {
   const card = page.getByTestId("tour").getByRole("dialog");
+  let last = "";
   await expect(async () => {
+    try {
+      await check();
+    } catch (e) {
+      last = String((e as Error).message)
+        .split("\n")
+        .slice(0, 4)
+        .join(" ");
+      throw e;
+    }
+  })
+    .toPass({ timeout: 3000 })
+    .catch(async (err: Error) => {
+      throw new Error(`${err.message} last=${last}`);
+    });
+  async function check() {
     const side = await card.getAttribute("data-side");
     const c = (await card.boundingBox())!;
     const view = page.viewportSize()!;
@@ -34,7 +50,7 @@ async function expectCardBesideElement(page: Page, where: string) {
     expect(c.y).toBeGreaterThanOrEqual(0);
     expect(c.y + c.height).toBeLessThanOrEqual(view.height + 1);
     if (side === "none") return; // too tall to sit beside: at the bottom of the screen
-    await expect(card.getByTestId("tour-arrow")).toBeVisible();
+    await expect(card.getByTestId("tour-arrow")).toBeVisible({ timeout: 500 });
     const e = (await page.getByTestId("tour-highlight").boundingBox())!;
     // the highlight is 6px + a 4px ring around the element; the card is 20px from the element
     const gap =
@@ -48,18 +64,7 @@ async function expectCardBesideElement(page: Page, where: string) {
     const info = `${where}: card ${side} the element, gap ${gap} (card ${JSON.stringify(c)}, element ${JSON.stringify(e)})`;
     expect(gap, info).toBeGreaterThanOrEqual(0);
     expect(gap, info).toBeLessThanOrEqual(20);
-  })
-    .toPass({ timeout: 3000 })
-    .catch(async (err: Error) => {
-      throw new Error(
-        `${err.message}\n${await card.getAttribute("data-side")} card=${JSON.stringify(await card.boundingBox())} el=${JSON.stringify(
-          await page
-            .getByTestId("tour-highlight")
-            .boundingBox()
-            .catch(() => null),
-        )} anchor=${await page.getByTestId("tour").getAttribute("data-anchor")}`,
-      );
-    });
+  }
 }
 
 /** The tour entry: the small "?" next to the title (compact), or inside the title's explanation popover. */

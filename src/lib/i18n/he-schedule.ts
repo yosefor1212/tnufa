@@ -14,7 +14,7 @@ export const heSchedule = {
   layoutLabel: "סוג תצוגה",
   allDay: "בלי שעה",
   unplanned: "משימות בלי יום",
-  unplannedHint: 'גררו משימה ליום ולשעה, או השתמשו בכפתור "העברה".',
+  unplannedHint: 'גרור משימה ליום ולשעה, או השתמש בכפתור "העברה".',
   unplannedEmpty: "כל המשימות הפתוחות כבר משובצות.",
   emptyDay: 'יום פנוי. אפשר להוסיף משימה ב"הוספה מהירה".',
   planDay: "סדר לי את היום",
@@ -33,7 +33,7 @@ export const heSchedule = {
   dayHeading: (weekday: string, date: string) => `${weekday} ${date}`,
   taskAt: (task: string, time: string, item: string) => `${task}, ${time}, ${item}`,
   errors: {
-    date: "בחרו יום.",
+    date: "בחר יום.",
     time: "השעה לא ברורה.",
   },
 };

@@ -3,14 +3,14 @@ import { timesText } from "./plural";
 export const heHabits = {
   title: "הרגלים",
   nav: "הרגלים",
-  subtitle: "משימות חוזרות שסימנתם כהרגל: כמה פעמים ברצף עמדתם בהן, ומפה של השנה האחרונה.",
+  subtitle: "משימות חוזרות שסימנת כהרגל: כמה פעמים ברצף עמדת בהן, ומפה של השנה האחרונה.",
   link: "הרגלים",
   /** The checkbox in the "repeat" fields. */
   flag: "הרגל: לעקוב אחרי רצף",
   flagHint: "יופיע במסך הרגלים עם רצף ומפת שנה.",
   badge: "הרגל",
   empty: "עוד אין הרגלים.",
-  emptyBody: "הרגל הוא משהו שחוזר כל יום או כמה פעמים בשבוע. תנו לו שם, ונספור בשבילך את הרצף.",
+  emptyBody: "הרגל הוא משהו שחוזר כל יום או כמה פעמים בשבוע. תן לו שם, ונספור בשבילך את הרצף.",
   streak: (n: number) => `${timesText(n)} ברצף`,
   streakWeeks: (n: number) => (n === 1 ? "שבוע אחד ברצף" : `${n} שבועות ברצף`),
   /** 17ז: progress in the current period, next to the dots. */
@@ -31,7 +31,7 @@ export const heHabits = {
   perWeekLabel: "כמה פעמים בשבוע",
   less1: (label: string) => `פחות: ${label}`,
   more1: (label: string) => `יותר: ${label}`,
-  perWeekHint: "הרצף נספר בשבועות: שבוע שבו הגעתם ליעד.",
+  perWeekHint: "הרצף נספר בשבועות: שבוע שבו הגעת ליעד.",
   todayTitle: "ההרגלים של היום",
   allHabits: "לכל ההרגלים",
   streakLabel: "רצף נוכחי",
@@ -52,7 +52,7 @@ export const heHabits = {
   namePlaceholder: "למשל: הליכה של 20 דקות",
   itemLabel: "פריט (לא חובה)",
   generalOption: "כללי",
-  chooseItem: "בחרו פריט להרגל",
+  chooseItem: "בחר פריט להרגל",
   create: "יצירת ההרגל",
   created: "ההרגל נוסף",
 } as const;

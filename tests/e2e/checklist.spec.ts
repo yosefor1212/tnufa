@@ -22,7 +22,7 @@ test("a task's checklist: add, tick, count, remove", async ({ page }, info) => {
   const add = row.getByRole("button", { name: `הוספה: תת־משימה ב"${title}"` });
   // Empty: explained, nothing saved.
   await add.click();
-  await expect(row.getByRole("alert")).toContainText("כתבו את התת־משימה");
+  await expect(row.getByRole("alert")).toContainText("כתוב את התת־משימה");
   await field.fill("לכתוב טקסט");
   await add.click();
   await expect(row.getByRole("checkbox", { name: "לכתוב טקסט" })).toBeVisible();
