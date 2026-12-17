@@ -17,6 +17,7 @@ import { GoalSection } from "./GoalSection";
 import { ExtraGoals, Milestones } from "@/features/goals";
 import { FinanceSection } from "@/features/finance";
 import { DocumentsSection } from "@/features/documents";
+import { FoldedSection } from "./FoldedSection";
 import { milestoneViews } from "@/lib/planning";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
@@ -133,33 +134,43 @@ export function ItemDetailView({
           timeZone={detail.profile.timezone}
         />
       </Section>
-      <Section title={he.stage2.goals.section}>
+      <FoldedSection title={he.stage2.goals.section} count={detail.extraGoals.length || undefined}>
         <ExtraGoals itemId={item.id} goals={detail.extraGoals} canEdit={canEdit} />
-      </Section>
-      <Section title={he.stage2.milestones.section}>
+      </FoldedSection>
+      <FoldedSection
+        title={he.stage2.milestones.section}
+        count={
+          detail.milestones.some((m) => m.done_on)
+            ? `${detail.milestones.filter((m) => m.done_on).length}/6`
+            : undefined
+        }
+      >
         <Milestones
           itemId={item.id}
           views={milestoneViews(detail.milestones, todayIn(detail.profile.timezone))}
           canEdit={canEdit}
         />
-      </Section>
+      </FoldedSection>
 
-      <Section title={he.stage3.documents.section}>
+      <FoldedSection
+        title={he.stage3.documents.section}
+        count={detail.documents.length || undefined}
+      >
         <DocumentsSection
           itemId={item.id}
           documents={detail.documents}
           canEdit={canEdit}
           storage={detail.storage}
         />
-      </Section>
+      </FoldedSection>
       {canEdit ? (
-        <Section title={he.stage3.finance.section}>
+        <FoldedSection title={he.stage3.finance.section} count={detail.finance.length || undefined}>
           <FinanceSection
             itemId={item.id}
             entries={detail.finance}
             today={todayIn(detail.profile.timezone)}
           />
-        </Section>
+        </FoldedSection>
       ) : null}
 
       <Section title={he.items.detailsSection}>

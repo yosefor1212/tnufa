@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openTab, openFold } from "./helpers";
 
 /* Stage 3 part 4: the item's documents folder (links, with who may see each). */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -10,6 +10,7 @@ test("an item keeps links to documents", async ({ page }, info) => {
   await createIdea(page, name);
   const itemUrl = page.url();
   await openTab(page, "פרטים ומטרה");
+  await openFold(page, "מסמכים");
 
   await expect(async () => {
     await page.getByRole("button", { name: "הוספת מסמך" }).click();
@@ -41,6 +42,7 @@ test("uploading a file: refuses a risky type and a huge file before anything is 
   await login(page);
   await createIdea(page, name);
   await openTab(page, "פרטים ומטרה");
+  await openFold(page, "מסמכים");
   await expect(async () => {
     await page.getByRole("button", { name: "העלאת קובץ" }).click();
     await expect(page.getByLabel("הקובץ (עד 10 מ״ב)")).toBeVisible({ timeout: 2000 });

@@ -64,6 +64,13 @@ export async function openTab(page: Page, name: string) {
   await expect(tab).toHaveAttribute("aria-selected", "true");
 }
 
+/** Opens a folded part of the details tab ("מסמכים", "כספים", "מטרות נוספות", "אבני דרך"). */
+export async function openFold(page: Page, title: string) {
+  const button = page.getByRole("button", { name: new RegExp(`^${title}( · .+)?$`) });
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+}
+
 /** Deletes the item whose page is open (owner only). */
 export async function deleteOpenItem(page: Page) {
   await openTab(page, "פרטים ומטרה");

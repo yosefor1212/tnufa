@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, hasAccount, login, openTab } from "./helpers";
+import { createIdea, hasAccount, login, openTab, openFold } from "./helpers";
 
 /* Stage 2 part 2: extra goals and milestones on the item page. Needs migration 0035. */
 test.skip(!hasAccount, "set E2E_EMAIL / E2E_PASSWORD to run against Supabase");
@@ -9,6 +9,8 @@ test("an item gets a second goal and its milestones are ticked off", async ({ pa
   await login(page);
   await createIdea(page, `יעדים ${stamp}`);
   await openTab(page, "פרטים ומטרה");
+  await openFold(page, "מטרות נוספות");
+  await openFold(page, "אבני דרך");
 
   // A second goal with a numeric target, then progress.
   await page.getByRole("button", { name: "הוסף מטרה" }).click();
@@ -29,6 +31,8 @@ test("an item gets a second goal and its milestones are ticked off", async ({ pa
   await expect(miles.getByText(/הושגה ב־/)).toBeVisible();
   await page.reload();
   await openTab(page, "פרטים ומטרה");
+  await openFold(page, "אבני דרך");
+  await openFold(page, "מטרות נוספות");
   await expect(
     page.getByRole("list", { name: "אבני דרך" }).getByRole("checkbox", { name: "אפיון" }),
   ).toBeChecked();

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openTab, openFold } from "./helpers";
 
 /*
  * Stage 3: a real file upload and download. Needs real Supabase Storage and SUPABASE_SECRET_KEY on the
@@ -15,6 +15,7 @@ test("upload a file, download the same bytes, delete it", async ({ page }, info)
   await createIdea(page, name);
   try {
     await openTab(page, "פרטים ומטרה");
+    await openFold(page, "מסמכים");
     await expect(async () => {
       await page.getByRole("button", { name: "העלאת קובץ" }).click();
       await expect(page.getByLabel("הקובץ (עד 10 מ״ב)")).toBeVisible({ timeout: 2000 });

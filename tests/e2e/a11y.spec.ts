@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { createIdea, deleteOpenItem, hasAccount, login, openTab } from "./helpers";
+import { createIdea, deleteOpenItem, hasAccount, login, openTab, openFold } from "./helpers";
 
 /*
  * Stage 8g: automatic accessibility check (axe) of every screen, against WCAG 2.1 AA
@@ -132,6 +132,21 @@ test.describe("signed in", () => {
         await openTab(page, tab);
         await expectAccessible(page, `item page, ${tab}`);
       }
+      // stages 2-4: every folded part of the details tab open, with its add form, and a restricted project
+      await openTab(page, "פרטים ומטרה");
+      for (const title of ["מטרות נוספות", "אבני דרך", "מסמכים", "כספים"]) {
+        await openFold(page, title);
+      }
+      for (const add of ["הוסף מטרה", "הוספת מסמך", "הוספת הכנסה או הוצאה"]) {
+        await page.getByRole("button", { name: add }).click();
+      }
+      await expectAccessible(page, "item details, every part open");
+      await openTab(page, "משימות");
+      await page.getByRole("button", { name: /^פרויקטים · / }).click();
+      await page.getByRole("textbox", { name: "פרויקט חדש" }).fill("כספים");
+      await page.getByRole("button", { name: "הוספת פרויקט" }).click();
+      await page.getByRole("checkbox", { name: "מוגבל למשתתפים שנבחרו" }).check();
+      await expectAccessible(page, "item projects with the access editor");
       await page.goto("/habits");
       await page.getByRole("button", { name: "הרגל חדש" }).first().click();
       await expect(page.getByRole("dialog", { name: "הרגל חדש" })).toBeVisible();
