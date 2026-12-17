@@ -5,6 +5,7 @@ import { he } from "@/lib/i18n/he";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { buttonClasses } from "@/components/ui";
 import { getPublicPlans, PricingPlans } from "@/features/billing";
+import { LandingDemo } from "./LandingDemo";
 
 const t = he.landing;
 const section = "mx-auto w-full max-w-5xl px-4 py-10";
@@ -83,6 +84,14 @@ export function LandingView() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className={section} aria-labelledby="demo-title">
+          <h2 id="demo-title" className="mb-1 text-center text-2xl font-bold">
+            {t.demo.title}
+          </h2>
+          <p className="text-muted mb-4 text-center text-sm">{t.demo.note}</p>
+          <LandingDemo />
         </section>
 
         <section className={section} aria-labelledby="shots-title">

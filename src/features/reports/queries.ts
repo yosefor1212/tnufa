@@ -77,7 +77,7 @@ export async function getReport(search: Search): Promise<ReportData> {
   const { from, to } = periodInstants(params.period, params.date, weekStart, profile.timezone);
   let tasksQuery = supabase
     .from("tasks")
-    .select("id, title, item_id, completed_at, completed_by, due_on")
+    .select("id, title, item_id, completed_at, completed_by, due_on, duration_min")
     .eq("status", "done")
     .gte("completed_at", from)
     .lt("completed_at", to)
@@ -140,6 +140,7 @@ export async function getReport(search: Search): Promise<ReportData> {
     itemId: t.item_id,
     completedAt: t.completed_at ?? "",
     completedBy: t.completed_by,
+    plannedMin: t.duration_min ?? undefined,
     late: Boolean(
       t.due_on && t.completed_at && toLocalDate(t.completed_at, profile.timezone) > t.due_on,
     ),

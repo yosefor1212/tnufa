@@ -80,9 +80,11 @@ describe("buildCeo", () => {
       open: 4,
       overdue: 1,
       waiting: 1,
+      partner: 1,
       blocked: 1,
       doneWeek: 1,
     });
+    expect(data.lists.partner.map((d) => d.note)).toEqual(["דנה"]);
     expect(data.lists.overdue.map((d) => d.task.id)).toEqual(["late"]);
     expect(data.lists.waiting[0].note).toBe("דנה");
     expect(data.lists.stuck.map((r) => r.item.id)).toEqual(["a"]);

@@ -41,6 +41,8 @@ export type CeoData = {
     open: number;
     overdue: number;
     waiting: number;
+    /** Waiting tasks whose reason is "waiting for a partner". */
+    partner: number;
     blocked: number;
     doneWeek: number;
     /** Items waiting in parking (not active yet). */
@@ -53,6 +55,7 @@ export type CeoData = {
     parked: { item: ItemRow }[];
     overdue: CeoDetailTask[];
     waiting: CeoDetailTask[];
+    partner: CeoDetailTask[];
     blocked: CeoDetailTask[];
     open: CeoDetailTask[];
   };
@@ -91,6 +94,7 @@ export function buildCeo(input: {
       .map(({ item }) => ({ item })),
     overdue: [],
     waiting: [],
+    partner: [],
     blocked: [],
     open: [],
   };
@@ -109,6 +113,7 @@ export function buildCeo(input: {
     );
     lists.overdue.push(...overdue.map(detail));
     lists.waiting.push(...waiting.map(detail));
+    lists.partner.push(...waiting.filter((t) => t.waiting_reason === "partner").map(detail));
     lists.blocked.push(...blocked.map(detail));
     lists.open.push(...open.map(detail));
     return {
@@ -135,6 +140,7 @@ export function buildCeo(input: {
       open: sum((r) => r.open),
       overdue: sum((r) => r.overdue),
       waiting: sum((r) => r.waiting),
+      partner: lists.partner.length,
       blocked: sum((r) => r.blocked),
       doneWeek: sum((r) => r.doneWeek),
       parked: lists.parked.length,

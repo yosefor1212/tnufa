@@ -9,7 +9,7 @@ test("the home page explains the value and leads to signup", async ({ page }) =>
   await expect(
     page.getByRole("heading", { name: "הרעיונות והעסקים שלך, במקום אחד", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "מרעיון לתוכנית" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "מרעיון לתוכנית", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "תוכניות ומחירים" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "שאלות נפוצות" })).toBeVisible();
   // real screenshots, all loaded
@@ -29,6 +29,24 @@ test("the home page explains the value and leads to signup", async ({ page }) =>
   // the call to action leads to signup
   await page.getByRole("link", { name: "הרשמה חינם" }).first().click();
   await expect(page).toHaveURL(/\/signup$/);
+});
+
+test("the home page demo turns four answers into a score and a plan", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "נסה בעצמך: מרעיון לתוכנית" })).toBeVisible();
+  await expect(page.getByTestId("demo-result")).toHaveCount(0);
+  for (const question of [
+    "כמה הבעיה הזו כואבת לאנשים?",
+    "כמה ברור מי ישלם על זה?",
+    "כמה יישאר בכיס אחרי ההוצאות?",
+    "כמה זה שונה וטוב יותר ממה שכבר יש?",
+  ]) {
+    await page.getByRole("group", { name: question }).getByRole("radio").last().check();
+  }
+  const result = page.getByTestId("demo-result");
+  await expect(result).toContainText("100 מתוך 100");
+  await expect(result).toContainText("שווה להשקיע");
+  await expect(result.getByRole("link", { name: /הרשמה חינם/ })).toHaveAttribute("href", "/signup");
 });
 
 test("the home page fits the screen", async ({ page }) => {

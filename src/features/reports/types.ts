@@ -23,6 +23,8 @@ export type CompletedTask = {
   completedBy: string | null;
   /** Completed after its due date. */
   late: boolean;
+  /** The task's estimated duration in minutes, when it has one. */
+  plannedMin?: number;
 };
 
 /** An open task past its due date (current state, not tied to the period). */
@@ -30,7 +32,13 @@ export type OverdueTask = { id: string; title: string; itemId: string; dueOn: st
 
 export type ReportItem = { id: string; name: string; archived: boolean };
 
-export type CountLine = { id: string; label: string; count: number };
+export type CountLine = {
+  id: string;
+  label: string;
+  count: number;
+  /** Total estimated minutes of the completed tasks (only when some had an estimate). */
+  plannedMin?: number;
+};
 
 export type ReportData = {
   params: ReportParams;

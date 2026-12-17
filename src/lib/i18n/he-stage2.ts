@@ -71,6 +71,7 @@ export const heStage2 = {
     open: "משימות פתוחות",
     overdue: "באיחור",
     waiting: "ממתינות",
+    partner: "מחכות לשותף",
     blocked: "מחכות למשימה אחרת",
     doneWeek: "הושלמו ב־7 ימים",
     businessesTitle: "פריט אחרי פריט",

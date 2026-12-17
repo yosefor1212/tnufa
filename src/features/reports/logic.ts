@@ -6,9 +6,19 @@ function countBy(
   label: (id: string) => string,
 ): CountLine[] {
   const counts = new Map<string, number>();
-  for (const t of tasks) counts.set(key(t), (counts.get(key(t)) ?? 0) + 1);
+  const planned = new Map<string, number>();
+  for (const t of tasks) {
+    counts.set(key(t), (counts.get(key(t)) ?? 0) + 1);
+    if (t.plannedMin) planned.set(key(t), (planned.get(key(t)) ?? 0) + t.plannedMin);
+  }
   return [...counts]
-    .map(([id, count]) => ({ id, label: label(id), count }))
+    .map(([id, count]) => ({
+      id,
+      label: label(id),
+      count,
+      // Only when someone estimated the tasks: the time planned for what was completed.
+      ...(planned.get(id) ? { plannedMin: planned.get(id) } : {}),
+    }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "he"));
 }
 

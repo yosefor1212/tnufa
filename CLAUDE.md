@@ -65,7 +65,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   planner/          תכנון שבועי וחודשי (שלב 2 חלק 5, /planner, בלי migration): logic.ts טהור (buildPlanPeriod), queries.ts, PlannerView, PlaceTask (שיבוץ משימה בלי יום דרך moveTask של היומן)
   reports/ (שלב 3): ?member= הדוח האישי של משתתף בפריט משותף (memberId ב־ReportParams, focusedMember ב־ReportData)
   reports/compare.ts  השוואה לתקופה הקודמת (change, comparePeriods) בכל דוח: PeriodComparisonCard
-  landing/          דף הבית הציבורי `/` (שלב 4): LandingView, טקסטים ב־he-landing.ts, צילומים ב־public/landing
+  landing/          דף הבית הציבורי `/` (שלב 4): LandingView, LandingDemo (הדגמה "מרעיון לתוכנית": 4 שאלות אמיתיות דרך `lib/planning/scorecard.ts`, בלי שמירה), טקסטים ב־he-landing.ts, צילומים ב־public/landing
   feedback/         משוב ודיווח תקלות (שלב 4, migration 0041) בהגדרות: actions.ts, kinds.ts (קבועים בנפרד, כי "use server" מייצא רק פונקציות async), FeedbackForm; notify.ts: פוש לבעלים על משוב חדש (FEEDBACK_NOTIFY_EMAIL, אחרי התשובה עם after())
   assistant/        שלב 3 חלק 6 (migration 0040, /assistant): עוזר AI שמציע בלבד ויוצר רק באישור (actions.ts: askAssistant, approveProposals; גם שינוי/מחיקה של משימה קיימת, רק באישור ומחיקה באישור נפרד). הליבה ב־lib/ai: proposals.ts (קריאת תשובה, טהור), anthropic.ts (קריאה למודל, ANTHROPIC_API_KEY), quota.ts (מכסה)
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם

@@ -179,6 +179,7 @@ export function ReportBody({ data }: { data: ReportData }) {
                   className="hover:text-ink inline-flex min-h-11 items-center underline-offset-2 hover:underline"
                 >
                   {r.byItemLine(line.count, when, line.label)}
+                  {line.plannedMin ? ` · ${he.focus.plannedLine(line.plannedMin)}` : ""}
                 </Link>
               </li>
             ))}

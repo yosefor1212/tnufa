@@ -44,6 +44,8 @@ export const heFocus = {
   total: (min: number) => `סך הכול ${minutes(min)}`,
   line: (name: string, min: number) => `${name}: ${minutes(min)}`,
   noItemName: "בלי פריט",
+  /** Reports: the estimated time of what was completed, per item. */
+  plannedLine: (min: number) => `זמן מתוכנן שהושלם: ${minutes(min)}`,
   duration: (min: number) => minutes(min),
 } as const;
 

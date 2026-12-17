@@ -4,7 +4,15 @@ import { EmptyState, PageHeader, buttonClasses } from "@/components/ui";
 import type { CeoData, CeoDetailTask } from "../logic";
 
 const c = he.stage2.ceo;
-export const CEO_SHOWS = ["stuck", "parked", "open", "overdue", "waiting", "blocked"] as const;
+export const CEO_SHOWS = [
+  "stuck",
+  "parked",
+  "open",
+  "overdue",
+  "waiting",
+  "partner",
+  "blocked",
+] as const;
 export type CeoShow = (typeof CEO_SHOWS)[number];
 
 function NumberCard({
@@ -102,6 +110,12 @@ export function CeoView({ data, show }: { data: CeoData; show: CeoShow | null })
               value={t.waiting}
               href={here("waiting")}
               active={show === "waiting"}
+            />
+            <NumberCard
+              label={c.partner}
+              value={t.partner}
+              href={here("partner")}
+              active={show === "partner"}
             />
             <NumberCard
               label={c.blocked}
