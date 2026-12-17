@@ -14,7 +14,7 @@ export function seriesAllows(rule: Recurrence, date: LocalDate): boolean {
 }
 
 export type SeriesTask = {
-  status: "open" | "done";
+  status: "open" | "done" | "cancelled";
   scheduled_on: LocalDate | null;
   /** How many times this occurrence was moved to another day (missing before migration 0033). */
   postponed_count?: number | null;

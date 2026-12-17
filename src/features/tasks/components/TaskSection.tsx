@@ -1,6 +1,12 @@
 import { he } from "@/lib/i18n/he";
 import { Disclosure } from "@/components/ui";
-import { compareTasks, parseRecurrence, seriesStats, type SeriesStats } from "@/lib/planning";
+import {
+  compareTasks,
+  openBlockers,
+  parseRecurrence,
+  seriesStats,
+  type SeriesStats,
+} from "@/lib/planning";
 import { ProjectsPanel, groupTasksByProject } from "@/features/projects";
 import type { ItemTasks } from "../types";
 import { AddTaskForm } from "./AddTaskForm";
@@ -14,6 +20,8 @@ export function TaskSection({ data }: { data: ItemTasks }) {
   const done = tasks
     .filter((t) => t.status === "done")
     .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
+  const cancelled = tasks.filter((t) => t.status === "cancelled");
+  const links = data.dependencies ?? [];
   const next = tasks.find((t) => t.id === data.nextTaskId) ?? null;
   const today = new Set(data.todayTaskIds);
   const shared = data.members.length > 1;
@@ -42,6 +50,9 @@ export function TaskSection({ data }: { data: ItemTasks }) {
   const renderRow = (t: ItemTasks["tasks"][number]) => (
     <TaskItem
       key={taskKey(t)}
+      blockedBy={openBlockers(t.id, links, tasks).map((b) => b.title)}
+      dependsOn={links.filter((l) => l.task_id === t.id).map((l) => l.depends_on_id)}
+      siblings={open.filter((o) => o.id !== t.id).map((o) => ({ id: o.id, title: o.title }))}
       task={t}
       isNext={t.id === data.nextTaskId}
       canEdit={canEdit}
@@ -72,8 +83,10 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         />
       </div>
 
-      {tasks.length ? (
-        <p className="text-muted text-sm">{he.tasks.progress(done.length, tasks.length)}</p>
+      {tasks.length > cancelled.length ? (
+        <p className="text-muted text-sm">
+          {he.tasks.progress(done.length, tasks.length - cancelled.length)}
+        </p>
       ) : (
         <p className="text-muted">{he.tasks.empty}</p>
       )}
@@ -129,6 +142,28 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         </section>
       ) : null}
 
+      {cancelled.length ? (
+        <section>
+          <h3 className="text-muted mb-1 text-sm font-semibold">
+            {he.stage2.states.cancelledSection}
+          </h3>
+          <ul aria-label={he.stage2.states.cancelledSection}>
+            {cancelled.map((t) => (
+              <TaskItem
+                key={taskKey(t)}
+                task={t}
+                isNext={false}
+                canEdit={canEdit}
+                timeZone={timeZone}
+                today={data.today}
+                weekStart={data.weekStart}
+                members={null}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <Disclosure title={he.stage1.projects.section} count={data.projects.length}>
         <ProjectsPanel itemId={data.itemId} projects={data.projects} canEdit={canEdit} />
       </Disclosure>
@@ -148,5 +183,8 @@ function taskKey(t: ItemTasks["tasks"][number]) {
     t.scheduled_on,
     t.scheduled_at,
     t.duration_min,
+    t.work_state,
+    t.waiting_reason,
+    t.waiting_note,
   ].join("|");
 }

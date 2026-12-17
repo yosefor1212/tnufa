@@ -12,7 +12,7 @@ type TaskLite = {
   id: string;
   item_id: string;
   title: string;
-  status: "open" | "done";
+  status: "open" | "done" | "cancelled";
   completed_at: string | null;
 };
 
@@ -165,6 +165,14 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
         .in("task_id", taskIds)
     : { data: [] };
 
+  const { data: depRows, error: depError } = taskIds.length
+    ? await supabase
+        .from("task_dependencies")
+        .select("task_id, depends_on_id")
+        .in("task_id", taskIds)
+    : { data: [], error: null };
+  const dependencies = depError ? [] : (depRows ?? []);
+
   const userIds = (memberRows ?? []).map((m) => m.user_id);
   const { data: profiles } = userIds.length
     ? await supabase.from("profiles").select("id, display_name, email").in("id", userIds)
@@ -204,5 +212,6 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     parking: await parkingInfo(supabase, item, profile),
     inFocus: isInFocus(item, todayIn(profile.timezone)),
     projects: projectRows ?? [],
+    dependencies,
   };
 }

@@ -62,6 +62,8 @@ export type ItemDetail = {
   inFocus?: boolean;
   /** 18: the item's projects (the default "כללי" first). */
   projects: ProjectRow[];
+  /** Stage 2: task dependencies (empty before migration 0034). */
+  dependencies: { task_id: string; depends_on_id: string }[];
 };
 
 export type ParkingInfo = {

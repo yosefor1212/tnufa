@@ -68,6 +68,7 @@ export function ItemDetailView({
           itemId: item.id,
           nextTaskId: item.next_task_id,
           tasks: detail.tasks,
+          dependencies: detail.dependencies,
           todayTaskIds: detail.todayTaskIds,
           names,
           currentUserId: detail.currentUserId,

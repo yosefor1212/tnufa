@@ -33,6 +33,10 @@ type Props = {
   projects?: ProjectInfo[] | null;
   /** Stage 1 part 2: how the series is going (recurring tasks). */
   stats?: SeriesStats | null;
+  /** Stage 2: titles of open tasks this one waits for, its dependency ids, and choosable tasks. */
+  blockedBy?: string[];
+  dependsOn?: string[];
+  siblings?: { id: string; title: string }[] | null;
 };
 
 /** One task row on the item page: complete toggle, and the task itself (a click opens editing). */
@@ -48,6 +52,9 @@ export function TaskItem({
   members,
   projects = null,
   stats = null,
+  blockedBy = [],
+  dependsOn,
+  siblings = null,
 }: Props) {
   const [, startTransition] = useTransition();
   const [starring, startStar] = useTransition();
@@ -66,6 +73,18 @@ export function TaskItem({
     <>
       <p className={cn("break-words", done && "text-muted line-through")}>{task.title}</p>
       {!done ? <TaskMeta task={task} today={today} showChecklist={false} /> : null}
+      {!done && task.status !== "cancelled" && (blockedBy.length || dependsOn?.length) ? (
+        <p className="text-muted text-sm">
+          {blockedBy.length ? (
+            <>
+              <span aria-hidden="true">🔗 </span>
+              {he.stage2.deps.waitingFor(blockedBy.join("، "))}
+            </>
+          ) : (
+            he.stage2.deps.canNow
+          )}
+        </p>
+      ) : null}
       {task.due_on && !done ? <DueLine dueOn={task.due_on} timeZone={timeZone} /> : null}
       {assigneeName && !done ? (
         <p className="text-muted text-sm">{he.members.assigneeShort(assigneeName)}</p>
@@ -142,6 +161,8 @@ export function TaskItem({
           projects={projects}
           canSetNext={!isNext}
           stats={stats}
+          siblings={siblings}
+          dependsOn={dependsOn}
           open={editing}
           onClose={() => setEditing(false)}
         />

@@ -40,6 +40,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     החישוב (טהור) ב־lib/planning/recurrence.ts, קריאת הטופס ב־recurrence-form.ts
                     תת־משימות (12ב): tasks.checklist (jsonb), שינוי רק דרך edit_task_checklist (אטומי, RLS של המשימה).
                     TaskChecklist בשורה, מונה ב־TaskMeta (היום). המופע הבא של משימה חוזרת מקבל את הרשימה בלי סימונים
+                    מצבים ותלויות (שלב 2 חלק 1, migration 0034): state-actions.ts (setTaskState, setTaskDependencies), TaskStatePanel בגיליון העריכה,
+                    לוגיקה טהורה ב־lib/planning/states.ts (taskStateOf, openBlockers). בוטלה = status cancelled, מוצגת בנפרד. טקסטים ב־he-stage2.ts
                     עריכה (17ב): לחיצה על השורה (TaskRowButton) פותחת TaskEditDialog, בדף הפריט ובהיום. "דחייה למחר": postpone.ts
   today/            getTodayData, לוגיקה טהורה ב־logic.ts (נבדקת ב־tests/unit/today.test.ts)
                     "סדר לי את היום": /today/plan (DayPlanner, plan-queries.ts, plan-actions.ts), הכללים ב־lib/planning/day.ts

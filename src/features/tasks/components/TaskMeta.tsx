@@ -28,7 +28,12 @@ export function TaskMeta({
   showChecklist = true,
 }: {
   task: Pick<TaskRow, "urgency" | "scheduled_on" | "scheduled_at" | "duration_min"> &
-    Partial<Pick<TaskRow, "remind" | "recurrence" | "kind" | "checklist">>;
+    Partial<
+      Pick<
+        TaskRow,
+        "remind" | "recurrence" | "kind" | "checklist" | "work_state" | "waiting_reason"
+      >
+    >;
   today: string;
   /** Off where the day is obvious (the today screen shows only the hour). */
   showDay?: boolean;
@@ -40,7 +45,19 @@ export function TaskMeta({
   const kind = task.kind && task.kind !== "task" ? task.kind : null;
   const list = showChecklist ? parseChecklist(task.checklist) : null;
   const progress = list?.length ? checklistProgress(list) : null;
-  if (!task.urgency && !when && !task.duration_min && !task.remind && !rule && !kind && !progress) {
+  const waiting = task.work_state === "waiting" ? (task.waiting_reason ?? "answer") : null;
+  const doing = task.work_state === "doing";
+  if (
+    !task.urgency &&
+    !waiting &&
+    !doing &&
+    !when &&
+    !task.duration_min &&
+    !task.remind &&
+    !rule &&
+    !kind &&
+    !progress
+  ) {
     return null;
   }
   const c = he.planning.checklist;
@@ -55,6 +72,13 @@ export function TaskMeta({
         </span>
       ) : null}
       {task.urgency ? <UrgencyChip urgency={task.urgency} /> : null}
+      {doing ? <span className="text-ink font-medium">{he.stage2.states.doingBadge}</span> : null}
+      {waiting ? (
+        <span className="text-ink font-medium">
+          <span aria-hidden="true">⏳ </span>
+          {he.stage2.states.waitingBadge(he.stage2.states.reasons[waiting])}
+        </span>
+      ) : null}
       {when ? (
         <span className="inline-flex items-center gap-1">
           <ClockIcon className="size-4 shrink-0" />

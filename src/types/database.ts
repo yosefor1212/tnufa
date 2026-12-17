@@ -11,7 +11,9 @@ type Timestamp = string;
 export type ItemType = "idea" | "business";
 export type ItemStage = "idea" | "validating" | "building" | "active";
 export type MemberRole = "owner" | "editor" | "viewer";
-export type TaskStatus = "open" | "done";
+export type TaskStatus = "open" | "done" | "cancelled";
+export type TaskWorkState = "doing" | "waiting";
+export type TaskWaitingReason = "answer" | "partner" | "blocked";
 export type TaskUrgency = "urgent" | "medium" | "general";
 /** 11b: what a task is. Missing before migration 0023 (then: "task"). */
 export type TaskKind = "task" | "meeting" | "reminder";
@@ -311,6 +313,10 @@ export type TaskRow = {
   /** Recurring tasks (11a, migration 0022): the rule and template (parseRecurrence), the series, and
    *  the occurrence this one was created from. Missing before the migration runs. */
   recurrence?: Json | null;
+  /** Missing before migration 0034: work state of an open task (null = to do), and why it waits. */
+  work_state?: TaskWorkState | null;
+  waiting_reason?: TaskWaitingReason | null;
+  waiting_note?: string | null;
   /** Missing before migration 0033: how many times this occurrence was moved to another day. */
   postponed_count?: number;
   /** Missing before migration 0032. */
@@ -320,6 +326,13 @@ export type TaskRow = {
   kind?: TaskKind;
   /** Subtasks (12ב, migration 0026): [{id, title, done}]. Missing before the migration runs. */
   checklist?: Json;
+  created_at: Timestamp;
+};
+
+/** Migration 0034: "task_id waits for depends_on_id" (same item, no cycles). */
+export type TaskDependencyRow = {
+  task_id: string;
+  depends_on_id: string;
   created_at: Timestamp;
 };
 
@@ -379,6 +392,7 @@ export type Database = {
       item_members: Table<ItemMemberRow, "item_id" | "user_id" | "role">;
       invitations: Table<InvitationRow, "item_id" | "email" | "role">;
       tasks: Table<TaskRow, "item_id" | "title">;
+      task_dependencies: Table<TaskDependencyRow, "task_id" | "depends_on_id">;
       projects: Table<ProjectRow, "item_id" | "name">;
       today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;
       item_events: Table<ItemEventRow, "item_id" | "kind">;

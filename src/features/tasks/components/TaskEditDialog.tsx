@@ -21,6 +21,7 @@ import { MoveToItem } from "./MoveToItem";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { TaskChecklist } from "./TaskChecklist";
 import { TaskPlanFields } from "./TaskPlanFields";
+import { TaskStatePanel, type DependencyChoice } from "./TaskStatePanel";
 
 export type TaskEditProps = {
   task: TaskRow;
@@ -34,6 +35,9 @@ export type TaskEditProps = {
   canSetNext?: boolean;
   /** Stage 1 part 2: how this series is going (recurring tasks on the item page). */
   stats?: SeriesStats | null;
+  /** Stage 2: other open tasks of the item this one may depend on, and its current dependencies. */
+  siblings?: DependencyChoice[] | null;
+  dependsOn?: string[];
 };
 
 /**
@@ -49,6 +53,8 @@ export function TaskEditDialog({
   projects = null,
   canSetNext = false,
   stats = null,
+  siblings = null,
+  dependsOn,
   open,
   onClose,
 }: TaskEditProps & { open: boolean; onClose: () => void }) {
@@ -63,6 +69,8 @@ export function TaskEditDialog({
           projects={projects}
           canSetNext={canSetNext}
           stats={stats}
+          siblings={siblings}
+          dependsOn={dependsOn}
           onClose={onClose}
         />
       ) : null}
@@ -78,6 +86,8 @@ function TaskEditForm({
   projects = null,
   canSetNext,
   stats = null,
+  siblings = null,
+  dependsOn,
   onClose,
 }: TaskEditProps & { onClose: () => void }) {
   const [pending, startTransition] = useTransition();
@@ -179,6 +189,8 @@ function TaskEditForm({
           </label>
         ) : null}
       </form>
+
+      <TaskStatePanel task={task} siblings={siblings} dependsOn={dependsOn} onChanged={onClose} />
 
       {checklist ? (
         <TaskChecklist

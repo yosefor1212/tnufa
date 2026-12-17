@@ -23,4 +23,6 @@ export type ItemTasks = {
   members: { userId: string; name: string }[];
   /** 18: the item's projects ("כללי" first, always there). */
   projects: ProjectInfo[];
+  /** Stage 2: "task waits for depends_on" links of this item (empty before migration 0034). */
+  dependencies?: { task_id: string; depends_on_id: string }[];
 };

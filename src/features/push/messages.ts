@@ -5,7 +5,7 @@ export type PushMessage = { title: string; body: string; url: string; tag: strin
 export type DailyTask = {
   id: string;
   title: string;
-  status: "open" | "done";
+  status: "open" | "done" | "cancelled";
   assignee_id: string | null;
   due_on: string | null;
 };
