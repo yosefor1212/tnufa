@@ -1,11 +1,13 @@
 "use server";
 
+import { after } from "next/server";
 import { headers } from "next/headers";
 import { he } from "@/lib/i18n/he";
 import { requireProfile } from "@/features/auth";
 import { isMissingTable } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
 import { FEEDBACK_KINDS } from "./kinds";
+import { notifyOwnerOfFeedback } from "./notify";
 
 type Result = { error?: string; success?: string } | undefined;
 
@@ -32,5 +34,7 @@ export async function sendFeedback(input: {
   });
   if (isMissingTable(error)) return { error: f.errors.unavailable };
   if (error) return { error: f.errors.limit };
+  // After the answer is sent: a phone notification to the owner (best effort).
+  after(() => notifyOwnerOfFeedback(kind, message));
   return { success: f.sent };
 }
