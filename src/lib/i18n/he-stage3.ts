@@ -75,4 +75,11 @@ export const heStage3 = {
       unavailable: "תיקיית המסמכים תהיה זמינה בקרוב.",
     },
   },
+  reports: {
+    personalLink: "הדוח האישי",
+    personalLabel: (who: string) => `הדוח האישי של ${who}`,
+    personalTitle: (who: string) => `הדוח האישי של ${who}`,
+    personalHint: "רק מה שהמשתתף הזה השלים, עשה ועוד פתוח אצלו בפריט.",
+    everyone: "חזרה לדוח של כולם",
+  },
 } as const;

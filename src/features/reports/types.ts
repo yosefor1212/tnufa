@@ -11,6 +11,8 @@ export type ReportParams = {
   date: LocalDate;
   /** Item filter (optional in "mine", required in "item"). */
   itemId: string | null;
+  /** Stage 3: the personal report of one participant (item mode only). */
+  memberId: string | null;
 };
 
 export type CompletedTask = {
@@ -51,6 +53,8 @@ export type ReportData = {
   focus: FocusSummary | null;
   /** Stage 2 part 5: this period against the one before it. */
   comparison: PeriodComparison | null;
+  /** Stage 3: set while the report is one participant's personal report. */
+  focusedMember: { id: string; label: string } | null;
 };
 
 export type FocusSummary = { total: number; byItem: { id: string | null; minutes: number }[] };

@@ -97,6 +97,15 @@ test("invite, join as editor, complete, downgrade to viewer, remove", async ({ b
     owner.getByRole("listitem").getByText("בודק ב הצטרף/ה לפריט (עורך/ת)"),
   ).toBeVisible();
 
+  // stage 3: the personal report of one participant shows only what they completed
+  await owner.goto(`/reports?mode=item&item=${itemId}&period=day`);
+  await owner.getByRole("link", { name: "הדוח האישי של בודק ב" }).click();
+  await expect(owner.getByRole("heading", { name: "הדוח האישי של בודק ב" })).toBeVisible();
+  await expect(owner.getByRole("list", { name: "המשימות שהושלמו" }).getByText(task)).toBeVisible();
+  await owner.getByRole("link", { name: "חזרה לדוח של כולם" }).click();
+  await expect(owner.getByRole("heading", { name: "הדוח האישי של בודק ב" })).toHaveCount(0);
+  await owner.goto(itemUrl);
+
   // downgrade to viewer: read-only in the UI…
   await openTab(owner, "שיתוף");
   await owner.getByRole("combobox", { name: "הרשאה של בודק ב" }).selectOption("viewer");

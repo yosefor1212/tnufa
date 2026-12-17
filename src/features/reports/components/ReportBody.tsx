@@ -5,6 +5,7 @@ import { Card, Disclosure, EmptyState, buttonClasses } from "@/components/ui";
 import { actorName, describeEvent, type HistoryContext } from "@/features/items";
 import type { ReportData } from "../types";
 import { reportBars } from "../chart";
+import { reportHref } from "../params";
 import { ReportChart } from "./ReportChart";
 import { PeriodComparisonCard } from "./PeriodComparisonCard";
 
@@ -103,9 +104,24 @@ export function ReportBody({ data }: { data: ReportData }) {
     </Section>
   ) : null;
 
+  const p = he.stage3.reports;
+  const personal = data.focusedMember ? (
+    <Card>
+      <h3 className="text-lg font-semibold">{p.personalTitle(data.focusedMember.label)}</h3>
+      <p className="text-muted text-sm">{p.personalHint}</p>
+      <Link
+        href={reportHref(params, { memberId: null })}
+        className="text-ink inline-flex min-h-11 items-center underline"
+      >
+        {p.everyone}
+      </Link>
+    </Card>
+  ) : null;
+
   if (!tasks.length) {
     return (
       <div className="space-y-5">
+        {personal}
         <EmptyState
           title={r.emptyTitle}
           body={r.emptyBody}
@@ -131,6 +147,7 @@ export function ReportBody({ data }: { data: ReportData }) {
 
   return (
     <div className="space-y-5">
+      {personal}
       {bars ? <ReportChart bars={bars} year={params.period === "year"} /> : null}
       <Card>
         <p className="text-muted text-sm">{r.totalLabel}</p>
@@ -173,7 +190,21 @@ export function ReportBody({ data }: { data: ReportData }) {
         <Section title={r.byMember}>
           <ul className="space-y-2">
             {data.byMember.map((line) => (
-              <li key={line.id || "former"}>{r.byMemberLine(line.label, line.count)}</li>
+              <li key={line.id || "former"}>
+                {r.byMemberLine(line.label, line.count)}
+                {line.id ? (
+                  <>
+                    {" · "}
+                    <Link
+                      href={reportHref(params, { memberId: line.id })}
+                      aria-label={he.stage3.reports.personalLabel(line.label)}
+                      className="text-ink inline-flex min-h-11 items-center underline"
+                    >
+                      {he.stage3.reports.personalLink}
+                    </Link>
+                  </>
+                ) : null}
+              </li>
             ))}
           </ul>
         </Section>

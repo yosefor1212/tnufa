@@ -12,7 +12,16 @@ export function parseReportParams(search: Search, today: LocalDate): ReportParam
     : "week";
   const date = isLocalDate(one(search.date)) ? one(search.date) : today;
   const item = one(search.item);
-  return { mode, period, date, itemId: /^[0-9a-f-]{36}$/i.test(item) ? item : null };
+  const uuid = /^[0-9a-f-]{36}$/i;
+  const member = one(search.member);
+  const itemId = uuid.test(item) ? item : null;
+  return {
+    mode,
+    period,
+    date,
+    itemId,
+    memberId: mode === "item" && itemId && uuid.test(member) ? member : null,
+  };
 }
 
 /** URL for the reports page with some settings changed. Defaults are left out to keep links short. */
@@ -23,5 +32,6 @@ export function reportHref(params: ReportParams, change: Partial<ReportParams> =
   if (p.period !== "week") q.set("period", p.period);
   q.set("date", p.date);
   if (p.itemId) q.set("item", p.itemId);
+  if (p.memberId) q.set("member", p.memberId);
   return `/reports?${q.toString()}`;
 }

@@ -70,6 +70,7 @@ export async function getReport(search: Search): Promise<ReportData> {
       overdue: [],
       focus: null,
       comparison: null,
+      focusedMember: null,
     };
   }
 
@@ -133,7 +134,7 @@ export async function getReport(search: Search): Promise<ReportData> {
   if (tasksError) throw tasksError;
   if (eventsError) throw eventsError;
 
-  const tasks: CompletedTask[] = taskRows.map((t) => ({
+  const allTasks: CompletedTask[] = taskRows.map((t) => ({
     id: t.id,
     title: t.title,
     itemId: t.item_id,
@@ -144,9 +145,17 @@ export async function getReport(search: Search): Promise<ReportData> {
     ),
   }));
 
+  // Stage 3: a participant's personal report: only what they completed, did, or still owe.
+  const memberIds = (members.data ?? []).map((m) => m.user_id);
+  const memberId =
+    params.mode === "item" && params.memberId && memberIds.includes(params.memberId)
+      ? params.memberId
+      : null;
+  const tasks = memberId ? allTasks.filter((t) => t.completedBy === memberId) : allTasks;
+
   const userIds = [
     ...new Set(
-      [...tasks.map((t) => t.completedBy), ...events.map((e) => e.user_id)].filter(
+      [memberId, ...allTasks.map((t) => t.completedBy), ...events.map((e) => e.user_id)].filter(
         (id): id is string => Boolean(id),
       ),
     ),
@@ -165,7 +174,7 @@ export async function getReport(search: Search): Promise<ReportData> {
   );
   let prevQuery = supabase
     .from("tasks")
-    .select("id, completed_at, due_on")
+    .select("id, completed_at, completed_by, due_on")
     .eq("status", "done")
     .gte("completed_at", prev.from)
     .lt("completed_at", prev.to)
@@ -176,6 +185,9 @@ export async function getReport(search: Search): Promise<ReportData> {
     prevQuery,
     getMyFocusTotals(prev.from, prev.to, itemId),
   ]);
+  const prevDone = memberId
+    ? (prevRows ?? []).filter((t) => t.completed_by === memberId)
+    : (prevRows ?? []);
   const comparison = comparePeriods(
     {
       done: tasks.length,
@@ -183,8 +195,8 @@ export async function getReport(search: Search): Promise<ReportData> {
       focusMinutes: focus?.total ?? 0,
     },
     {
-      done: (prevRows ?? []).length,
-      late: (prevRows ?? []).filter(
+      done: prevDone.length,
+      late: prevDone.filter(
         (t) =>
           t.due_on && t.completed_at && toLocalDate(t.completed_at, profile.timezone) > t.due_on,
       ).length,
@@ -199,19 +211,28 @@ export async function getReport(search: Search): Promise<ReportData> {
     tasks,
     byItem: countByItem(tasks, items),
     byMember: shared
-      ? countByMember(tasks, (id) =>
+      ? countByMember(allTasks, (id) =>
           id === profile.id ? he.items.you : ((id && names[id]) ?? he.items.formerMember),
         )
       : null,
-    events,
+    events: memberId ? events.filter((e) => e.user_id === memberId) : events,
     names,
-    overdue: (overdueRows ?? []).map((t) => ({
-      id: t.id,
-      title: t.title,
-      itemId: t.item_id,
-      dueOn: t.due_on ?? "",
-    })),
+    overdue: (overdueRows ?? [])
+      .filter((t) => !memberId || t.assignee_id === memberId)
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        itemId: t.item_id,
+        dueOn: t.due_on ?? "",
+      })),
     focus,
     comparison,
+    focusedMember: memberId
+      ? {
+          id: memberId,
+          label:
+            memberId === profile.id ? he.items.you : (names[memberId] ?? he.items.formerMember),
+        }
+      : null,
   };
 }

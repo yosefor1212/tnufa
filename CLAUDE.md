@@ -63,6 +63,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   import/           ייבוא משימות (שלב 1 חלק 3, /import; שלב 3: text.ts + ImportText, הדבקה או הכתבה): parse.ts טהור (CSV/JSON/Excel לטבלה, טיוטות, classify לכפילויות והיסטוריה), actions.ts (importTasks, getTaskTitles), ImportView. טקסטים ב־he-import.ts
   today/ (שלב 2 חלק 4, migration 0036): סדר ידני (reorderToday, today_selections.position, ?order=manual), compareOpenEntries (ידני, דחיפות, שעה, חשיבות הפריט), DaySummaryCard + daySummary (day-view.ts)
   planner/          תכנון שבועי וחודשי (שלב 2 חלק 5, /planner, בלי migration): logic.ts טהור (buildPlanPeriod), queries.ts, PlannerView, PlaceTask (שיבוץ משימה בלי יום דרך moveTask של היומן)
+  reports/ (שלב 3): ?member= הדוח האישי של משתתף בפריט משותף (memberId ב־ReportParams, focusedMember ב־ReportData)
   reports/compare.ts  השוואה לתקופה הקודמת (change, comparePeriods) בכל דוח: PeriodComparisonCard
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם
   documents/        שלב 3 חלק 4 (migration 0039): תיקיית מסמכים לפריט, קישורים עם "מי רואה" (DocumentsSection בלשונית "פרטים ומטרה"), logic.ts (parseDocumentUrl)
