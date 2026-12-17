@@ -6,11 +6,33 @@ import { he } from "@/lib/i18n/he";
 import { requireProfile } from "@/features/auth";
 import { createClient } from "@/lib/supabase/server";
 import { aiConfigured, askModel } from "@/lib/ai/anthropic";
-import { parseProposals, toProposal, MAX_PROPOSALS, type Proposal } from "@/lib/ai/proposals";
+import {
+  parseProposals,
+  toProposal,
+  MAX_KNOWN_TASKS,
+  MAX_PROPOSALS,
+  type KnownTask,
+  type Proposal,
+} from "@/lib/ai/proposals";
+import { deleteTask, setTaskDone } from "@/features/tasks";
 import { listEditableItems, quickAddIdea, quickAddTask } from "@/features/quick-add";
 
 const a = he.stage3.assistant;
 const MAX_TEXT = 4000;
+
+/** The person's newest open tasks in items they can edit: the only tasks the assistant may point at. */
+async function openTasks(editableItemIds: string[]): Promise<KnownTask[]> {
+  if (!editableItemIds.length) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("tasks")
+    .select("id, title")
+    .in("item_id", editableItemIds)
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(MAX_KNOWN_TASKS);
+  return data ?? [];
+}
 
 export type AskResult = { error: string } | { proposals: Proposal[]; remaining: number };
 
@@ -29,12 +51,14 @@ export async function askAssistant(rawText: string): Promise<AskResult> {
   if (typeof left !== "number" || left < 0) return { error: a.errors.quota };
   try {
     const { items } = await listEditableItems();
+    const known = await openTasks(items.map((i) => i.id));
     const answer = await askModel({
       text,
       itemNames: items.map((i) => i.name),
+      tasks: known,
       today: todayIn(profile.timezone),
     });
-    const proposals = parseProposals(answer);
+    const proposals = parseProposals(answer, known);
     return proposals.length ? { proposals, remaining: left } : { error: a.errors.nothing };
   } catch {
     return { error: a.errors.failed };
@@ -49,6 +73,7 @@ export type ApproveResult = { error: string } | { created: number; failed: numbe
  */
 export async function approveProposals(
   approved: { proposal: unknown; itemId: string | null }[],
+  confirmedDelete = false,
 ): Promise<ApproveResult> {
   await requireProfile();
   const { items, generalId } = await listEditableItems();
@@ -59,6 +84,11 @@ export async function approveProposals(
     const proposal = toProposal(entry.proposal);
     if (!proposal) {
       failed += 1;
+      continue;
+    }
+    if (proposal.kind === "complete" || proposal.kind === "delete" || proposal.kind === "rename") {
+      if (await applyChange(proposal, confirmedDelete)) created += 1;
+      else failed += 1;
       continue;
     }
     if (proposal.kind === "idea") {
@@ -83,4 +113,26 @@ export async function approveProposals(
   revalidatePath("/items");
   revalidatePath("/today");
   return { created, failed };
+}
+
+/** One approved change to an existing task. Runs under the person's own permissions (RLS). */
+async function applyChange(
+  proposal: Extract<Proposal, { taskId: string }>,
+  confirmedDelete: boolean,
+): Promise<boolean> {
+  if (proposal.kind === "delete") {
+    // Deleting needs its own explicit confirmation on top of the approval.
+    if (!confirmedDelete) return false;
+    return !(await deleteTask(proposal.taskId));
+  }
+  if (proposal.kind === "complete") return !(await setTaskDone(proposal.taskId, true));
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ title: proposal.newTitle })
+    .eq("id", proposal.taskId)
+    .select("item_id");
+  if (error || !data?.length) return false;
+  revalidatePath(`/items/${data[0].item_id}`);
+  return true;
 }

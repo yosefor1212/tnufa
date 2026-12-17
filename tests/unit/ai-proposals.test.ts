@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { MAX_PROPOSALS, parseProposals, toProposal } from "@/lib/ai/proposals";
 import { AI_LIMIT_FREE, AI_LIMIT_PAID, aiMonthlyLimit } from "@/lib/ai/quota";
 
+const ID = "11111111-1111-4111-8111-111111111111";
+const ID2 = "22222222-2222-4222-8222-222222222222";
+
 describe("AI proposals", () => {
   it("reads a clean answer", () => {
     const raw = JSON.stringify({
@@ -53,10 +56,47 @@ describe("AI proposals", () => {
     ).toEqual([{ kind: "task", title: "תקין", item: null, urgency: null, day: null }]);
   });
 
-  it("never proposes deleting or changing: only ideas and tasks exist", () => {
-    for (const kind of ["delete", "update", "archive", "rename"]) {
-      expect(toProposal({ kind, name: "x", title: "x" })).toBeNull();
+  it("knows no kind besides ideas, tasks and the three changes to an existing task", () => {
+    for (const kind of ["update", "archive", "move"]) {
+      expect(toProposal({ kind, name: "x", title: "x", taskId: ID })).toBeNull();
     }
+    // a change without a real task id is dropped
+    for (const kind of ["delete", "complete", "rename"]) {
+      expect(toProposal({ kind, taskId: "1", newTitle: "x" })).toBeNull();
+    }
+  });
+
+  it("points the model at existing tasks only by number, resolved here to the real task", () => {
+    const known = [
+      { id: ID, title: "לשלם חשבונית" },
+      { id: ID2, title: "להתקשר ללקוח" },
+    ];
+    const raw = JSON.stringify({
+      proposals: [
+        { kind: "complete", ref: 1 },
+        { kind: "delete", ref: 2 },
+        { kind: "rename", ref: 2, newTitle: "לחזור ללקוח" },
+        { kind: "delete", ref: 3 }, // not in the list
+        { kind: "delete", ref: 0 },
+        { kind: "delete", taskId: ID }, // the model cannot name an id itself
+        { kind: "rename", ref: 1, newTitle: "  " },
+      ],
+    });
+    expect(parseProposals(raw, known)).toEqual([
+      { kind: "complete", taskId: ID, taskTitle: "לשלם חשבונית" },
+      { kind: "delete", taskId: ID2, taskTitle: "להתקשר ללקוח" },
+      { kind: "rename", taskId: ID2, taskTitle: "להתקשר ללקוח", newTitle: "לחזור ללקוח" },
+    ]);
+    // with no task list given, no change can be proposed at all
+    expect(parseProposals(raw)).toEqual([]);
+  });
+
+  it("reads back an approved change from the browser (id, titles trimmed)", () => {
+    expect(toProposal({ kind: "delete", taskId: ID, taskTitle: "  א  " })).toEqual({
+      kind: "delete",
+      taskId: ID,
+      taskTitle: "א",
+    });
   });
 
   it("limits the number and the length", () => {

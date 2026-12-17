@@ -12,7 +12,7 @@ test("the assistant screen shows its quota and the approval promise", async ({ p
   await login(page);
   await page.goto("/assistant");
   await expect(page.getByRole("heading", { name: "עוזר AI", level: 1 })).toBeVisible();
-  await expect(page.getByText(/שום דבר לא נוצר לפני שתאשר/)).toBeVisible();
+  await expect(page.getByText(/שום דבר לא קורה לפני שתאשר/)).toBeVisible();
   await expect(page.getByText(/נותרו \d+ בקשות מתוך \d+ החודש/)).toBeVisible();
   const text = page.getByLabel("מה תרצה לסדר?");
   const configured = await text.isEnabled();

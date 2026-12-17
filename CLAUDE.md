@@ -67,7 +67,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   reports/compare.ts  השוואה לתקופה הקודמת (change, comparePeriods) בכל דוח: PeriodComparisonCard
   landing/          דף הבית הציבורי `/` (שלב 4): LandingView, טקסטים ב־he-landing.ts, צילומים ב־public/landing
   feedback/         משוב ודיווח תקלות (שלב 4, migration 0041) בהגדרות: actions.ts, kinds.ts (קבועים בנפרד, כי "use server" מייצא רק פונקציות async), FeedbackForm
-  assistant/        שלב 3 חלק 6 (migration 0040, /assistant): עוזר AI שמציע בלבד ויוצר רק באישור (actions.ts: askAssistant, approveProposals). הליבה ב־lib/ai: proposals.ts (קריאת תשובה, טהור), anthropic.ts (קריאה למודל, ANTHROPIC_API_KEY), quota.ts (מכסה)
+  assistant/        שלב 3 חלק 6 (migration 0040, /assistant): עוזר AI שמציע בלבד ויוצר רק באישור (actions.ts: askAssistant, approveProposals; גם שינוי/מחיקה של משימה קיימת, רק באישור ומחיקה באישור נפרד). הליבה ב־lib/ai: proposals.ts (קריאת תשובה, טהור), anthropic.ts (קריאה למודל, ANTHROPIC_API_KEY), quota.ts (מכסה)
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם
   documents/        שלב 3 חלק 4 (migration 0039): תיקיית מסמכים לפריט, קישורים עם "מי רואה" (DocumentsSection בלשונית "פרטים ומטרה"), logic.ts (parseDocumentUrl)
   finance/          שלב 3 חלק 2 (migration 0038): הכנסות והוצאות לפריט (FinanceSection בלשונית "פרטים ומטרה", רק לעורכים), logic.ts טהור (parseAmount באגורות, summarize, byMonth). טקסטים ב־he-stage3.ts

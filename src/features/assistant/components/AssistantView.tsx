@@ -11,6 +11,13 @@ import type { AssistantData } from "../queries";
 const t = he.stage3.assistant;
 const GENERAL = "";
 
+function proposalLabel(p: Proposal): string {
+  if (p.kind === "idea") return p.name;
+  if (p.kind === "task") return p.title;
+  if (p.kind === "rename") return t.renameLabel(p.taskTitle, p.newTitle);
+  return p.taskTitle;
+}
+
 type Row = { proposal: Proposal; on: boolean; itemId: string };
 
 /** The AI assistant (stage 3): free text in, proposals out, and nothing is created before approval. */
@@ -26,6 +33,8 @@ export function AssistantView({ data }: { data: AssistantData }) {
     data.items.find((i) => i.name.trim().toLowerCase() === name?.trim().toLowerCase())?.id ??
     GENERAL;
   const chosen = rows?.filter((r) => r.on) ?? [];
+  const deletes = chosen.filter((r) => r.proposal.kind === "delete").length;
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const ask = () =>
     startTransition(async () => {
@@ -40,7 +49,8 @@ export function AssistantView({ data }: { data: AssistantData }) {
       setRows(
         r.proposals.map((proposal) => ({
           proposal,
-          on: true,
+          // Deleting is never pre-selected.
+          on: proposal.kind !== "delete",
           itemId: proposal.kind === "task" ? byName(proposal.item) : GENERAL,
         })),
       );
@@ -50,11 +60,13 @@ export function AssistantView({ data }: { data: AssistantData }) {
     startTransition(async () => {
       const r = await approveProposals(
         chosen.map((c) => ({ proposal: c.proposal, itemId: c.itemId || null })),
+        confirmDelete,
       );
       if ("error" in r) return setMessage(r.error);
       setMessage(undefined);
       setDone(t.done(r.created, r.failed));
       setRows(null);
+      setConfirmDelete(false);
       setText("");
     });
 
@@ -109,8 +121,7 @@ export function AssistantView({ data }: { data: AssistantData }) {
                 <p className="text-muted text-sm">{t.proposalsHint}</p>
                 <ul aria-label={t.proposalsTitle} className="divide-line divide-y">
                   {rows.map((row, i) => {
-                    const label =
-                      row.proposal.kind === "idea" ? row.proposal.name : row.proposal.title;
+                    const label = proposalLabel(row.proposal);
                     return (
                       <li key={i} className="space-y-2 py-3">
                         <label className="flex min-h-11 items-start gap-3">
@@ -123,7 +134,7 @@ export function AssistantView({ data }: { data: AssistantData }) {
                           />
                           <span className="min-w-0 break-words">
                             <span className="text-muted block text-xs">
-                              {row.proposal.kind === "idea" ? t.idea : t.task}
+                              {t.kinds[row.proposal.kind]}
                             </span>
                             {label}
                           </span>
@@ -147,7 +158,24 @@ export function AssistantView({ data }: { data: AssistantData }) {
                     );
                   })}
                 </ul>
-                <Button disabled={pending || !chosen.length} onClick={approve}>
+                {deletes ? (
+                  <div className="border-late bg-late-soft text-late rounded-2xl border p-3">
+                    <p className="font-semibold">{t.deleteWarning(deletes)}</p>
+                    <label className="flex min-h-11 items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={confirmDelete}
+                        onChange={(e) => setConfirmDelete(e.currentTarget.checked)}
+                        className="size-5"
+                      />
+                      <span>{t.deleteConfirm}</span>
+                    </label>
+                  </div>
+                ) : null}
+                <Button
+                  disabled={pending || !chosen.length || (deletes > 0 && !confirmDelete)}
+                  onClick={approve}
+                >
                   {pending
                     ? t.working
                     : chosen.length

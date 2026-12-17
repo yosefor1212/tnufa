@@ -84,7 +84,8 @@ export const heStage3 = {
   },
   assistant: {
     title: "עוזר AI",
-    subtitle: "כתוב מה בראש שלך, והעוזר יציע רעיונות ומשימות. שום דבר לא נוצר לפני שתאשר.",
+    subtitle:
+      "כתוב מה בראש שלך, והעוזר יציע רעיונות ומשימות, ואפשר גם לבקש לסמן, לשנות שם או למחוק משימה קיימת. שום דבר לא קורה לפני שתאשר.",
     nav: "עוזר AI",
     textLabel: "מה תרצה לסדר?",
     placeholder:
@@ -94,21 +95,33 @@ export const heStage3 = {
     quota: (left: number, limit: number) => `נותרו ${left} בקשות מתוך ${limit} החודש.`,
     proposalsTitle: "ההצעות",
     proposalsEmpty: "אחרי שתבקש, ההצעות יופיעו כאן, ותוכל לאשר כל אחת.",
-    proposalsHint: "סמן מה לצרף, ערוך אם צריך, ואשר. כל מה שלא מסומן לא ייווצר.",
-    idea: "רעיון חדש",
-    task: "משימה",
+    proposalsHint:
+      "סמן מה לצרף, ערוך אם צריך, ואשר. כל מה שלא מסומן לא יבוצע. מחיקה אף פעם לא מסומנת מראש.",
+    kinds: {
+      idea: "רעיון חדש",
+      task: "משימה חדשה",
+      complete: "סימון משימה קיימת כהושלמה",
+      rename: "שינוי שם של משימה קיימת",
+      delete: "מחיקת משימה קיימת",
+    },
+    renameLabel: (from: string, to: string) => `„${from}” יהפוך ל„${to}”`,
+    deleteWarning: (n: number) =>
+      n === 1
+        ? "שים לב: סימנת מחיקה של משימה אחת. מחיקה אי אפשר לבטל."
+        : `שים לב: סימנת מחיקה של ${n} משימות. מחיקה אי אפשר לבטל.`,
+    deleteConfirm: "אני מבין שהמשימות שסימנתי יימחקו לצמיתות",
     include: (what: string) => `צירוף: ${what}`,
     itemLabel: (what: string) => `הפריט של: ${what}`,
     general: "כללי (אישי)",
-    approve: (n: number) => (n === 1 ? "אישור והוספה של הצעה אחת" : `אישור והוספה של ${n} הצעות`),
+    approve: (n: number) => (n === 1 ? "אישור וביצוע של הצעה אחת" : `אישור וביצוע של ${n} הצעות`),
     nothingSelected: "לא סימנת כלום",
     working: "מוסיף…",
     done: (created: number, failed: number) =>
       failed
-        ? `נוספו ${created}, ו־${failed} לא הצליחו.`
+        ? `בוצעו ${created}, ו־${failed} לא הצליחו.`
         : created === 1
-          ? "נוספה הצעה אחת."
-          : `נוספו ${created} הצעות.`,
+          ? "בוצעה הצעה אחת."
+          : `בוצעו ${created} הצעות.`,
     openItems: "לפריטים שלי",
     notConfigured: "העוזר עוד לא הופעל. הוא יהיה זמין אחרי שמגדירים לו מפתח.",
     errors: {
