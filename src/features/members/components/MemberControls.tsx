@@ -44,23 +44,25 @@ export function MemberControls({
         <option value="editor">{m.roles.editor}</option>
         <option value="viewer">{m.roles.viewer}</option>
       </select>
-      <input
-        type="text"
-        value={area}
-        maxLength={60}
-        onChange={(e) => setArea(e.currentTarget.value)}
-        aria-label={m.responsibilityLabel(name)}
-        placeholder={m.responsibilityHint}
-        className="border-line min-h-11 w-44 rounded-xl border bg-white px-3 text-base"
-      />
-      <Button
-        variant="secondary"
-        disabled={pending || area.trim() === responsibility}
-        aria-label={m.responsibilitySaveLabel(name)}
-        onClick={() => run(() => setResponsibility(itemId, userId, area))}
-      >
-        {m.responsibilitySave}
-      </Button>
+      <div className="flex w-full gap-2">
+        <input
+          type="text"
+          value={area}
+          maxLength={60}
+          onChange={(e) => setArea(e.currentTarget.value)}
+          aria-label={m.responsibilityLabel(name)}
+          placeholder={m.responsibilityHint}
+          className="border-line min-h-11 min-w-0 flex-1 rounded-xl border bg-white px-3 text-base"
+        />
+        <Button
+          variant="secondary"
+          disabled={pending || area.trim() === responsibility}
+          aria-label={m.responsibilitySaveLabel(name)}
+          onClick={() => run(() => setResponsibility(itemId, userId, area))}
+        >
+          {m.responsibilitySave}
+        </Button>
+      </div>
       {result?.success ? <span role="status">{result.success}</span> : null}
       {confirm ? (
         <>
