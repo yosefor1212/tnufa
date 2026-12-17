@@ -6,7 +6,7 @@ import { he } from "@/lib/i18n/he";
 import { requireProfile } from "@/features/auth";
 import { isMissingTable } from "@/lib/supabase/missing-column";
 import { createClient } from "@/lib/supabase/server";
-import { isMilestoneKind } from "./milestones";
+import { isMilestoneKind } from "@/lib/planning";
 
 type Result = { error?: string; success?: string } | undefined;
 const UUID = /^[0-9a-f-]{36}$/i;

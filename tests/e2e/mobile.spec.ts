@@ -24,6 +24,7 @@ const SCREENS = [
   "/focus",
   "/habits",
   "/ranking",
+  "/ceo",
   "/items/order",
   "/import",
   "/review",

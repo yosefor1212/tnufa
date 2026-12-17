@@ -14,6 +14,7 @@ export const SCREEN_ANCHORS = {
   habits: ["page-header", "habits-new", "habits-list"],
   reports: ["page-header", "reports-period", "reports-body"],
   review: ["page-header", "review-week", "review-top3"],
+  ceo: ["page-header", "ceo-numbers", "ceo-businesses"],
   ranking: ["page-header", "ranking-list", "ranking-list"],
   order: ["page-header", "order-list", "order-list"],
   import: ["page-header", "import-item", "import-file"],

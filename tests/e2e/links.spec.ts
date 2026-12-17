@@ -30,6 +30,7 @@ const APP_SCREENS = [
   "/reports",
   "/review",
   "/ranking",
+  "/ceo",
   "/items/order",
   "/import",
   "/help",

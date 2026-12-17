@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import { FormMessage } from "@/components/ui";
 import { setMilestone } from "../actions";
-import type { MilestoneView } from "../milestones";
+import type { MilestoneView } from "@/lib/planning";
 
 const m = he.stage2.milestones;
 

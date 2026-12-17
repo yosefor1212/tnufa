@@ -158,3 +158,4 @@ export * from "./checklist";
 export * from "./calendar";
 export * from "./habits";
 export * from "./states";
+export * from "./milestones";
