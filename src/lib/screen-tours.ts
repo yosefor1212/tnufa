@@ -8,7 +8,7 @@ import { he } from "@/lib/i18n/he";
 export const SCREEN_ANCHORS = {
   today: ["today-hero", "today-list", "today-actions", "quick-add"],
   items: ["page-header", "items-new", "items-body", "items-list"],
-  item: ["item-header", "item-check", "item-next", "item-tabs"],
+  item: ["item-header", "item-check", "item-next", "item-tasks", "item-tabs"],
   calendar: ["page-header", "calendar-views", "calendar-body"],
   focus: ["page-header", "focus-picker", "focus-totals"],
   habits: ["page-header", "habits-new", "habits-list"],

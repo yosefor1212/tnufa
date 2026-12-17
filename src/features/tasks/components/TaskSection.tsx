@@ -92,17 +92,19 @@ export function TaskSection({ data }: { data: ItemTasks }) {
         />
       </div>
 
-      {tasks.length > cancelled.length ? (
-        <p className="text-muted text-sm">
-          {he.tasks.progress(done.length, tasks.length - cancelled.length)}
-        </p>
-      ) : (
-        <p className="text-muted">{he.tasks.empty}</p>
-      )}
+      <div data-tour="item-tasks" className="space-y-2">
+        {tasks.length > cancelled.length ? (
+          <p className="text-muted text-sm">
+            {he.tasks.progress(done.length, tasks.length - cancelled.length)}
+          </p>
+        ) : (
+          <p className="text-muted">{he.tasks.empty}</p>
+        )}
 
-      {shared ? (
-        <AssigneeFilterSelect members={data.members} value={data.assigneeFilter ?? ""} />
-      ) : null}
+        {shared ? (
+          <AssigneeFilterSelect members={data.members} value={data.assigneeFilter ?? ""} />
+        ) : null}
+      </div>
       {shared && data.assigneeFilter && !open.length ? (
         <p className="text-muted">{he.stage4.assigneeFilter.empty}</p>
       ) : null}

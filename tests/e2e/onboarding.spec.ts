@@ -22,7 +22,7 @@ test("welcome screens lead into the tour; Esc closes", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "בדיקת כדאיות ומטרה" })).toBeVisible();
   await page.getByRole("button", { name: "הבא" }).click();
   await page.getByRole("button", { name: "הבא" }).click();
-  await expect(page.getByRole("dialog", { name: "סיכום שבועי" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "התמונה הגדולה" })).toBeVisible();
   await page.getByRole("button", { name: "להתחיל" }).click();
 
   // the guided tour
