@@ -60,3 +60,31 @@ export function progressSentence(done: number, total: number): string {
   if (done === 0) return p.start;
   return done / total >= 0.5 ? p.overHalf : p.going;
 }
+
+export type DaySummary = {
+  remaining: number;
+  done: number;
+  /** Minutes the open tasks with a duration add up to; 0 when none has one. */
+  minutes: number;
+  items: number;
+  overdue: number;
+  /** The most important item among the open tasks (in focus, then my own order). */
+  topItem: string | null;
+};
+
+/** The daily summary (stage 2 part 4), pure: what is left, how long, in how many items. */
+export function daySummary(open: TodayEntry[], done: TodayEntry[], overdue: number): DaySummary {
+  const importance = (e: TodayEntry) => (e.itemInFocus ? -1 : (e.itemRank ?? 1_000_000));
+  const top = open.reduce<TodayEntry | null>(
+    (best, e) => (best === null || importance(e) < importance(best) ? e : best),
+    null,
+  );
+  return {
+    remaining: open.length,
+    done: done.length,
+    minutes: open.reduce((n, e) => n + (e.task.duration_min ?? 0), 0),
+    items: new Set(open.map((e) => e.itemId)).size,
+    overdue,
+    topItem: top && (top.itemInFocus || top.itemRank !== null) ? top.itemName : null,
+  };
+}

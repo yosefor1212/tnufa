@@ -3,7 +3,7 @@ import { urgencyRank } from "@/lib/planning";
 import type { TaskRow } from "@/types/database";
 import type { PickerTask, Tip, TipState, TodayEntry } from "./types";
 
-export type SelectionLite = { task_id: string; selected_on: string };
+export type SelectionLite = { task_id: string; selected_on: string; position?: number | null };
 export type ItemLite = {
   id: string;
   name: string;
@@ -11,6 +11,9 @@ export type ItemLite = {
   shared: boolean;
   /** I may add this item's tasks to my today list (editor or owner). */
   canPick: boolean;
+  /** Stage 1 importance: place in my manual order, and "in focus now". */
+  rank?: number | null;
+  inFocus?: boolean;
 };
 
 /**
@@ -42,22 +45,41 @@ export function buildTodayList(
       itemName: item.name,
       selectedOn: s.selected_on,
       assigneeName: item.shared && task.assignee_id ? (names[task.assignee_id] ?? null) : null,
+      position: s.position ?? null,
+      itemRank: item.rank ?? null,
+      itemInFocus: item.inFocus ?? false,
     };
     if (task.status === "open") open.push(entry);
     else if (task.completed_at && toLocalDate(task.completed_at, timeZone) === today)
       done.push(entry);
   }
 
-  // Urgency first, then the hour planned (tasks without an hour after), then the oldest pick.
-  open.sort(
-    (a, b) =>
-      urgencyRank(a.task.urgency) - urgencyRank(b.task.urgency) ||
-      (a.task.scheduled_at ?? "99").localeCompare(b.task.scheduled_at ?? "99") ||
-      a.selectedOn.localeCompare(b.selectedOn) ||
-      a.task.created_at.localeCompare(b.task.created_at),
-  );
+  open.sort(compareOpenEntries);
   done.sort((a, b) => (a.task.completed_at ?? "").localeCompare(b.task.completed_at ?? ""));
   return { open, done };
+}
+
+/**
+ * My manual order first (stage 2 part 4). Then urgency (the task's own), then the hour planned
+ * (no hour after), then how important the item is to me (in focus, then my order), then the oldest pick.
+ */
+export function compareOpenEntries(a: TodayEntry, b: TodayEntry): number {
+  const pa = a.position ?? Number.POSITIVE_INFINITY;
+  const pb = b.position ?? Number.POSITIVE_INFINITY;
+  if (pa !== pb) return pa < pb ? -1 : 1;
+  return (
+    urgencyRank(a.task.urgency) - urgencyRank(b.task.urgency) ||
+    (a.task.scheduled_at ?? "99").localeCompare(b.task.scheduled_at ?? "99") ||
+    itemImportance(a) - itemImportance(b) ||
+    a.selectedOn.localeCompare(b.selectedOn) ||
+    a.task.created_at.localeCompare(b.task.created_at)
+  );
+}
+
+/** 0 = in focus now, then my manual order of items, then items I never ranked. */
+function itemImportance(e: TodayEntry): number {
+  if (e.itemInFocus) return -1;
+  return e.itemRank ?? 1_000_000;
 }
 
 /**

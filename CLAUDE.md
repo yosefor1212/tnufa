@@ -61,6 +61,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   items/importance.ts, order-actions.ts, ItemOrderList  סדר חשיבות ידני (שלב 1, /items/order), "בפוקוס עכשיו" (FocusControl), "לא רלוונטי" (ארכיון עם not_relevant_at). טקסטים ב־he-stage1.ts
   projects/         פרויקטים בתוך פריט (שלב 1, migration 0032): ProjectsPanel, ProjectSelect, groupTasksByProject. "כללי" קבוע
   import/           ייבוא משימות (שלב 1 חלק 3, /import): parse.ts טהור (CSV/JSON/Excel לטבלה, טיוטות, classify לכפילויות והיסטוריה), actions.ts (importTasks, getTaskTitles), ImportView. טקסטים ב־he-import.ts
+  today/ (שלב 2 חלק 4, migration 0036): סדר ידני (reorderToday, today_selections.position, ?order=manual), compareOpenEntries (ידני, דחיפות, שעה, חשיבות הפריט), DaySummaryCard + daySummary (day-view.ts)
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם
   goals/            שלב 2 חלק 2 (migration 0035): מטרות נוספות לפריט (item_goals, ExtraGoals) ואבני דרך קבועות (item_milestones, Milestones, milestones.ts טהור). נטענים ב־getItemDetail, בלשונית "פרטים ומטרה". טקסטים ב־he-stage2.ts
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates

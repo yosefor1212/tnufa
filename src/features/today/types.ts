@@ -6,8 +6,12 @@ export type TodayEntry = {
   itemName: string;
   /** Local date (YYYY-MM-DD) the task was first picked. */
   selectedOn: string;
-  /** Assignee name, only for shared items. */
   assigneeName: string | null;
+  /** Stage 2 part 4: my manual place in the list (migration 0036), null = not placed. */
+  position?: number | null;
+  /** The item's importance (stage 1): its place in my order, and "in focus now". */
+  itemRank?: number | null;
+  itemInFocus?: boolean;
 };
 
 export type PickerTask = {

@@ -9,7 +9,8 @@ import { LiveRefresh } from "@/components/layout/LiveRefresh";
 import { InstallBanner } from "@/features/pwa";
 import type { TodayData } from "../types";
 import { isMineOrUnassigned, pickTip } from "../logic";
-import { groupByDayPart } from "../day-view";
+import { daySummary, groupByDayPart } from "../day-view";
+import { DaySummaryCard } from "./DaySummaryCard";
 import { TILE } from "../tile";
 import { nextUp } from "../next-up";
 import { NextUpCard } from "./NextUpCard";
@@ -31,7 +32,10 @@ export function TodayView({
   focus = [],
   planned = null,
   habits = null,
+  manual = false,
 }: {
+  /** Stage 2 part 4: ?order=manual shows the move buttons. */
+  manual?: boolean;
   /** 17ז: today's habits (TodayHabits), from the habits feature. */
   habits?: ReactNode;
   data: TodayData;
@@ -99,6 +103,9 @@ export function TodayView({
           {he.planning.planner.saved(planned)}
         </p>
       ) : null}
+      {open.length ? (
+        <DaySummaryCard summary={daySummary(open, done, data.overdue.length)} />
+      ) : null}
       <TodayAlerts alerts={data.alerts} />
       <OverdueTasks tasks={data.overdue} />
 
@@ -123,6 +130,17 @@ export function TodayView({
           <div className="space-y-6">
             <section>
               <h2 className="sr-only">{he.today.openSection}</h2>
+              {open.length ? (
+                <p className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+                  <Link
+                    href={manual ? "/today" : "/today?order=manual"}
+                    className={buttonClasses("secondary")}
+                  >
+                    {manual ? he.stage2.today.manualOff : he.stage2.today.manualOn}
+                  </Link>
+                  {manual ? <span className="text-muted">{he.stage2.today.manualHint}</span> : null}
+                </p>
+              ) : null}
               {open.length ? <SwipeHint /> : null}
               {open.length ? (
                 <ul aria-label={he.today.openSection} className="space-y-3">
@@ -139,9 +157,18 @@ export function TodayView({
                           <span className="font-normal">({g.entries.length})</span>
                         </summary>
                         <ul className="space-y-2">
-                          {g.entries.map((e) => (
+                          {g.entries.map((e, i) => (
                             <TodayTaskRow
-                              key={`${e.task.id}-${e.task.status}`}
+                              key={`${e.task.id}-${e.task.status}-${e.position}`}
+                              manual={
+                                manual
+                                  ? {
+                                      order: open.map((o) => o.task.id),
+                                      upId: g.entries[i - 1]?.task.id ?? null,
+                                      downId: g.entries[i + 1]?.task.id ?? null,
+                                    }
+                                  : null
+                              }
                               entry={e}
                               today={today}
                               weekStart={data.weekStart}

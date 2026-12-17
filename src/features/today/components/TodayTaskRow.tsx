@@ -17,6 +17,7 @@ import {
   setTaskDone,
   undoPostpone,
 } from "@/features/tasks";
+import { reorderToday } from "../actions";
 import type { TodayEntry } from "../types";
 import { lateMinutes } from "../next-up";
 import { LateBadge } from "./LateBadge";
@@ -38,7 +39,10 @@ export function TodayTaskRow({
   today,
   weekStart,
   nowMinutes,
+  manual = null,
 }: {
+  /** Stage 2 part 4: the manual-order buttons (the whole open order and the neighbours in the group). */
+  manual?: { order: string[]; upId: string | null; downId: string | null } | null;
   entry: TodayEntry;
   today: string;
   weekStart: number;
@@ -54,6 +58,17 @@ export function TodayTaskRow({
   const [menu, setMenu] = useState(false);
   const t = he.today;
   const s = t.swipe;
+  const m = he.stage2.today;
+  const move = (otherId: string | null) =>
+    startTransition(async () => {
+      if (!manual || !otherId) return;
+      const next = [...manual.order];
+      const a = next.indexOf(task.id);
+      const b = next.indexOf(otherId);
+      if (a < 0 || b < 0) return;
+      [next[a], next[b]] = [next[b], next[a]];
+      setResult(await reorderToday(next));
+    });
 
   const toggleDone = (next: boolean, withUndo: boolean) =>
     startTransition(async () => {
@@ -119,6 +134,10 @@ export function TodayTaskRow({
             </Link>
             {!done && lateBy !== null ? <LateBadge minutes={lateBy} /> : null}
             {entry.assigneeName ? <span>{t.assignee(entry.assigneeName)}</span> : null}
+            {!done && entry.itemInFocus ? <span>{m.itemFocus}</span> : null}
+            {!done && !entry.itemInFocus && entry.itemRank ? (
+              <span>{m.itemRank(entry.itemRank)}</span>
+            ) : null}
             {!done && task.due_on ? (
               isOverdue(task.due_on, today) ? (
                 <span className="text-late font-medium">
@@ -143,6 +162,30 @@ export function TodayTaskRow({
           </p>
           <FormMessage message={result?.error} />
         </div>
+        {!done && manual ? (
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              aria-label={m.upLabel(task.title)}
+              disabled={pending || !manual.upId}
+              className={ROW_ACTION}
+              onClick={() => move(manual.upId)}
+            >
+              <span aria-hidden="true">↑</span>
+              <span>{m.up}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={m.downLabel(task.title)}
+              disabled={pending || !manual.downId}
+              className={ROW_ACTION}
+              onClick={() => move(manual.downId)}
+            >
+              <span aria-hidden="true">↓</span>
+              <span>{m.down}</span>
+            </button>
+          </div>
+        ) : null}
         {!done ? (
           <div className="flex shrink-0 items-center">
             <Link

@@ -9,7 +9,7 @@ export const metadata = { title: he.today.title };
 export default async function TodayPage({
   searchParams,
 }: {
-  searchParams: Promise<{ planned?: string }>;
+  searchParams: Promise<{ planned?: string; order?: string }>;
 }) {
   await rollMissedOccurrences();
   const [data, focus, habits, params] = await Promise.all([
@@ -20,6 +20,12 @@ export default async function TodayPage({
   ]);
   const planned = /^\d{1,3}$/.test(params.planned ?? "") ? Number(params.planned) : null;
   return (
-    <TodayView data={data} focus={focus} planned={planned} habits={<TodayHabits data={habits} />} />
+    <TodayView
+      data={data}
+      focus={focus}
+      planned={planned}
+      manual={params.order === "manual"}
+      habits={<TodayHabits data={habits} />}
+    />
   );
 }

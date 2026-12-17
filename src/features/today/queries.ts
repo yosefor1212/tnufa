@@ -10,6 +10,7 @@ import {
   buildTodayList,
   withPlannedTasks,
   type ItemLite,
+  type SelectionLite,
 } from "./logic";
 import { greetingFor, streakDays } from "./day-view";
 import type { MemberRole } from "@/types/database";
@@ -29,20 +30,20 @@ export async function getTodayData(): Promise<TodayData> {
   const today = todayIn(profile.timezone);
 
   // RLS returns only items I'm a member of; tasks only of those items.
-  const [{ data: selections, error: selError }, { data: items, error: itemsError }] =
-    await Promise.all([
-      supabase
-        .from("today_selections")
-        .select("task_id, selected_on")
-        .eq("user_id", profile.id)
-        .is("removed_at", null),
-      supabase
-        .from("items")
-        .select(
-          "id, name, archived_at, stage, is_paused, created_at, stage_changed_at, parked, goal_text, goal_target, goal_current",
-        )
-        .is("archived_at", null),
-    ]);
+  const selectionsQuery = (columns: string) =>
+    supabase
+      .from("today_selections")
+      .select(columns)
+      .eq("user_id", profile.id)
+      .is("removed_at", null);
+  const [withPosition, { data: items, error: itemsError }] = await Promise.all([
+    selectionsQuery("task_id, selected_on, position"),
+    supabase.from("items").select("*").is("archived_at", null),
+  ]);
+  // Before migration 0036 there is no position column: read the list without it.
+  const plain = withPosition.error ? await selectionsQuery("task_id, selected_on") : null;
+  const selError = plain ? plain.error : withPosition.error;
+  const selections = ((plain ?? withPosition).data ?? []) as unknown as SelectionLite[];
   if (selError) throw selError;
   if (itemsError) throw itemsError;
 
@@ -68,6 +69,8 @@ export async function getTodayData(): Promise<TodayData> {
     shared: (memberCount.get(i.id) ?? 1) > 1,
     // Picking tasks for "today" needs edit rights (enforced by RLS too).
     canPick: canDo(myRole.get(i.id) ?? "viewer", "editContent"),
+    rank: i.importance_rank ?? null,
+    inFocus: Boolean(i.focus_now) && (!i.focus_until || i.focus_until >= today),
   }));
 
   const assigneeIds = [

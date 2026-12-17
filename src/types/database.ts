@@ -372,6 +372,8 @@ export type TodaySelectionRow = {
   task_id: string;
   selected_on: string;
   removed_at: Timestamp | null;
+  /** Missing before migration 0036: my manual place in the today list. */
+  position?: number | null;
   created_at: Timestamp;
 };
 
