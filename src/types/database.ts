@@ -288,6 +288,15 @@ export type ProjectRow = {
   archived_at: Timestamp | null;
   created_by: string | null;
   created_at: Timestamp;
+  /** Migration 0042: only chosen participants see its tasks. Missing before the migration. */
+  restricted?: boolean;
+};
+
+export type ProjectMemberRow = {
+  project_id: string;
+  user_id: string;
+  added_by: string | null;
+  created_at: Timestamp;
 };
 
 export type TaskRow = {
@@ -476,6 +485,7 @@ export type Database = {
       >;
       task_dependencies: Table<TaskDependencyRow, "task_id" | "depends_on_id">;
       projects: Table<ProjectRow, "item_id" | "name">;
+      project_members: Table<ProjectMemberRow, "project_id" | "user_id">;
       today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;
       item_events: Table<ItemEventRow, "item_id" | "kind">;
       dismissed_alerts: Table<DismissedAlertRow, "kind">;

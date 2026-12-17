@@ -80,11 +80,16 @@ export function ItemDetailView({
           today: todayIn(detail.profile.timezone),
           weekStart: detail.profile.week_start,
           canEdit,
+          isOwner: role === "owner",
           projects: detail.projects.map((p) => ({
             id: p.id,
             name: p.name,
             isDefault: p.is_default,
             archived: Boolean(p.archived_at),
+            restricted: Boolean(p.restricted),
+            memberIds: detail.projectMembers
+              .filter((m) => m.project_id === p.id)
+              .map((m) => m.user_id),
             openCount: detail.tasks.filter(
               (t) => t.status === "open" && (t.project_id ?? defaultProjectId) === p.id,
             ).length,

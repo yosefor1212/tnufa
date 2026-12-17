@@ -3,10 +3,78 @@
 import { useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, FormErrors, FormMessage, TextField, useFormAction } from "@/components/ui";
-import { createProject, renameProject, setProjectArchived } from "../actions";
+import { createProject, renameProject, saveProjectAccess, setProjectArchived } from "../actions";
 import type { ProjectInfo } from "../types";
 
-function ProjectRowEditor({ project, canEdit }: { project: ProjectInfo; canEdit: boolean }) {
+type Person = { userId: string; name: string };
+
+/** Owner only: limit a project to chosen participants (migration 0042). */
+function AccessEditor({ project, people }: { project: ProjectInfo; people: Person[] }) {
+  const a = he.stage1.projects.access;
+  const [restricted, setRestricted] = useState(project.restricted);
+  const [chosen, setChosen] = useState<string[]>(project.memberIds);
+  const [message, setMessage] = useState<string>();
+  const [ok, setOk] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const toggle = (id: string) =>
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  return (
+    <div className="bg-surface space-y-2 rounded-2xl p-3">
+      <label className="flex min-h-11 items-center gap-2">
+        <input
+          type="checkbox"
+          className="size-5"
+          checked={restricted}
+          onChange={(e) => setRestricted(e.currentTarget.checked)}
+        />
+        <span>{a.toggle}</span>
+      </label>
+      <p className="text-muted text-sm">{a.hint}</p>
+      {restricted ? (
+        <fieldset className="space-y-1">
+          <legend className="font-medium">{a.who}</legend>
+          {people.length === 0 ? <p className="text-muted text-sm">{a.noOthers}</p> : null}
+          {people.map((p) => (
+            <label key={p.userId} className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={chosen.includes(p.userId)}
+                onChange={() => toggle(p.userId)}
+              />
+              <span>{p.name}</span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      <Button
+        variant="secondary"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            const r = await saveProjectAccess(project.id, restricted, chosen);
+            setMessage(r?.error);
+            setOk(!r?.error);
+          })
+        }
+      >
+        {a.save}
+      </Button>
+      <FormMessage message={message} />
+      <FormMessage tone="success" message={ok ? he.common.saved : undefined} />
+    </div>
+  );
+}
+
+function ProjectRowEditor({
+  project,
+  canEdit,
+  people,
+}: {
+  project: ProjectInfo;
+  canEdit: boolean;
+  people: Person[] | null;
+}) {
   const p = he.stage1.projects;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(project.name);
@@ -27,6 +95,11 @@ function ProjectRowEditor({ project, canEdit }: { project: ProjectInfo; canEdit:
           <span className="text-muted ms-2 text-sm font-normal">
             {p.openTasks(project.openCount)}
           </span>
+          {project.restricted ? (
+            <span className="bg-surface border-line ms-2 rounded-full border px-2 py-0.5 text-xs">
+              {p.access.restrictedBadge}
+            </span>
+          ) : null}
         </p>
         {canEdit && !project.isDefault ? (
           <div className="flex flex-wrap gap-2">
@@ -68,6 +141,7 @@ function ProjectRowEditor({ project, canEdit }: { project: ProjectInfo; canEdit:
           </Button>
         </form>
       ) : null}
+      {people && !project.isDefault ? <AccessEditor project={project} people={people} /> : null}
       <FormMessage message={message} />
     </li>
   );
@@ -78,10 +152,16 @@ export function ProjectsPanel({
   itemId,
   projects,
   canEdit,
+  isOwner,
+  members,
+  currentUserId,
 }: {
   itemId: string;
   projects: ProjectInfo[];
   canEdit: boolean;
+  isOwner: boolean;
+  members: Person[];
+  currentUserId: string;
 }) {
   const p = he.stage1.projects;
   const { state, pending, onSubmit, ref } = useFormAction(createProject.bind(null, itemId));
@@ -93,6 +173,7 @@ export function ProjectsPanel({
             key={`${project.id}-${project.name}`}
             project={project}
             canEdit={canEdit}
+            people={isOwner ? members.filter((m) => m.userId !== currentUserId) : null}
           />
         ))}
       </ul>

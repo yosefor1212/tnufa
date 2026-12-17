@@ -173,7 +173,8 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     : { data: [], error: null };
   const dependencies = depError ? [] : (depRows ?? []);
 
-  const [goalsRes, milestonesRes, financeRes, documentsRes] = await Promise.all([
+  const projectIds = (projectRows ?? []).map((p) => p.id);
+  const [goalsRes, milestonesRes, financeRes, documentsRes, projectMembersRes] = await Promise.all([
     supabase
       .from("item_goals")
       .select("*")
@@ -193,6 +194,7 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
       .select("*")
       .eq("item_id", itemId)
       .order("created_at", { ascending: false }),
+    supabase.from("project_members").select("project_id, user_id").in("project_id", projectIds),
   ]);
 
   const userIds = (memberRows ?? []).map((m) => m.user_id);
@@ -234,6 +236,7 @@ export async function getItemDetail(itemId: string): Promise<ItemDetail | null> 
     parking: await parkingInfo(supabase, item, profile),
     inFocus: isInFocus(item, todayIn(profile.timezone)),
     projects: projectRows ?? [],
+    projectMembers: projectMembersRes.error ? [] : (projectMembersRes.data ?? []),
     dependencies,
     extraGoals: goalsRes.error ? [] : (goalsRes.data ?? []),
     milestones: milestonesRes.error ? [] : (milestonesRes.data ?? []),

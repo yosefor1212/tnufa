@@ -6,4 +6,8 @@ export type ProjectInfo = {
   isDefault: boolean;
   archived: boolean;
   openCount: number;
+  /** Migration 0042: only the owner and the chosen participants see its tasks. */
+  restricted: boolean;
+  /** Chosen participants (user ids) of a restricted project. */
+  memberIds: string[];
 };

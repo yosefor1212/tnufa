@@ -19,6 +19,8 @@ export type ItemTasks = {
   today: string;
   weekStart: number;
   canEdit: boolean;
+  /** The item's owner: the only one who can restrict a project to chosen participants. */
+  isOwner?: boolean;
   /** Participants who can be assigned. Assignees are shown only when there is more than one. */
   members: { userId: string; name: string }[];
   /** 18: the item's projects ("כללי" first, always there). */

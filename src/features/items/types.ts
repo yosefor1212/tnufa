@@ -66,6 +66,8 @@ export type ItemDetail = {
   inFocus?: boolean;
   /** 18: the item's projects (the default "כללי" first). */
   projects: ProjectRow[];
+  /** Migration 0042: chosen participants of restricted projects (empty before it). */
+  projectMembers: { project_id: string; user_id: string }[];
   /** Stage 2: task dependencies (empty before migration 0034). */
   dependencies: { task_id: string; depends_on_id: string }[];
   /** Stage 2 part 2: extra goals and milestones (empty before migration 0035). */

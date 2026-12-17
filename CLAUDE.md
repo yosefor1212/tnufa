@@ -59,7 +59,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     בבדיקות e2e: openTab(page, "פרטים ומטרה") לפני שדות הפריט; openSection(page) פותח את ההיסטוריה
                     פריט אישי "כללי" (17ב, migration 0031): items.is_general, ensure_general_item(). לא בלוח ולא בדירוג
   items/importance.ts, order-actions.ts, ItemOrderList  סדר חשיבות ידני (שלב 1, /items/order), "בפוקוס עכשיו" (FocusControl), "לא רלוונטי" (ארכיון עם not_relevant_at). טקסטים ב־he-stage1.ts
-  projects/         פרויקטים בתוך פריט (שלב 1, migration 0032): ProjectsPanel, ProjectSelect, groupTasksByProject. "כללי" קבוע
+  projects/         פרויקטים בתוך פריט (שלב 1, migration 0032): ProjectsPanel, ProjectSelect, groupTasksByProject. "כללי" קבוע. הרשאות לפי פרויקט (migration 0042): saveProjectAccess, can_see_project ב־RLS של משימות, רק הבעלים מגביל
   import/           ייבוא משימות (שלב 1 חלק 3, /import; שלב 3: text.ts + ImportText, הדבקה או הכתבה): parse.ts טהור (CSV/JSON/Excel לטבלה, טיוטות, classify לכפילויות והיסטוריה), actions.ts (importTasks, getTaskTitles), ImportView. טקסטים ב־he-import.ts
   today/ (שלב 2 חלק 4, migration 0036): סדר ידני (reorderToday, today_selections.position, ?order=manual), compareOpenEntries (ידני, דחיפות, שעה, חשיבות הפריט), DaySummaryCard + daySummary (day-view.ts)
   planner/          תכנון שבועי וחודשי (שלב 2 חלק 5, /planner, בלי migration): logic.ts טהור (buildPlanPeriod), queries.ts, PlannerView, PlaceTask (שיבוץ משימה בלי יום דרך moveTask של היומן)

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { he } from "@/lib/i18n/he";
 import { createClient } from "@/lib/supabase/server";
+import { isMissingColumn, isMissingTable } from "@/lib/supabase/missing-column";
 import type { FormResult } from "@/lib/forms";
 
 type Result = FormResult | undefined;
@@ -93,6 +94,46 @@ export async function setProjectArchived(projectId: string, archived: boolean): 
     .eq("id", projectId)
     .select("id");
   if (error || !data?.length) return { error: he.items.errors.noPermission };
+  refresh(project.item_id);
+  return { success: he.common.saved };
+}
+
+/**
+ * Restrict a project to chosen participants, or open it to everyone again (migration 0042).
+ * Only the item's owner can: the database refuses anyone else. The owner always sees every project.
+ */
+export async function saveProjectAccess(
+  projectId: string,
+  restricted: boolean,
+  userIds: string[],
+): Promise<Result> {
+  const a = he.stage1.projects.access;
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("item_id, is_default")
+    .eq("id", projectId)
+    .maybeSingle();
+  if (!project) return { error: he.items.errors.noPermission };
+  if (project.is_default) return { error: a.defaultError };
+
+  const upd = await supabase
+    .from("projects")
+    .update({ restricted })
+    .eq("id", projectId)
+    .select("id");
+  if (upd.error && isMissingColumn(upd.error)) return { error: a.unavailable };
+  if (upd.error || !upd.data?.length) return { error: a.ownerOnly };
+
+  const del = await supabase.from("project_members").delete().eq("project_id", projectId);
+  if (del.error) return { error: isMissingTable(del.error) ? a.unavailable : a.ownerOnly };
+  const chosen = restricted ? [...new Set(userIds)] : [];
+  if (chosen.length) {
+    const ins = await supabase
+      .from("project_members")
+      .insert(chosen.map((user_id) => ({ project_id: projectId, user_id })));
+    if (ins.error) return { error: a.ownerOnly };
+  }
   refresh(project.item_id);
   return { success: he.common.saved };
 }

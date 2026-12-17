@@ -165,7 +165,14 @@ export function TaskSection({ data }: { data: ItemTasks }) {
       ) : null}
 
       <Disclosure title={he.stage1.projects.section} count={data.projects.length}>
-        <ProjectsPanel itemId={data.itemId} projects={data.projects} canEdit={canEdit} />
+        <ProjectsPanel
+          itemId={data.itemId}
+          projects={data.projects}
+          canEdit={canEdit}
+          isOwner={Boolean(data.isOwner)}
+          currentUserId={data.currentUserId}
+          members={data.members}
+        />
       </Disclosure>
     </div>
   );
