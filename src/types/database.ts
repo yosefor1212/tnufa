@@ -204,6 +204,8 @@ export type ItemRow = {
   score_edge: number | null;
   score_scale: number | null;
   score_independence: number | null;
+  /** Stage 3 (migration 0037). Missing before the migration runs. */
+  score_basis?: unknown;
   scored_at: Timestamp | null;
   archived_at: Timestamp | null;
   stage_changed_at: Timestamp;

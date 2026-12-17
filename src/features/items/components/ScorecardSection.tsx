@@ -5,6 +5,7 @@ import { he } from "@/lib/i18n/he";
 import { Button } from "@/components/ui";
 import type { ItemRow } from "@/types/database";
 import { scorecard } from "../scorecard";
+import { parseBasis } from "../score-basis";
 import { FeasibilityResult } from "./FeasibilityResult";
 import { FeasibilityWizard } from "./FeasibilityWizard";
 import { HEADER_LINK } from "./ItemHeader";
@@ -18,7 +19,12 @@ export function ScorecardSection({ item, canEdit }: { item: ItemRow; canEdit: bo
   return (
     <div className="space-y-4">
       {card.answered ? (
-        <FeasibilityResult card={card} itemId={item.id} canEdit={canEdit} />
+        <FeasibilityResult
+          card={card}
+          itemId={item.id}
+          canEdit={canEdit}
+          basis={parseBasis(item.score_basis)}
+        />
       ) : (
         <>
           <p className="text-muted">{s.empty}</p>
@@ -34,6 +40,7 @@ export function ScorecardSection({ item, canEdit }: { item: ItemRow; canEdit: bo
             itemId={item.id}
             itemName={item.name}
             initial={card.values}
+            initialBasis={parseBasis(item.score_basis)}
             open={open}
             onClose={() => setOpen(false)}
           />
@@ -63,6 +70,7 @@ export function FeasibilityButton({ item, autoOpen }: { item: ItemRow; autoOpen:
         itemId={item.id}
         itemName={item.name}
         initial={scorecard(item).values}
+        initialBasis={parseBasis(item.score_basis)}
         open={open}
         onClose={() => setOpen(false)}
       />

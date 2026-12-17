@@ -5,6 +5,7 @@ import { he } from "@/lib/i18n/he";
 import { Button, FormMessage, ProgressBar, cn } from "@/components/ui";
 import { addTask } from "@/features/tasks";
 import { SCORE_KEYS, percentOf, type Scorecard } from "../scorecard";
+import { basisOf, basisSummary, type ScoreBasis } from "../score-basis";
 
 const VERDICT_TONE = {
   invest: "bg-wash text-ink",
@@ -21,11 +22,14 @@ export function FeasibilityResult({
   card,
   itemId,
   canEdit,
+  basis = {},
   compact = false,
 }: {
   card: Scorecard;
   itemId: string;
   canEdit: boolean;
+  /** Stage 3: what each answer rests on. */
+  basis?: ScoreBasis;
   /** In the ranking: no bars, no "add as task". */
   compact?: boolean;
 }) {
@@ -34,6 +38,8 @@ export function FeasibilityResult({
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const next = card.weakest ? s.questions[card.weakest] : null;
+  const b = he.stage3.basis;
+  const summary = basisSummary(card.values, basis);
 
   return (
     <div className="space-y-4">
@@ -50,6 +56,14 @@ export function FeasibilityResult({
         <p className="text-muted">{s.partial(card.answered)}</p>
       )}
       {card.score !== null ? <ProgressBar value={card.score} label={s.totalLabel} /> : null}
+      {card.answered && !compact ? (
+        <div className="space-y-1">
+          <p className="text-sm font-medium" data-testid="basis-summary">
+            {b.summary(summary.verified, summary.answered)}
+          </p>
+          <p className="text-muted text-xs">{b.disclaimer}</p>
+        </div>
+      ) : null}
 
       {compact ? null : (
         <ul className="space-y-2" aria-label={s.barsLabel}>
@@ -74,6 +88,14 @@ export function FeasibilityResult({
                     </span>
                   </span>
                 )}
+                {value !== null ? (
+                  <span className="text-muted text-xs sm:col-span-2">
+                    <strong className="text-ink font-semibold">
+                      {b[basisOf(basis, key).basis]}
+                    </strong>
+                    {basisOf(basis, key).note ? `: ${basisOf(basis, key).note}` : ""}
+                  </span>
+                ) : null}
               </li>
             );
           })}

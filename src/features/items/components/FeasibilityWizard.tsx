@@ -5,6 +5,7 @@ import { he } from "@/lib/i18n/he";
 import { Button, Dialog, FormMessage, ProgressBar, cn } from "@/components/ui";
 import { saveScorecard } from "../actions";
 import { ANSWER_VALUES, SCORE_KEYS, answerIndex, type ScoreKey } from "../scorecard";
+import { BASIS_KINDS, NOTE_MAX, basisOf, type ScoreBasis } from "../score-basis";
 
 type Values = Record<ScoreKey, number | null>;
 
@@ -17,28 +18,37 @@ export function FeasibilityWizard({
   itemId,
   itemName,
   initial,
+  initialBasis,
   open,
   onClose,
 }: {
   itemId: string;
   itemName: string;
   initial: Values;
+  initialBasis: ScoreBasis;
   open: boolean;
   onClose: () => void;
 }) {
   const s = he.scorecard;
+  const b = he.stage3.basis;
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<Values>(initial);
+  const [basis, setBasis] = useState<ScoreBasis>(initialBasis);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const key = SCORE_KEYS[step];
   const q = s.questions[key];
   const chosen = answerIndex(values[key]);
+  const current = basisOf(basis, key);
 
   const save = (next: Values) =>
     startTransition(async () => {
       const fd = new FormData();
       for (const k of SCORE_KEYS) fd.set(k, next[k] === null ? "" : String(next[k]));
+      for (const k of SCORE_KEYS) {
+        fd.set(`basis_${k}`, basisOf(basis, k).basis);
+        fd.set(`note_${k}`, basisOf(basis, k).note);
+      }
       const result = await saveScorecard(itemId, undefined, fd);
       if (result?.error) {
         setError(result.error);
@@ -79,6 +89,56 @@ export function FeasibilityWizard({
             <span className="text-muted block text-sm font-normal">{q.label}</span>
             {q.question}
           </legend>
+          <p className="text-muted text-sm">
+            {b.why} {b.why_[key]}
+          </p>
+          <div className="border-line space-y-2 rounded-2xl border p-3">
+            <p className="text-sm font-medium" id={`basis-${key}`}>
+              {b.legend}
+            </p>
+            <div role="group" aria-labelledby={`basis-${key}`} className="flex flex-wrap gap-2">
+              {BASIS_KINDS.map((kind) => {
+                const on = current.basis === kind;
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={pending}
+                    onClick={() =>
+                      setBasis((prev) => ({
+                        ...prev,
+                        [key]: { ...basisOf(prev, key), basis: kind },
+                      }))
+                    }
+                    className={cn(
+                      "focus-visible:outline-brand-700 min-h-11 rounded-full border-2 px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2",
+                      on ? "border-brand-700 bg-wash" : "border-line hover:bg-surface bg-white",
+                    )}
+                  >
+                    {on ? <span aria-hidden="true">✓ </span> : null}
+                    {b[kind]}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-muted text-xs">{b[`${current.basis}Hint`]}</p>
+            <label className="block text-sm">
+              {b.noteLabel}
+              <textarea
+                rows={2}
+                maxLength={NOTE_MAX}
+                value={current.note}
+                placeholder={b.notePlaceholder}
+                disabled={pending}
+                onChange={(e) => {
+                  const note = e.currentTarget.value;
+                  setBasis((prev) => ({ ...prev, [key]: { ...basisOf(prev, key), note } }));
+                }}
+                className="border-line focus-visible:outline-brand-700 mt-1 block w-full rounded-xl border bg-white p-2 text-base focus-visible:outline-2"
+              />
+            </label>
+          </div>
           <div className="grid gap-2">
             {q.answers.map((text, i) => (
               <button

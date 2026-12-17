@@ -72,6 +72,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
                     saved-filters.ts / saved-filter-actions.ts, SavedFilters. filtersToQuery = אותם שמות כמו parseItemFilters
   items/board.ts    לוח שלבים (13ב): /items/board, עמודה לכל שלב (StageBoard, BoardCard). גרירה במצביע + כפתורי
                     "השלב הקודם/הבא" בכל כרטיס (החלופה הנגישה). השינוי דרך setItemStage, כמו בדף הפריט
+  items/score-basis.ts  שלב 3 (migration 0037): "נתון מאומת"/"השערה" + הסבר לכל תשובה (parseBasis, basisSummary), טקסטים ב־he-stage3.ts
   items/scorecard.ts  בדיקת כדאיות (17ז): 7 שאלות, 4 תשובות (1/2/4/5), ציון מתוך 100, המלצה וצעד הבא. אשף: FeasibilityWizard,
                     תוצאה: FeasibilityResult. מסך "איזה רעיון הכי שווה" /ranking (RankingView), ?check=1 בדף פריט פותח את האשף
   review/           סיכום שבועי (/review): logic.ts טהור, load.ts (עובד גם עם לקוח השרת של ה־cron), פוקוס שבועי, מייל

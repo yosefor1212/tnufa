@@ -14,7 +14,8 @@ import { parseTags } from "./tags";
 import { ITEM_STAGES, ITEM_TYPES } from "./filters";
 import { fieldErrors, parseNumberInput } from "@/lib/forms";
 import { isMissingColumn } from "@/lib/supabase/missing-column";
-import { SCORE_KEYS, parseScore, scoreColumn } from "./scorecard";
+import { SCORE_KEYS, parseScore, scoreColumn, type ScoreKey } from "./scorecard";
+import { readBasisForm } from "./score-basis";
 import type { ActionResult } from "./types";
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -264,10 +265,17 @@ export async function saveScorecard(
   fd: FormData,
 ): Promise<ActionResult> {
   const patch: Partial<ItemRow> = {};
+  const answers = {} as Record<ScoreKey, number | null>;
   for (const key of SCORE_KEYS) {
     const value = parseScore(text(fd, key));
     if (value === undefined) return { error: he.common.genericError };
     patch[scoreColumn(key)] = value;
+    answers[key] = value;
   }
-  return updateItem(itemId, patch);
+  // Stage 3: what each answer rests on. Before migration 0037 there is no column: save the answers.
+  const withBasis = fd.has("basis_need")
+    ? { ...patch, score_basis: readBasisForm(fd, answers) }
+    : patch;
+  const saved = await updateItem(itemId, withBasis);
+  return saved?.missingColumn && withBasis !== patch ? updateItem(itemId, patch) : saved;
 }
