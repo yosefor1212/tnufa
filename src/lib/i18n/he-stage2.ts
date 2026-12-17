@@ -67,6 +67,7 @@ export const heStage2 = {
     items: "פריטים פעילים",
     inFocus: "בפוקוס עכשיו",
     stuck: "תקועים",
+    parked: "בהמתנה (בחניה)",
     open: "משימות פתוחות",
     overdue: "באיחור",
     waiting: "ממתינות",
@@ -74,8 +75,7 @@ export const heStage2 = {
     doneWeek: "הושלמו ב־7 ימים",
     numberLabel: (name: string, n: number) => `${name}: ${n}`,
     businessesTitle: "פריט אחרי פריט",
-    businessesEmpty:
-      "אין עדיין פריטים פעילים. פריט חדש מתחיל בחניה: הפעל אותו מדף הפריט כדי שיופיע כאן.",
+    businessesEmpty: "אין עדיין פריטים פעילים. צור רעיון או עסק כדי להתחיל.",
     emptyAction: "לפריטים",
     colOpen: (n: number) => `${n} פתוחות`,
     colOverdue: (n: number) => `${n} באיחור`,

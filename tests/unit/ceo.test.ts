@@ -88,6 +88,26 @@ describe("buildCeo", () => {
     expect(data.lists.stuck.map((r) => r.item.id)).toEqual(["a"]);
   });
 
+  it("counts items waiting in parking separately, so a new user does not see nothing", () => {
+    const data = buildCeo({
+      ...base,
+      items: [
+        { item: item("k", { parked: true }), isStuck: false, inFocus: false, goalPercent: null },
+        {
+          item: item("g", { parked: true, is_general: true }),
+          isStuck: false,
+          inFocus: false,
+          goalPercent: null,
+        },
+      ],
+      tasks: [task("1", "k")],
+      links: [],
+    });
+    expect(data.totals.items).toBe(0);
+    expect(data.totals.parked).toBe(1);
+    expect(data.lists.parked.map((p) => p.item.id)).toEqual(["k"]);
+  });
+
   it("shows the next milestone per item", () => {
     const data = buildCeo({
       ...base,

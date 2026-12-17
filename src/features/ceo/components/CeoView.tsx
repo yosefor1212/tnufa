@@ -4,7 +4,7 @@ import { EmptyState, PageHeader, buttonClasses } from "@/components/ui";
 import type { CeoData, CeoDetailTask } from "../logic";
 
 const c = he.stage2.ceo;
-export const CEO_SHOWS = ["stuck", "open", "overdue", "waiting", "blocked"] as const;
+export const CEO_SHOWS = ["stuck", "parked", "open", "overdue", "waiting", "blocked"] as const;
 export type CeoShow = (typeof CEO_SHOWS)[number];
 
 function NumberCard({
@@ -63,12 +63,13 @@ export function CeoView({ data, show }: { data: CeoData; show: CeoShow | null })
   const { totals: t, rows, lists } = data;
   const m = he.stage2.milestones;
   const here = (s: CeoShow) => `/ceo?show=${s}#ceo-details`;
-  const detailsList = show === "stuck" ? null : show ? lists[show] : null;
+  const itemList = show === "stuck" ? lists.stuck : show === "parked" ? lists.parked : null;
+  const detailsList = show && !itemList ? lists[show as "open"] : null;
 
   return (
     <>
       <PageHeader title={c.title} subtitle={c.subtitle} />
-      {rows.length ? (
+      {rows.length || t.parked ? (
         <div className="space-y-6">
           <ul
             data-tour="ceo-numbers"
@@ -77,6 +78,12 @@ export function CeoView({ data, show }: { data: CeoData; show: CeoShow | null })
           >
             <NumberCard label={c.items} value={t.items} href="/items" />
             <NumberCard label={c.inFocus} value={t.inFocus} href="/items" />
+            <NumberCard
+              label={c.parked}
+              value={t.parked}
+              href={here("parked")}
+              active={show === "parked"}
+            />
             <NumberCard
               label={c.stuck}
               value={t.stuck}
@@ -124,10 +131,10 @@ export function CeoView({ data, show }: { data: CeoData; show: CeoShow | null })
                   {c.detailsClose}
                 </Link>
               </div>
-              {show === "stuck" ? (
-                lists.stuck.length ? (
+              {itemList ? (
+                itemList.length ? (
                   <ul className="divide-line divide-y">
-                    {lists.stuck.map((r) => (
+                    {itemList.map((r) => (
                       <li key={r.item.id}>
                         <Link
                           href={`/items/${r.item.id}`}
@@ -153,6 +160,7 @@ export function CeoView({ data, show }: { data: CeoData; show: CeoShow | null })
             <h2 id="ceo-items-title" className="mb-2 text-lg font-semibold">
               {c.businessesTitle}
             </h2>
+            {rows.length ? null : <p className="text-muted">{c.businessesEmpty}</p>}
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {rows.map((r) => (
                 <li key={r.item.id} className="border-line rounded-3xl border bg-white p-4">

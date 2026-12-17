@@ -43,11 +43,14 @@ export type CeoData = {
     waiting: number;
     blocked: number;
     doneWeek: number;
+    /** Items waiting in parking (not active yet). */
+    parked: number;
   };
   rows: CeoRow[];
   /** The lists behind the numbers (what a click on a number shows). */
   lists: {
     stuck: CeoRow[];
+    parked: { item: ItemRow }[];
     overdue: CeoDetailTask[];
     waiting: CeoDetailTask[];
     blocked: CeoDetailTask[];
@@ -81,7 +84,16 @@ export function buildCeo(input: {
     note: task.waiting_note ?? null,
   });
 
-  const lists: CeoData["lists"] = { stuck: [], overdue: [], waiting: [], blocked: [], open: [] };
+  const lists: CeoData["lists"] = {
+    stuck: [],
+    parked: input.items
+      .filter(({ item }) => !item.is_general && !item.archived_at && item.parked)
+      .map(({ item }) => ({ item })),
+    overdue: [],
+    waiting: [],
+    blocked: [],
+    open: [],
+  };
   const rows: CeoRow[] = active.map((a) => {
     const mine = tasks.filter((t) => t.item_id === a.item.id);
     const open = mine.filter((t) => t.status === "open");
@@ -125,6 +137,7 @@ export function buildCeo(input: {
       waiting: sum((r) => r.waiting),
       blocked: sum((r) => r.blocked),
       doneWeek: sum((r) => r.doneWeek),
+      parked: lists.parked.length,
     },
     rows,
     lists,

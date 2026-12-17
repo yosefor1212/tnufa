@@ -12,7 +12,7 @@ test("the CEO screen: numbers open their details", async ({ page }) => {
   const numbers = page.getByRole("list", { name: "המספרים החשובים" });
   // With no active items the screen explains and offers the way forward; otherwise all numbers are links.
   if (await numbers.count()) {
-    await expect(numbers.getByRole("link")).toHaveCount(8);
+    await expect(numbers.getByRole("link")).toHaveCount(9);
     await numbers.getByRole("link", { name: /^באיחור: \d+$/ }).click();
     await expect(page).toHaveURL(/\/ceo\?show=overdue/);
     await expect(page.getByRole("region", { name: "באיחור" })).toBeVisible();
