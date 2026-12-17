@@ -74,7 +74,8 @@ export const heStage2 = {
     doneWeek: "הושלמו ב־7 ימים",
     numberLabel: (name: string, n: number) => `${name}: ${n}`,
     businessesTitle: "פריט אחרי פריט",
-    businessesEmpty: "אין עדיין פריטים פעילים. הפעל רעיון או עסק כדי לראות אותו כאן.",
+    businessesEmpty:
+      "אין עדיין פריטים פעילים. פריט חדש מתחיל בחניה: הפעל אותו מדף הפריט כדי שיופיע כאן.",
     emptyAction: "לפריטים",
     colOpen: (n: number) => `${n} פתוחות`,
     colOverdue: (n: number) => `${n} באיחור`,

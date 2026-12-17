@@ -70,8 +70,13 @@ test("plan my day", async ({ page }, info) => {
   await expect(rows.first()).toContainText(/\d\d:\d\d–\d\d:\d\d/);
 
   // move with the buttons
-  await page.getByRole("button", { name: `למטה: ${urgent}` }).click();
-  await expect(rows.first()).toContainText(short);
+  // the button can be pressed before the page is interactive: press again until the order changes
+  await expect(async () => {
+    if (!(await rows.first().textContent())?.includes(short)) {
+      await page.getByRole("button", { name: `למטה: ${urgent}` }).click({ timeout: 1000 });
+    }
+    await expect(rows.first()).toContainText(short, { timeout: 1500 });
+  }).toPass();
   await expect(page.getByRole("button", { name: `למעלה: ${short}` })).toBeDisabled();
 
   // take one off and bring it back
