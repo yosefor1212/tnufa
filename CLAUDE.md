@@ -65,6 +65,7 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   planner/          תכנון שבועי וחודשי (שלב 2 חלק 5, /planner, בלי migration): logic.ts טהור (buildPlanPeriod), queries.ts, PlannerView, PlaceTask (שיבוץ משימה בלי יום דרך moveTask של היומן)
   reports/compare.ts  השוואה לתקופה הקודמת (change, comparePeriods) בכל דוח: PeriodComparisonCard
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם
+  documents/        שלב 3 חלק 4 (migration 0039): תיקיית מסמכים לפריט, קישורים עם "מי רואה" (DocumentsSection בלשונית "פרטים ומטרה"), logic.ts (parseDocumentUrl)
   finance/          שלב 3 חלק 2 (migration 0038): הכנסות והוצאות לפריט (FinanceSection בלשונית "פרטים ומטרה", רק לעורכים), logic.ts טהור (parseAmount באגורות, summarize, byMonth). טקסטים ב־he-stage3.ts
   goals/            שלב 2 חלק 2 (migration 0035): מטרות נוספות לפריט (item_goals, ExtraGoals) ואבני דרך קבועות (item_milestones, Milestones, milestones.ts טהור). נטענים ב־getItemDetail, בלשונית "פרטים ומטרה". טקסטים ב־he-stage2.ts
   items/goals.ts    מטרה לפריט: goalStatus (אחוז, הושגה, באיחור). תאריכי יעד: isOverdue ב־lib/dates

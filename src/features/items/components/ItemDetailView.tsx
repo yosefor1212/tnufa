@@ -16,6 +16,7 @@ import { FocusControl } from "./FocusControl";
 import { GoalSection } from "./GoalSection";
 import { ExtraGoals, Milestones } from "@/features/goals";
 import { FinanceSection } from "@/features/finance";
+import { DocumentsSection } from "@/features/documents";
 import { milestoneViews } from "@/lib/planning";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
@@ -138,6 +139,9 @@ export function ItemDetailView({
         />
       </Section>
 
+      <Section title={he.stage3.documents.section}>
+        <DocumentsSection itemId={item.id} documents={detail.documents} canEdit={canEdit} />
+      </Section>
       {canEdit ? (
         <Section title={he.stage3.finance.section}>
           <FinanceSection

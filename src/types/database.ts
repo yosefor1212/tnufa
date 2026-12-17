@@ -361,6 +361,18 @@ export type ItemFinanceRow = {
   created_at: Timestamp;
 };
 
+/** Migration 0039: a link in an item's documents folder. */
+export type ItemDocumentRow = {
+  id: string;
+  item_id: string;
+  title: string;
+  url: string;
+  note: string | null;
+  visibility: "all" | "editors";
+  created_by: string | null;
+  created_at: Timestamp;
+};
+
 export type MilestoneKind =
   "spec" | "setup" | "launch" | "first_customer" | "profitability" | "expansion";
 
@@ -441,6 +453,7 @@ export type Database = {
       tasks: Table<TaskRow, "item_id" | "title">;
       item_goals: Table<ItemGoalRow, "item_id" | "title">;
       item_milestones: Table<ItemMilestoneRow, "item_id" | "kind">;
+      item_documents: Table<ItemDocumentRow, "item_id" | "title" | "url">;
       item_finance_entries: Table<
         ItemFinanceRow,
         "item_id" | "kind" | "amount_agorot" | "occurred_on"
