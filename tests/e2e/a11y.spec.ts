@@ -23,6 +23,9 @@ async function overflowing(page: Page): Promise<string[]> {
     const width = document.documentElement.clientWidth;
     for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
       if (el.closest(".sr-only, dialog:not([open]), [hidden]")) continue;
+      // the content of a closed <details> is not shown, whatever rectangle the browser reports
+      const closed = el.closest("details:not([open])");
+      if (closed && !el.closest("summary")) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       if (r.right > width + 1 || r.left < -1) {

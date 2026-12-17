@@ -12,6 +12,14 @@ import {
 const email2 = process.env.E2E_EMAIL2;
 const password2 = process.env.E2E_PASSWORD2 ?? password;
 
+/** Saves the access editor and waits for the server to answer (other "saved" messages are on the page too). */
+async function saveAccess(page: Page) {
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.ok()),
+    page.getByRole("button", { name: "שמירת ההרשאות" }).click(),
+  ]);
+}
+
 async function addTask(page: Page, title: string, project?: string) {
   await page.getByRole("textbox", { name: "הוספת משימה" }).fill(title);
   if (project) {
@@ -38,8 +46,7 @@ test("the owner restricts a project to chosen participants", async ({ page }, in
     await page.getByRole("checkbox", { name: "מוגבל למשתתפים שנבחרו" }).check();
     // Alone in the item: nobody else to choose from, and a clear sentence says so.
     await expect(page.getByText("אין עוד משתתפים בפריט")).toBeVisible();
-    await page.getByRole("button", { name: "שמירת ההרשאות" }).click();
-    await expect(page.getByText("נשמר").first()).toBeVisible();
+    await saveAccess(page);
 
     await page.reload();
     await page.getByRole("button", { name: /^פרויקטים · / }).click();
@@ -100,8 +107,7 @@ test("a participant outside a restricted project does not see its tasks; the own
     await owner.goto(itemUrl);
     await owner.getByRole("button", { name: /^פרויקטים · / }).click();
     await owner.getByRole("checkbox", { name: "מוגבל למשתתפים שנבחרו" }).check();
-    await owner.getByRole("button", { name: "שמירת ההרשאות" }).click();
-    await expect(owner.getByText("נשמר").first()).toBeVisible();
+    await saveAccess(owner);
     await guest.reload();
     await expect(openBox).toBeVisible();
     await expect(secretBox).toHaveCount(0);
@@ -113,8 +119,7 @@ test("a participant outside a restricted project does not see its tasks; the own
     // choosing the guest brings it back
     await owner.getByRole("button", { name: /^פרויקטים · / }).click();
     await owner.getByRole("checkbox", { name: /^בודק ב/ }).check();
-    await owner.getByRole("button", { name: "שמירת ההרשאות" }).click();
-    await expect(owner.getByText("נשמר").first()).toBeVisible();
+    await saveAccess(owner);
     await guest.reload();
     await expect(secretBox).toBeVisible();
     await guestCtx.close();
