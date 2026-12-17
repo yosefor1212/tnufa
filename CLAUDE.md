@@ -65,6 +65,8 @@ src/features/<x>/   תחום: components/, actions.ts (server actions), queries.
   planner/          תכנון שבועי וחודשי (שלב 2 חלק 5, /planner, בלי migration): logic.ts טהור (buildPlanPeriod), queries.ts, PlannerView, PlaceTask (שיבוץ משימה בלי יום דרך moveTask של היומן)
   reports/ (שלב 3): ?member= הדוח האישי של משתתף בפריט משותף (memberId ב־ReportParams, focusedMember ב־ReportData)
   reports/compare.ts  השוואה לתקופה הקודמת (change, comparePeriods) בכל דוח: PeriodComparisonCard
+  landing/          דף הבית הציבורי `/` (שלב 4): LandingView, טקסטים ב־he-landing.ts, צילומים ב־public/landing
+  feedback/         משוב ודיווח תקלות (שלב 4, migration 0041) בהגדרות: actions.ts, kinds.ts (קבועים בנפרד, כי "use server" מייצא רק פונקציות async), FeedbackForm
   assistant/        שלב 3 חלק 6 (migration 0040, /assistant): עוזר AI שמציע בלבד ויוצר רק באישור (actions.ts: askAssistant, approveProposals). הליבה ב־lib/ai: proposals.ts (קריאת תשובה, טהור), anthropic.ts (קריאה למודל, ANTHROPIC_API_KEY), quota.ts (מכסה)
   ceo/              מסך מנכ״ל (שלב 2 חלק 3, /ceo, בלי migration): logic.ts טהור (buildCeo: מספרים ורשימות), queries.ts, CeoView. כל מספר לחיץ: ?show=overdue|waiting|blocked|open|stuck פותח את הרשימה מתחת, פריטים/דוחות מובילים למסכים שלהם
   documents/        שלב 3 חלק 4 (migration 0039): תיקיית מסמכים לפריט, קישורים עם "מי רואה" (DocumentsSection בלשונית "פרטים ומטרה"), logic.ts (parseDocumentUrl)
@@ -133,7 +135,7 @@ src/app/not-found.tsx  דף 404 בעברית
 src/lib/i18n/he.ts  כל הטקסטים שהמשתמש רואה. רק כאן (המסמכים המשפטיים ב־he-legal.ts, שלב 9 ב־he-planning.ts)
 src/types/database.ts  טיפוסי בסיס הנתונים. לעדכן עם כל migration
 supabase/migrations/  כל שינוי בבסיס הנתונים, כקובץ ממוספר חדש
-tests/unit/  tests/db/ (RLS מול Postgres)  tests/e2e/ (Playwright)
+tests/unit/  tests/db/ (RLS מול Postgres; security-audit בודק כל טבלה, backup-restore בודק שחזור; docs/backup-restore.md)  tests/e2e/ (Playwright)
 ```
 
 ## כללים

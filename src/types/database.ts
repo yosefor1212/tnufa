@@ -376,6 +376,17 @@ export type ItemDocumentRow = {
 /** Migration 0040: AI assistant requests used in a month (Israel time, "YYYY-MM"). */
 export type AiUsageRow = { user_id: string; month: string; used: number };
 
+/** Migration 0041: a message from a person to the owner (feedback, bug report). */
+export type FeedbackRow = {
+  id: string;
+  user_id: string;
+  kind: "bug" | "idea" | "question";
+  message: string;
+  page: string | null;
+  user_agent: string | null;
+  created_at: Timestamp;
+};
+
 export type MilestoneKind =
   "spec" | "setup" | "launch" | "first_customer" | "profitability" | "expansion";
 
@@ -457,6 +468,7 @@ export type Database = {
       item_goals: Table<ItemGoalRow, "item_id" | "title">;
       item_milestones: Table<ItemMilestoneRow, "item_id" | "kind">;
       item_documents: Table<ItemDocumentRow, "item_id" | "title" | "url">;
+      feedback: Table<FeedbackRow, "user_id" | "kind" | "message">;
       ai_usage: Table<AiUsageRow, "user_id" | "month">;
       item_finance_entries: Table<
         ItemFinanceRow,

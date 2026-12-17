@@ -16,6 +16,8 @@ const PUBLIC_PATHS = [
 ];
 
 export function isPublicPath(pathname: string): boolean {
+  // The home page is public (stage 4); only the exact "/", not everything under it.
+  if (pathname === "/") return true;
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
@@ -50,10 +52,10 @@ export async function updateSession(request: NextRequest) {
     login.pathname = "/login";
     // The query stays too: a share (15ב) or a filtered list comes back whole after signing in.
     const back = `${pathname}${request.nextUrl.search}`;
-    login.search = pathname === "/" ? "" : `?next=${encodeURIComponent(back)}`;
+    login.search = `?next=${encodeURIComponent(back)}`;
     return NextResponse.redirect(login);
   }
-  if (loggedIn && (pathname === "/login" || pathname === "/signup")) {
+  if (loggedIn && (pathname === "/login" || pathname === "/signup" || pathname === "/")) {
     const home = request.nextUrl.clone();
     home.pathname = "/today";
     home.search = "";

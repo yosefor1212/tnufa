@@ -28,6 +28,16 @@ export async function PricingView() {
         <p className="text-muted mt-2 mb-8 text-center text-lg">{t.intro}</p>
         <PricingPlans plans={plans} current={current} />
         {!current ? <p className="mt-4 text-center">{t.trialNote}</p> : null}
+        <section className="bg-wash mt-8 rounded-3xl p-5" aria-labelledby="limits-title">
+          <h2 id="limits-title" className="font-semibold">
+            {he.landing.plans.limitsTitle}
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 ps-5">
+            {he.landing.plans.limits.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
       </main>
       <SiteFooter className="pb-6" />
     </div>

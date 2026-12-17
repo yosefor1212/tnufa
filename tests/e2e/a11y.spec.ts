@@ -34,6 +34,7 @@ async function overflowing(page: Page): Promise<string[]> {
 }
 
 const PUBLIC = [
+  "/",
   "/login",
   "/signup",
   "/forgot-password",

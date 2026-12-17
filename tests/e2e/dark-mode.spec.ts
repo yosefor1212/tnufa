@@ -24,6 +24,8 @@ test("auto follows the system; the menu can force light or dark", async ({ page 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/login");
   await expectAccessible(page, "/login");
+  await page.goto("/");
+  await expectAccessible(page, "/");
   await page.goto("/pricing");
   await expectAccessible(page, "/pricing");
 

@@ -22,6 +22,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
         </>
       }
     >
+      <p className="bg-wash rounded-2xl p-3 text-center text-sm">{he.auth.signupBenefit}</p>
       <GoogleButton next={nextPath} />
       <OrDivider />
       <SignupForm

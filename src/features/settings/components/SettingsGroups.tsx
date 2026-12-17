@@ -7,6 +7,7 @@ import { Card } from "@/components/ui";
 import { MarketingSettings } from "@/features/billing";
 import { CalendarFeedSection } from "@/features/calendar";
 import { DataExportSection } from "@/features/export";
+import { FeedbackForm } from "@/features/feedback";
 import { InstallAppCard } from "@/features/pwa";
 import { PushSettings } from "@/features/push";
 import { ShareAppButton } from "@/features/referral";
@@ -179,6 +180,9 @@ export function SettingsGroupBody({
                 { href: "/today?tour=1", label: he.help.startTour },
               ]}
             />
+          </Section>
+          <Section title={he.feedback.section}>
+            <FeedbackForm />
           </Section>
           <Section title={he.pwa.section}>
             <InstallAppCard />
