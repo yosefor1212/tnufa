@@ -61,7 +61,7 @@ function AccessEditor({ project, people }: { project: ProjectInfo; people: Perso
         {a.save}
       </Button>
       <FormMessage message={message} />
-      <FormMessage tone="success" message={ok ? he.common.saved : undefined} />
+      <FormMessage tone="success" message={ok ? a.saved : undefined} />
     </div>
   );
 }

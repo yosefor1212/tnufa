@@ -14,10 +14,8 @@ const password2 = process.env.E2E_PASSWORD2 ?? password;
 
 /** Saves the access editor and waits for the server to answer (other "saved" messages are on the page too). */
 async function saveAccess(page: Page) {
-  await Promise.all([
-    page.waitForResponse((r) => r.request().method() === "POST" && r.ok()),
-    page.getByRole("button", { name: "שמירת ההרשאות" }).click(),
-  ]);
+  await page.getByRole("button", { name: "שמירת ההרשאות" }).click();
+  await expect(page.getByText("ההרשאות נשמרו")).toBeVisible();
 }
 
 async function addTask(page: Page, title: string, project?: string) {
