@@ -4,6 +4,7 @@ import type { ParkingStatus } from "./parking";
 import type {
   ItemEventRow,
   ItemGoalRow,
+  ItemFinanceRow,
   ItemMilestoneRow,
   ItemRow,
   ItemStage,
@@ -69,6 +70,8 @@ export type ItemDetail = {
   /** Stage 2 part 2: extra goals and milestones (empty before migration 0035). */
   extraGoals: ItemGoalRow[];
   milestones: ItemMilestoneRow[];
+  /** Stage 3 part 2: income and expenses, newest first (empty before migration 0038, and for viewers). */
+  finance: ItemFinanceRow[];
 };
 
 export type ParkingInfo = {

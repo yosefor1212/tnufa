@@ -15,6 +15,7 @@ import { scorecard } from "../scorecard";
 import { FocusControl } from "./FocusControl";
 import { GoalSection } from "./GoalSection";
 import { ExtraGoals, Milestones } from "@/features/goals";
+import { FinanceSection } from "@/features/finance";
 import { milestoneViews } from "@/lib/planning";
 import { ItemDetailsSection } from "./ItemDetailsSection";
 import { ItemHistory } from "./ItemHistory";
@@ -136,6 +137,16 @@ export function ItemDetailView({
           canEdit={canEdit}
         />
       </Section>
+
+      {canEdit ? (
+        <Section title={he.stage3.finance.section}>
+          <FinanceSection
+            itemId={item.id}
+            entries={detail.finance}
+            today={todayIn(detail.profile.timezone)}
+          />
+        </Section>
+      ) : null}
 
       <Section title={he.items.detailsSection}>
         <ItemDetailsSection key={item.updated_at} item={item} canEdit={canEdit} />

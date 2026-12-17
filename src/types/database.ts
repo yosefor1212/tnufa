@@ -348,6 +348,19 @@ export type ItemGoalRow = {
   created_at: Timestamp;
 };
 
+/** Migration 0038: an income or expense of an item, in agorot. Visible to editors only. */
+export type ItemFinanceRow = {
+  id: string;
+  item_id: string;
+  kind: "income" | "expense";
+  amount_agorot: number;
+  occurred_on: string;
+  category: string | null;
+  note: string | null;
+  created_by: string | null;
+  created_at: Timestamp;
+};
+
 export type MilestoneKind =
   "spec" | "setup" | "launch" | "first_customer" | "profitability" | "expansion";
 
@@ -428,6 +441,10 @@ export type Database = {
       tasks: Table<TaskRow, "item_id" | "title">;
       item_goals: Table<ItemGoalRow, "item_id" | "title">;
       item_milestones: Table<ItemMilestoneRow, "item_id" | "kind">;
+      item_finance_entries: Table<
+        ItemFinanceRow,
+        "item_id" | "kind" | "amount_agorot" | "occurred_on"
+      >;
       task_dependencies: Table<TaskDependencyRow, "task_id" | "depends_on_id">;
       projects: Table<ProjectRow, "item_id" | "name">;
       today_selections: Table<TodaySelectionRow, "task_id" | "selected_on">;
