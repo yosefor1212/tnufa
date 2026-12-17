@@ -33,3 +33,37 @@ test("an item keeps links to documents", async ({ page }, info) => {
   await page.goto(itemUrl);
   await deleteOpenItem(page);
 });
+
+test("uploading a file: refuses a risky type and a huge file before anything is sent", async ({
+  page,
+}, info) => {
+  const name = `קבצים ${info.project.name} ${Date.now()}`;
+  await login(page);
+  await createIdea(page, name);
+  await openTab(page, "פרטים ומטרה");
+  await expect(async () => {
+    await page.getByRole("button", { name: "העלאת קובץ" }).click();
+    await expect(page.getByLabel("הקובץ (עד 10 מ״ב)")).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  const input = page.getByLabel("הקובץ (עד 10 מ״ב)");
+
+  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await expect(page.getByText("בחר קובץ להעלאה.")).toBeVisible();
+
+  await input.setInputFiles({
+    name: "x.exe",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("MZ"),
+  });
+  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await expect(page.getByText(/סוג הקובץ הזה לא נתמך/)).toBeVisible();
+
+  await input.setInputFiles({
+    name: "big.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.alloc(10 * 1024 * 1024 + 1),
+  });
+  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await expect(page.getByText(/הקובץ גדול מדי/)).toBeVisible();
+  await deleteOpenItem(page);
+});

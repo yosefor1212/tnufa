@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { he } from "@/lib/i18n/he";
 import { Button, FormMessage, TextField } from "@/components/ui";
 import type { ItemDocumentRow } from "@/types/database";
-import { addDocument, deleteDocument } from "../actions";
-import { DOCUMENT_VISIBILITY } from "../logic";
+import { createClient } from "@/lib/supabase/client";
+import { addDocument, deleteDocument, prepareUpload, registerUpload } from "../actions";
+import { ACCEPT, BUCKET, DOCUMENT_VISIBILITY, formatSize } from "../logic";
 
 const d = he.stage3.documents;
 const EMPTY = { title: "", url: "", note: "", visibility: "all" };
@@ -20,13 +21,48 @@ export function DocumentsSection({
   documents: ItemDocumentRow[];
   canEdit: boolean;
 }) {
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<"link" | "file" | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [message, setMessage] = useState<string>();
   const [pending, startTransition] = useTransition();
   const set = (k: keyof typeof EMPTY) => (e: { currentTarget: { value: string } }) => {
     const value = e.currentTarget.value;
     setForm((prev) => ({ ...prev, [k]: value }));
+  };
+
+  /** Upload in two safe steps: an address from the server, the file straight to storage, then the record. */
+  const upload = async () => {
+    setMessage(undefined);
+    if (!file) return setMessage(d.errors.noFile);
+    setUploading(true);
+    try {
+      const prep = await prepareUpload(itemId, { name: file.name, size: file.size });
+      if ("error" in prep) return setMessage(prep.error);
+      const sent = await createClient()
+        .storage.from(BUCKET)
+        .uploadToSignedUrl(prep.path, prep.token, file, { contentType: prep.mime });
+      if (sent.error) return setMessage(d.errors.upload);
+      const r = await registerUpload(itemId, {
+        documentId: prep.documentId,
+        path: prep.path,
+        name: file.name,
+        title: form.title,
+        note: form.note,
+        visibility: form.visibility,
+      });
+      setMessage(r?.error);
+      if (!r?.error) {
+        setForm(EMPTY);
+        setFile(null);
+        setAdding(null);
+      }
+    } catch {
+      setMessage(d.errors.upload);
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -41,21 +77,37 @@ export function DocumentsSection({
             >
               <span className="min-w-0 break-words">
                 <span className="font-medium">{doc.title}</span>
+                {doc.storage_path ? (
+                  <span className="text-muted text-sm">
+                    {" "}
+                    · {d.fileTag(formatSize(doc.size_bytes ?? 0))}
+                  </span>
+                ) : null}
                 {doc.visibility === "editors" ? (
                   <span className="text-muted text-sm"> · {d.editorsOnly}</span>
                 ) : null}
                 {doc.note ? <span className="text-muted block text-sm">{doc.note}</span> : null}
               </span>
               <span className="flex items-center gap-2">
-                <a
-                  href={doc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={d.open(doc.title)}
-                  className="text-ink inline-flex min-h-11 items-center underline"
-                >
-                  {d.openText}
-                </a>
+                {doc.url ? (
+                  <a
+                    href={doc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={d.open(doc.title)}
+                    className="text-ink inline-flex min-h-11 items-center underline"
+                  >
+                    {d.openText}
+                  </a>
+                ) : (
+                  <a
+                    href={`/export/document/${doc.id}`}
+                    aria-label={d.download(doc.title)}
+                    className="text-ink inline-flex min-h-11 items-center underline"
+                  >
+                    {d.downloadText}
+                  </a>
+                )}
                 {canEdit ? (
                   <Button
                     variant="ghost"
@@ -82,12 +134,13 @@ export function DocumentsSection({
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
+              if (adding === "file") return void upload();
               startTransition(async () => {
                 const r = await addDocument(itemId, form);
                 setMessage(r?.error);
                 if (!r?.error) {
                   setForm(EMPTY);
-                  setAdding(false);
+                  setAdding(null);
                 }
               });
             }}
@@ -99,15 +152,28 @@ export function DocumentsSection({
               value={form.title}
               onChange={set("title")}
             />
-            <TextField
-              id="doc-url"
-              label={d.urlLabel}
-              type="url"
-              dir="ltr"
-              maxLength={2000}
-              value={form.url}
-              onChange={set("url")}
-            />
+            {adding === "file" ? (
+              <label className="block space-y-1">
+                <span className="text-sm font-medium">{d.fileLabel}</span>
+                <input
+                  id="doc-file"
+                  type="file"
+                  accept={ACCEPT}
+                  onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)}
+                  className="border-line block min-h-11 w-full rounded-xl border bg-white p-2 text-base"
+                />
+              </label>
+            ) : (
+              <TextField
+                id="doc-url"
+                label={d.urlLabel}
+                type="url"
+                dir="ltr"
+                maxLength={2000}
+                value={form.url}
+                onChange={set("url")}
+              />
+            )}
             <TextField
               id="doc-note"
               label={d.noteLabel}
@@ -130,18 +196,23 @@ export function DocumentsSection({
               </select>
             </label>
             <div className="flex gap-2">
-              <Button type="submit" disabled={pending}>
-                {d.save}
+              <Button type="submit" disabled={pending || uploading}>
+                {uploading ? d.uploading : d.save}
               </Button>
-              <Button variant="secondary" onClick={() => setAdding(false)}>
+              <Button variant="secondary" onClick={() => setAdding(null)}>
                 {he.common.cancel}
               </Button>
             </div>
           </form>
         ) : (
-          <Button variant="secondary" onClick={() => setAdding(true)}>
-            {d.add}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setAdding("link")}>
+              {d.add}
+            </Button>
+            <Button variant="secondary" onClick={() => setAdding("file")}>
+              {d.addFile}
+            </Button>
+          </div>
         )
       ) : null}
       <FormMessage message={message} />

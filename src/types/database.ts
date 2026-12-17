@@ -375,9 +375,14 @@ export type ItemDocumentRow = {
   id: string;
   item_id: string;
   title: string;
-  url: string;
+  /** A link, or null for an uploaded file (migration 0043). */
+  url: string | null;
   note: string | null;
   visibility: "all" | "editors";
+  storage_path?: string | null;
+  file_name?: string | null;
+  size_bytes?: number | null;
+  mime_type?: string | null;
   created_by: string | null;
   created_at: Timestamp;
 };
@@ -476,7 +481,7 @@ export type Database = {
       tasks: Table<TaskRow, "item_id" | "title">;
       item_goals: Table<ItemGoalRow, "item_id" | "title">;
       item_milestones: Table<ItemMilestoneRow, "item_id" | "kind">;
-      item_documents: Table<ItemDocumentRow, "item_id" | "title" | "url">;
+      item_documents: Table<ItemDocumentRow, "item_id" | "title">;
       feedback: Table<FeedbackRow, "user_id" | "kind" | "message">;
       ai_usage: Table<AiUsageRow, "user_id" | "month">;
       item_finance_entries: Table<
